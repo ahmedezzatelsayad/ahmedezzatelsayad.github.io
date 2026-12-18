@@ -177,7 +177,28 @@ nav a{padding-top:12px;padding-bottom:12px;display:inline-block}
  .agency-bar{font-size:13.5px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
-</style></head>
+</style><!--theme-unique--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800|Mada:wght@400;500;700&display=swap" rel="stylesheet"><style id="theme-unique" data-theme="ophthalmology">
+:root{--bg:#06182E;--ink:#EAF4FF;--muted:#9DB8D2;--mut:#9DB8D2;--card:#0B2440;--line:#1B3A5E;--accent:#22C3EE;--acc:#22C3EE;--accent-dark:#22C3EE;--accent2:#818CF8;--soft:#0E2C4E;--alt:#0E2C4E;--dark:#040F1E;--banner-bg:#040F1E;--banner-ink:#EAF4FF;--offer-bg:#22C3EE;--offer-ink:#fff;--footer-bg:#040F1E;--footer:#040F1E;--footer-ink:#EAF4FF;--header:#06182E;--chip:#0E2C4E;--input:#0B2440;--grad:linear-gradient(135deg,#22C3EE,#818CF8);--radius:6px;--radius-card:6px;--radius-btn:6px;--font:'Mada',sans-serif;--hfont:'Noto Kufi Arabic',sans-serif;--font-head:'Noto Kufi Arabic',sans-serif;--font-body:'Mada',sans-serif;--font-h:'Noto Kufi Arabic',sans-serif}
+html{overflow-x:hidden} body{font-family:'Mada',sans-serif!important;background-color:#06182E;background-image:linear-gradient(rgba(34,195,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,195,238,.05) 1px,transparent 1px);color:#EAF4FF;overflow-x:hidden}
+h1,h2,h3,.logo,.secHead h2{font-family:'Noto Kufi Arabic',sans-serif!important}
+.btn,.btn-main,.btn-ghost,.wa-btn,.svc-book{border-radius:6px!important;font-family:'Mada',sans-serif}
+.svc,.svc-row,.svc-card,.card,.offer-card,.offer,.review-card,.review,.rev,.plan,.faq-item,.book-card,.bookBox,.infoCard,.sym-card,.concern,.step,.jstep,.deal,.testi,.cal-card,.bk-sum,.summary{border-radius:6px!important}
+.chat-fab,.chatFab{background:#22C3EE!important;border-radius:6px!important}
+.reveal,.rv{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),filter .7s cubic-bezier(.22,1,.36,1)!important}
+.reveal:not(.in),.rv:not(.in){transform:translateX(46px)}
+.reveal.in,.rv.in{opacity:1!important;transform:none!important;filter:none!important}
+@media (prefers-reduced-motion:reduce){.reveal,.rv{transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+
+body{background-size:44px 44px}
+.hero{background:radial-gradient(circle at 18% 38%,transparent 0 90px,rgba(34,195,238,.16) 91px 92px,transparent 93px 150px,rgba(129,140,248,.14) 151px 152px,transparent 153px 220px,rgba(34,195,238,.10) 221px 222px,transparent 223px),linear-gradient(180deg,#081F3A,transparent)}
+.hero-img img,.hero img{border-radius:6px!important;border:1px solid rgba(34,195,238,.5);box-shadow:0 0 0 8px rgba(34,195,238,.08),0 24px 50px rgba(0,0,0,.45)}
+h1{letter-spacing:-.5px} h1 em{color:var(--accent)!important}
+.eyebrow{font-family:monospace;letter-spacing:2px;background:transparent!important;border:1px solid var(--accent);border-radius:4px!important;color:var(--accent)!important}
+.svc-row,.offer-card,.review-card,.book-card{background:rgba(11,36,64,.82)!important;border:1px solid var(--line);backdrop-filter:blur(6px)}
+.btn-main{background:linear-gradient(90deg,#0EA5D6,#6366F1)!important;box-shadow:0 10px 28px rgba(34,195,238,.35);text-transform:none}
+input,select,textarea{background:#0B2440!important;color:var(--ink)!important;border-color:var(--line)!important}
+</style><!--/theme-unique-->
+</head>
 <body><div class="agency-bar">مثال حي — <b>بيانات تجريبية</b> للعرض · موقعك زي ده بـ<b>10 دولار</b> (5 موقع + 5 إعلان 3 أيام) · <a href="../">كل الأمثلة</a> · <a href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%B2%D9%8A%20%D9%85%D8%AB%D8%A7%D9%84%20ophthalmology" target="_blank" rel="noopener">اطلب موقعك واتساب</a></div>
 <div class="live-banner">مثال حي ببيانات تجريبية — موقع عيادتك الكامل بـ<b>10 دولار فقط</b>، نصها <b>5 دولار رصيد إعلان</b> لمدة <b>3 أيام</b> <a href="#offer">شوف العرض</a></div>
 <section class="hero">
@@ -518,5 +539,6 @@ function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.
   $$('.reveal').forEach(el=>io.observe(el));}
 document.addEventListener('DOMContentLoaded',()=>{seedBookings();initBooking();initDashboard();initChat();initFaq();initReveal();if(window.initExtra)initExtra();});
 </script>
-<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div></body>
+<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div><!--theme-unique--><script>(function(){var order=["services","why","_tool","offers","booking","_reviews","faq","offer"];function key(e){if(e.id)return e.id;var t=e.textContent;if(/آراء|قالوا|جرّبت|تجارب/.test(t))return "_reviews";if(/رحلة|من الحجز|تجربة حجز|رعاية واضحة من أول/.test(t))return "_journey";if(/ليه تتابعي|ليه مرضانا/.test(t))return "_why";if(/عروض المتابعة/.test(t))return "_offers2";if(/FUE|النتيجة بتيجي/.test(t))return "_extra";if(/اختبار نظر|حاسبة|تقدير/.test(t))return "_tool";if(/عايز موقع|بـ10 دولار|10 دولار/.test(t))return "_cta";return "_other"}var hero=document.querySelector(".hero");if(!hero)return;var parent=hero.parentNode;var secs=[].slice.call(parent.children).filter(function(e){return e.tagName==="SECTION"&&e!==hero});if(secs.length<2)return;var marker=document.createComment("theme-order");parent.insertBefore(marker,secs[0]);secs.map(function(e,i){var k=order.indexOf(key(e));return[e,k<0?100+i:k,i]}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2]}).forEach(function(x){parent.insertBefore(x[0],marker)});marker.remove();})();</script><!--/theme-unique-->
+</body>
 </html>

@@ -176,7 +176,28 @@ nav a{padding-top:12px;padding-bottom:12px;display:inline-block}
  .agency-bar{font-size:13.5px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
-</style></head>
+</style><!--theme-unique--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700|Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet"><style id="theme-unique" data-theme="dermatology">
+:root{--bg:#FBF3EC;--ink:#43222F;--muted:#96707E;--mut:#96707E;--card:#FFFDFB;--line:#F0DCD2;--accent:#C2517A;--acc:#C2517A;--accent-dark:#C2517A;--accent2:#C9A227;--soft:#F7E3EA;--alt:#F7E3EA;--dark:#43222F;--banner-bg:#43222F;--banner-ink:#43222F;--offer-bg:#C2517A;--offer-ink:#fff;--footer-bg:#43222F;--footer:#43222F;--footer-ink:#43222F;--header:#FBF3EC;--chip:#F7E3EA;--input:#FFFDFB;--grad:linear-gradient(135deg,#C2517A,#C9A227);--radius:90px 90px 24px 24px;--radius-card:90px 90px 24px 24px;--radius-btn:999px;--font:'Tajawal',sans-serif;--hfont:'El Messiri',serif;--font-head:'El Messiri',serif;--font-body:'Tajawal',sans-serif;--font-h:'El Messiri',serif}
+html{overflow-x:hidden} body{font-family:'Tajawal',sans-serif!important;background-color:#FBF3EC;background-image:radial-gradient(circle at 85% 8%,rgba(194,81,122,.14),transparent 34%),radial-gradient(circle at 8% 30%,rgba(201,162,39,.12),transparent 30%);color:#43222F;overflow-x:hidden}
+h1,h2,h3,.logo,.secHead h2{font-family:'El Messiri',serif!important}
+.btn,.btn-main,.btn-ghost,.wa-btn,.svc-book{border-radius:999px!important;font-family:'Tajawal',sans-serif}
+.svc,.svc-row,.svc-card,.card,.offer-card,.offer,.review-card,.review,.rev,.plan,.faq-item,.book-card,.bookBox,.infoCard,.sym-card,.concern,.step,.jstep,.deal,.testi,.cal-card,.bk-sum,.summary{border-radius:90px 90px 24px 24px!important}
+.chat-fab,.chatFab{background:#C2517A!important;border-radius:999px!important}
+.reveal,.rv{transition:opacity .9s ease,transform .9s ease,filter .9s ease!important}
+.reveal:not(.in),.rv:not(.in){filter:blur(8px);transform:translateY(26px)}
+.reveal.in,.rv.in{opacity:1!important;transform:none!important;filter:none!important}
+@media (prefers-reduced-motion:reduce){.reveal,.rv{transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+
+.hero{text-align:center;background:linear-gradient(180deg,#F9E8DF,transparent 78%)}
+.hero .cta-row,.hero-points{justify-content:center}
+.hero-img img,.hero img{border-radius:160px 160px 28px 28px!important;border:6px solid #fff;box-shadow:0 24px 50px rgba(194,81,122,.22)}
+.eyebrow{letter-spacing:.5px;border:1px solid var(--accent);background:transparent!important}
+h2{text-align:center} .sec-sub{text-align:center;margin-inline:auto}
+.svc-row,.offer-card,.review-card,.concern{background:#FFFDFB;border:1px solid var(--line);box-shadow:0 10px 30px rgba(67,34,47,.06)}
+.btn-main{background:linear-gradient(135deg,#C2517A,#9C3A5F)!important;box-shadow:0 12px 26px rgba(194,81,122,.35)}
+header.topbar{border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+</style><!--/theme-unique-->
+</head>
 <body><div class="agency-bar">مثال حي — <b>بيانات تجريبية</b> للعرض · موقعك زي ده بـ<b>10 دولار</b> (5 موقع + 5 إعلان 3 أيام) · <a href="../">كل الأمثلة</a> · <a href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%B2%D9%8A%20%D9%85%D8%AB%D8%A7%D9%84%20dermatology" target="_blank" rel="noopener">اطلب موقعك واتساب</a></div>
 <div class="live-banner">مثال حي ببيانات تجريبية — موقع عيادتك الكامل بـ<b>10 دولار فقط</b>، نصها <b>5 دولار رصيد إعلان</b> لمدة <b>3 أيام</b> <a href="#offer">شوف العرض</a></div>
 <header class="topbar"><b class="logo">نورهان<span>·</span>جلدية وتجميل</b>
@@ -521,5 +542,6 @@ function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.
   $$('.reveal').forEach(el=>io.observe(el));}
 document.addEventListener('DOMContentLoaded',()=>{seedBookings();initBooking();initDashboard();initChat();initFaq();initReveal();if(window.initExtra)initExtra();});
 </script>
-<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div></body>
+<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div><!--theme-unique--><script>(function(){var order=["offers","services","booking","_reviews","faq","offer"];function key(e){if(e.id)return e.id;var t=e.textContent;if(/آراء|قالوا|جرّبت|تجارب/.test(t))return "_reviews";if(/رحلة|من الحجز|تجربة حجز|رعاية واضحة من أول/.test(t))return "_journey";if(/ليه تتابعي|ليه مرضانا/.test(t))return "_why";if(/عروض المتابعة/.test(t))return "_offers2";if(/FUE|النتيجة بتيجي/.test(t))return "_extra";if(/اختبار نظر|حاسبة|تقدير/.test(t))return "_tool";if(/عايز موقع|بـ10 دولار|10 دولار/.test(t))return "_cta";return "_other"}var hero=document.querySelector(".hero");if(!hero)return;var parent=hero.parentNode;var secs=[].slice.call(parent.children).filter(function(e){return e.tagName==="SECTION"&&e!==hero});if(secs.length<2)return;var marker=document.createComment("theme-order");parent.insertBefore(marker,secs[0]);secs.map(function(e,i){var k=order.indexOf(key(e));return[e,k<0?100+i:k,i]}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2]}).forEach(function(x){parent.insertBefore(x[0],marker)});marker.remove();})();</script><!--/theme-unique-->
+</body>
 </html>

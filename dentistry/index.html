@@ -185,7 +185,29 @@ nav a{padding-top:12px;padding-bottom:12px;display:inline-block}
  .agency-bar{font-size:13.5px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
-</style></head>
+</style><!--theme-unique--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900|IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"><style id="theme-unique" data-theme="dentistry">
+:root{--bg:#EAFBF7;--ink:#07303A;--muted:#4E737A;--mut:#4E737A;--card:#FFFFFF;--line:#CDEEE7;--accent:#0891A5;--acc:#0891A5;--accent-dark:#0891A5;--accent2:#FF7A59;--soft:#D9F4EE;--alt:#D9F4EE;--dark:#07303A;--banner-bg:#07303A;--banner-ink:#07303A;--offer-bg:#0891A5;--offer-ink:#fff;--footer-bg:#07303A;--footer:#07303A;--footer-ink:#07303A;--header:#EAFBF7;--chip:#D9F4EE;--input:#FFFFFF;--grad:linear-gradient(135deg,#0891A5,#FF7A59);--radius:14px;--radius-card:14px;--radius-btn:10px;--font:'IBM Plex Sans Arabic',sans-serif;--hfont:'Alexandria',sans-serif;--font-head:'Alexandria',sans-serif;--font-body:'IBM Plex Sans Arabic',sans-serif;--font-h:'Alexandria',sans-serif}
+html{overflow-x:hidden} body{font-family:'IBM Plex Sans Arabic',sans-serif!important;background-color:#EAFBF7;background-image:radial-gradient(circle,rgba(8,145,165,.13) 2.2px,transparent 2.6px);color:#07303A;overflow-x:hidden}
+h1,h2,h3,.logo,.secHead h2{font-family:'Alexandria',sans-serif!important}
+.btn,.btn-main,.btn-ghost,.wa-btn,.svc-book{border-radius:10px!important;font-family:'IBM Plex Sans Arabic',sans-serif}
+.svc,.svc-row,.svc-card,.card,.offer-card,.offer,.review-card,.review,.rev,.plan,.faq-item,.book-card,.bookBox,.infoCard,.sym-card,.concern,.step,.jstep,.deal,.testi,.cal-card,.bk-sum,.summary{border-radius:14px!important}
+.chat-fab,.chatFab{background:#0891A5!important;border-radius:10px!important}
+.reveal,.rv{transition:opacity .55s cubic-bezier(.34,1.56,.64,1),transform .55s cubic-bezier(.34,1.56,.64,1),filter .55s cubic-bezier(.34,1.56,.64,1)!important}
+.reveal:not(.in),.rv:not(.in){transform:scale(.92) translateY(18px)}
+.reveal.in,.rv.in{opacity:1!important;transform:none!important;filter:none!important}
+@media (prefers-reduced-motion:reduce){.reveal,.rv{transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+
+body{background-size:26px 26px}
+.hero{background:linear-gradient(160deg,#DFF7F1 0%,transparent 62%);clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),0 100%)}
+.hero-img img,.hero img{border-radius:50%!important;aspect-ratio:1;object-fit:cover;border:8px solid #fff;box-shadow:14px 14px 0 rgba(255,122,89,.45)}
+h1 em{color:var(--accent2)!important}
+h2{position:relative;padding-bottom:12px} h2::after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:64px;height:6px;border-radius:3px;background:var(--accent2)}
+.svc-card,.offer-card,.review-card{border-top:6px solid var(--accent);box-shadow:0 8px 0 rgba(7,48,58,.07)}
+.btn-main{background:var(--accent)!important;box-shadow:5px 5px 0 #07303A;border:2px solid #07303A}
+.btn-main:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #07303A}
+.eyebrow{background:#fff!important;border:2px dashed var(--accent)}
+</style><!--/theme-unique-->
+</head>
 <body><div class="agency-bar">مثال حي — <b>بيانات تجريبية</b> للعرض · موقعك زي ده بـ<b>10 دولار</b> (5 موقع + 5 إعلان 3 أيام) · <a href="../">كل الأمثلة</a> · <a href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%B2%D9%8A%20%D9%85%D8%AB%D8%A7%D9%84%20dentistry" target="_blank" rel="noopener">اطلب موقعك واتساب</a></div>
 <div class="live-banner">مثال حي ببيانات تجريبية — موقع عيادتك الكامل بـ<b>10 دولار فقط</b>، نصها <b>5 دولار رصيد إعلان</b> لمدة <b>3 أيام</b> <a href="#offer">شوف العرض</a></div>
 <header class="topbar"><b class="logo">🦷 مركز كريم عادل</b>
@@ -546,5 +568,6 @@ function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.
   $$('.reveal').forEach(el=>io.observe(el));}
 document.addEventListener('DOMContentLoaded',()=>{seedBookings();initBooking();initDashboard();initChat();initFaq();initReveal();if(window.initExtra)initExtra();});
 </script>
-<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div></body>
+<div class="agency-note">تنبيه: هذا مثال حي تجريبي من وكالة أحمد الصياد — الأسماء والأسعار والآراء والأرقام بيانات للعرض وليست لعيادة حقيقية. المحتوى الطبي تعريفي عام ولا يغني عن الكشف والتشخيص عند الطبيب، ولا توجد وعود بنتائج علاجية؛ النتيجة تختلف من حالة لأخرى ويحددها الفحص. <a href="../">شوف باقي الأمثلة</a> · <a href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب 01033514479</a></div><!--theme-unique--><script>(function(){var order=["services","estimator","offers","booking","_reviews","faq","offer"];function key(e){if(e.id)return e.id;var t=e.textContent;if(/آراء|قالوا|جرّبت|تجارب/.test(t))return "_reviews";if(/رحلة|من الحجز|تجربة حجز|رعاية واضحة من أول/.test(t))return "_journey";if(/ليه تتابعي|ليه مرضانا/.test(t))return "_why";if(/عروض المتابعة/.test(t))return "_offers2";if(/FUE|النتيجة بتيجي/.test(t))return "_extra";if(/اختبار نظر|حاسبة|تقدير/.test(t))return "_tool";if(/عايز موقع|بـ10 دولار|10 دولار/.test(t))return "_cta";return "_other"}var hero=document.querySelector(".hero");if(!hero)return;var parent=hero.parentNode;var secs=[].slice.call(parent.children).filter(function(e){return e.tagName==="SECTION"&&e!==hero});if(secs.length<2)return;var marker=document.createComment("theme-order");parent.insertBefore(marker,secs[0]);secs.map(function(e,i){var k=order.indexOf(key(e));return[e,k<0?100+i:k,i]}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2]}).forEach(function(x){parent.insertBefore(x[0],marker)});marker.remove();})();</script><!--/theme-unique-->
+</body>
 </html>
