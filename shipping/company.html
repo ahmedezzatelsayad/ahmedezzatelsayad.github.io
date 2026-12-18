@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الشركة | نظام الشحن — وكالة أحمد الصياد</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">📦</span> لوحة الشركة</a>
+  <nav>
+    <a href="index.html">العرض</a>
+    <a href="company.html" class="active">لوحة الشركة</a>
+    <a href="driver.html">نسخة المندوب</a>
+    <a href="track.html">تتبع شحنة</a>
+    <a href="api.html">API للوكيل</a>
+  </nav>
+</div></header>
+<div class="demo-strip">بيانات تجريبية موسومة — محفوظة على جهازك فقط وتظهر في نسخة المندوب والتتبع.</div>
+
+<main class="wrap" style="padding-top:24px;padding-bottom:40px">
+  <h2 class="sec">تشغيل اليوم</h2>
+  <p class="sub">إحصائيات مباشرة من الشحنات الموجودة في النموذج.</p>
+  <div class="grid c4" id="stats"></div>
+
+  <div class="grid c2" style="margin-top:22px;align-items:start">
+    <section class="card">
+      <h3>➕ إنشاء شحنة جديدة</h3>
+      <p style="margin-bottom:14px">هيتولّد رقم تتبع تلقائيًا، والشحنة هتظهر فورًا عند المندوب المُعيَّن وفي صفحة التتبع.</p>
+      <form id="createForm">
+        <div class="row">
+          <div class="field"><label for="fSender">الراسل / المتجر *</label><input id="fSender" required placeholder="مثال: متجر النور"></div>
+          <div class="field"><label for="fReceiver">المستلم *</label><input id="fReceiver" required placeholder="اسم العميل"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="fPhone">هاتف المستلم *</label><input id="fPhone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+          <div class="field"><label for="fDriver">المندوب</label><select id="fDriver"></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="fFrom">من مدينة</label><input id="fFrom" placeholder="القاهرة"></div>
+          <div class="field"><label for="fTo">إلى مدينة *</label><input id="fTo" required placeholder="الجيزة"></div>
+        </div>
+        <div class="row full"><div class="field"><label for="fAddress">العنوان بالتفصيل</label><input id="fAddress" placeholder="الحي، الشارع، علامة مميزة"></div></div>
+        <div class="row">
+          <div class="field"><label for="fCod">مبلغ التحصيل COD (ج.م)</label><input id="fCod" type="number" min="0" value="0"></div>
+          <div class="field"><label for="fFee">رسوم الشحن (ج.م)</label><input id="fFee" type="number" min="0" value="60"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="fWeight">الوزن (كجم)</label><input id="fWeight" type="number" min="0" step="0.1" value="1"></div>
+          <div class="field" style="align-self:end"><button class="btn primary" type="submit" style="width:100%">إنشاء الشحنة</button></div>
+        </div>
+      </form>
+      <div id="createdBox"></div>
+    </section>
+
+    <section class="card">
+      <h3>🛵 المناديب</h3>
+      <p style="margin-bottom:12px">حالة كل مندوب وعدد مهامه النشطة الآن.</p>
+      <div id="drivers"></div>
+      <button class="btn danger small" id="resetBtn" type="button">↺ إعادة تعيين البيانات التجريبية</button>
+    </section>
+  </div>
+
+  <section style="margin-top:26px">
+    <h2 class="sec">الشحنات</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="ابحث برقم التتبع أو اسم المستلم أو الهاتف…">
+      <select id="statusFilter"><option value="">كل الحالات</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">لوحة الشركة — نموذج تجريبي من وكالة أحمد الصياد. الإنتاج يحتاج Backend وقاعدة بيانات وحسابات وصلاحيات.</div></footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  var A = window.ShipApp, data = A.load();
+  var $ = function(id){ return document.getElementById(id); };
+
+  Object.keys(A.STATUSES).forEach(function(k){
+    var o=document.createElement("option"); o.value=k; o.textContent=A.STATUSES[k].label; $("statusFilter").appendChild(o);
+  });
+
+  function driverOptions(selected, includeNone){
+    var html = includeNone ? '<option value="">— بدون تعيين —</option>' : "";
+    data.drivers.forEach(function(d){
+      html += '<option value="'+d.id+'"'+(d.id===selected?" selected":"")+(d.active?"":" disabled")+'>'+A.esc(d.name)+(d.active?"":" (غير متاح)")+'</option>';
+    });
+    return html;
+  }
+
+  function render(){
+    var today = new Date().toDateString();
+    var active = data.shipments.filter(function(s){ return ["picked","in_transit","out_for_delivery"].indexOf(s.status)>-1; }).length;
+    var deliveredToday = data.shipments.filter(function(s){ return s.status==="delivered"; }).length;
+    var codPending = data.shipments.filter(function(s){ return s.cod>0 && !s.codCollected && s.status!=="returned"; })
+                                   .reduce(function(a,s){ return a+s.cod; },0);
+    var createdToday = data.shipments.filter(function(s){ return new Date(s.createdAt).toDateString()===today; }).length;
+    $("stats").innerHTML =
+      '<div class="stat"><b>'+data.shipments.length+'</b><span>إجمالي الشحنات</span></div>'+
+      '<div class="stat"><b>'+createdToday+'</b><span>أُنشئت اليوم</span></div>'+
+      '<div class="stat"><b>'+active+'</b><span>قيد التوصيل الآن</span></div>'+
+      '<div class="stat"><b>'+deliveredToday+'</b><span>تم تسليمها</span></div>'+
+      '<div class="stat"><b>'+A.money(codPending)+'</b><span>COD لم يُحصَّل بعد</span></div>'+
+      '<div class="stat"><b>'+data.drivers.filter(function(d){return d.active;}).length+'</b><span>مناديب متاحون</span></div>';
+
+    $("fDriver").innerHTML = driverOptions("", true);
+
+    $("drivers").innerHTML = data.drivers.map(function(d){
+      var tasks = data.shipments.filter(function(s){ return s.driverId===d.id && ["delivered","returned"].indexOf(s.status)===-1; }).length;
+      var done = data.shipments.filter(function(s){ return s.driverId===d.id && s.status==="delivered"; }).length;
+      return '<div class="ship"><div class="head"><b>'+A.esc(d.name)+'</b>'+
+        '<span class="badge" style="background:'+(d.active?"#dcfce7":"#fee2e2")+';color:'+(d.active?"#166534":"#991b1b")+'">'+(d.active?"متاح":"غير متاح")+'</span></div>'+
+        '<div class="meta">'+A.esc(d.zone)+' · '+A.esc(d.vehicle)+' · <span dir="ltr">'+A.esc(d.phone)+'</span><br>مهام نشطة: <b>'+tasks+'</b> · سلّم: <b>'+done+'</b></div></div>';
+    }).join("");
+
+    var q = $("search").value.trim(), sf = $("statusFilter").value;
+    var rows = data.shipments.filter(function(s){
+      if (sf && s.status!==sf) return false;
+      if (q && (s.tracking+" "+s.receiver+" "+s.phone+" "+s.sender).indexOf(q)===-1) return false;
+      return true;
+    });
+    $("list").innerHTML = rows.length ? rows.map(function(s){
+      return '<article class="ship" data-id="'+s.id+'"><div class="head">'+
+        '<span class="track-code">'+A.esc(s.tracking)+'</span>'+A.badge(s.status)+
+        (s.cod>0 ? '<span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0">COD '+A.money(s.cod)+(s.codCollected?" ✓ حُصّل":"")+'</span>' : '')+
+        '</div><div class="meta"><b>'+A.esc(s.receiver)+'</b> · <span dir="ltr">'+A.esc(s.phone)+'</span><br>'+
+        A.esc(s.from)+' ← '+A.esc(s.to)+(s.address?" · "+A.esc(s.address):"")+'<br>'+
+        'الراسل: '+A.esc(s.sender)+' · الوزن: '+s.weight+' كجم · الرسوم: '+A.money(s.fee)+' · أُنشئت '+A.fmtDate(s.createdAt)+'</div>'+
+        '<div class="actions"><label style="margin:0">المندوب:</label>'+
+        '<select class="assign" data-id="'+s.id+'" aria-label="تعيين مندوب">'+driverOptions(s.driverId,true)+'</select>'+
+        '<label style="margin:0">الحالة:</label>'+
+        '<select class="statusSel" data-id="'+s.id+'" aria-label="تغيير الحالة">'+
+          Object.keys(A.STATUSES).map(function(k){ return '<option value="'+k+'"'+(k===s.status?" selected":"")+'>'+A.STATUSES[k].label+'</option>'; }).join("")+
+        '</select>'+
+        '<a class="btn navy small" href="track.html?code='+encodeURIComponent(s.tracking)+'">تتبع</a>'+
+        '<button class="btn small" type="button" data-copy="'+A.esc(s.tracking)+'">نسخ رقم التتبع</button>'+
+        '</div></article>';
+    }).join("") : '<div class="card empty">لا توجد شحنات مطابقة — جرّب تغيير البحث أو أنشئ شحنة جديدة.</div>';
+
+    document.querySelectorAll(".assign").forEach(function(sel){
+      sel.addEventListener("change", function(){
+        var sh = data.shipments.find(function(x){ return x.id===sel.dataset.id; });
+        sh.driverId = sel.value; A.save(data); render();
+        A.toast(sel.value ? "تم تعيين المندوب: "+A.driverName(data, sel.value) : "تم إلغاء تعيين المندوب");
+      });
+    });
+    document.querySelectorAll(".statusSel").forEach(function(sel){
+      sel.addEventListener("change", function(){
+        A.setStatus(data, sel.dataset.id, sel.value, "تحديث من لوحة الشركة"); render();
+        A.toast("تم تحديث الحالة إلى: "+A.STATUSES[sel.value].label);
+      });
+    });
+    document.querySelectorAll("[data-copy]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var code = btn.dataset.copy;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function(){ A.toast("تم نسخ رقم التتبع: "+code); },
+            function(){ A.toast("رقم التتبع: "+code); });
+        } else A.toast("رقم التتبع: "+code);
+      });
+    });
+  }
+
+  $("createForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var sh = A.createShipment(data, {
+      sender: $("fSender").value.trim(), receiver: $("fReceiver").value.trim(),
+      phone: $("fPhone").value.trim(), driverId: $("fDriver").value,
+      from: $("fFrom").value.trim() || "القاهرة", to: $("fTo").value.trim(),
+      address: $("fAddress").value.trim(), cod: $("fCod").value,
+      fee: $("fFee").value, weight: $("fWeight").value
+    });
+    $("createdBox").innerHTML = '<div class="notice" style="margin-top:14px">✅ تم إنشاء الشحنة — رقم التتبع: <b class="track-code" dir="ltr">'+sh.tracking+'</b><br>'+
+      'المندوب: '+A.esc(A.driverName(data, sh.driverId))+' · <a href="track.html?code='+sh.tracking+'">افتح صفحة تتبعها</a> · <a href="driver.html">شوفها عند المندوب</a></div>';
+    e.target.reset(); $("fCod").value=0; $("fFee").value=60; $("fWeight").value=1;
+    render(); A.toast("تم إنشاء الشحنة "+sh.tracking);
+  });
+  $("search").addEventListener("input", render);
+  $("statusFilter").addEventListener("change", render);
+  $("resetBtn").addEventListener("click", function(){
+    data = A.reset(); $("createdBox").innerHTML=""; render(); A.toast("تمت إعادة البيانات التجريبية كما كانت");
+  });
+  render();
+})();
+</script>
+</body>
+</html>

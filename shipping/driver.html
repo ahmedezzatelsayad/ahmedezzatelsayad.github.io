@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نسخة المندوب | نظام الشحن — وكالة أحمد الصياد</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">🛵</span> نسخة المندوب</a>
+  <nav>
+    <a href="index.html">العرض</a>
+    <a href="company.html">لوحة الشركة</a>
+    <a href="driver.html" class="active">نسخة المندوب</a>
+    <a href="track.html">تتبع شحنة</a>
+    <a href="api.html">API للوكيل</a>
+  </nav>
+</div></header>
+<div class="demo-strip">بيانات تجريبية — أي تحديث هنا ينعكس فورًا في لوحة الشركة وصفحة تتبع العميل.</div>
+
+<main class="wrap" style="padding-top:24px;padding-bottom:40px;max-width:760px">
+  <section class="card">
+    <div class="driver-head">
+      <div class="avatar" id="avatar">م</div>
+      <div style="flex:1;min-width:200px">
+        <label for="driverSel">أنا المندوب:</label>
+        <select id="driverSel"></select>
+      </div>
+    </div>
+    <div class="grid c4" id="stats" style="margin-top:16px"></div>
+  </section>
+
+  <h2 class="sec" style="margin-top:26px">مهام اليوم</h2>
+  <p class="sub">رتّب يومك: استلم، اتحرك، سلّم، وحصّل. الأزرار كبيرة عشان تشتغل بإيد واحدة.</p>
+  <div id="tasks"></div>
+
+  <h2 class="sec" style="margin-top:26px">أنجزتها</h2>
+  <div id="done"></div>
+</main>
+
+<footer><div class="wrap">نسخة المندوب — نموذج تجريبي من وكالة أحمد الصياد. الإنتاج: تطبيق/ويب بحساب لكل مندوب + GPS + إشعارات.</div></footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  var A = window.ShipApp, data = A.load();
+  var $ = function(id){ return document.getElementById(id); };
+  var current = localStorage.getItem("ahmed_shipping_driver") || "d1";
+  if (!data.drivers.find(function(d){ return d.id===current; })) current = data.drivers[0].id;
+
+  var NEXT = {
+    created:          [{ to:"picked", label:"📥 استلمت الشحنة", cls:"primary" }],
+    picked:           [{ to:"in_transit", label:"🚚 في الطريق", cls:"primary" }],
+    in_transit:       [{ to:"out_for_delivery", label:"🛵 خرجت للتسليم", cls:"primary" },
+                       { to:"failed", label:"تعذّر التسليم", cls:"danger" }],
+    out_for_delivery: [{ to:"delivered", label:"✅ تم التسليم", cls:"primary" },
+                       { to:"failed", label:"تعذّر التسليم", cls:"danger" }],
+    failed:           [{ to:"out_for_delivery", label:"🔁 محاولة تسليم جديدة", cls:"primary" },
+                       { to:"returned", label:"↩️ إرجاع للشركة", cls:"danger" }]
+  };
+
+  function render(){
+    $("driverSel").innerHTML = data.drivers.map(function(d){
+      return '<option value="'+d.id+'"'+(d.id===current?" selected":"")+'>'+A.esc(d.name)+' — '+A.esc(d.zone)+'</option>';
+    }).join("");
+    var me = data.drivers.find(function(d){ return d.id===current; });
+    $("avatar").textContent = me.name.charAt(0);
+
+    var mine = data.shipments.filter(function(s){ return s.driverId===current; });
+    var active = mine.filter(function(s){ return ["delivered","returned"].indexOf(s.status)===-1; });
+    var delivered = mine.filter(function(s){ return s.status==="delivered"; });
+    var codHeld = delivered.filter(function(s){ return s.codCollected; }).reduce(function(a,s){ return a+s.cod; },0);
+    var codToCollect = active.filter(function(s){ return s.cod>0 && !s.codCollected; }).reduce(function(a,s){ return a+s.cod; },0);
+
+    $("stats").innerHTML =
+      '<div class="stat"><b>'+active.length+'</b><span>مهام متبقية</span></div>'+
+      '<div class="stat"><b>'+delivered.length+'</b><span>سلّمتها</span></div>'+
+      '<div class="stat"><b>'+A.money(codToCollect)+'</b><span>COD هتحصّله</span></div>'+
+      '<div class="stat"><b>'+A.money(codHeld)+'</b><span>COD معاك للتوريد</span></div>';
+
+    $("tasks").innerHTML = active.length ? active.map(function(s){
+      var btns = (NEXT[s.status]||[]).map(function(b){
+        return '<button class="btn '+b.cls+' small" type="button" data-act="'+b.to+'" data-id="'+s.id+'">'+b.label+'</button>';
+      }).join("");
+      var codBox = "";
+      if (s.status==="out_for_delivery" && s.cod>0) {
+        codBox = '<div class="cod-box">💵 عند التسليم حصّل: '+A.money(s.cod)+
+          (s.codCollected ? ' — ✓ تم تأكيد التحصيل' :
+           ' <button class="btn small" type="button" data-cod="'+s.id+'" style="margin-inline-start:8px">تأكيد استلام المبلغ</button>')+'</div>';
+      }
+      return '<article class="ship"><div class="head"><span class="track-code">'+A.esc(s.tracking)+'</span>'+A.badge(s.status)+'</div>'+
+        '<div class="meta"><b>'+A.esc(s.receiver)+'</b><br>'+A.esc(s.to)+(s.address?" · "+A.esc(s.address):"")+
+        '<br>من: '+A.esc(s.sender)+' · الوزن: '+s.weight+' كجم'+(s.cod>0?' · COD: <b>'+A.money(s.cod)+'</b>':' · مدفوعة مقدمًا')+'</div>'+
+        codBox+
+        '<div class="actions">'+btns+
+        '<a class="btn navy small" href="tel:'+A.esc(s.phone)+'">📞 اتصال</a>'+
+        '<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/2'+A.esc(s.phone.replace(/\D/g,""))+'?text='+encodeURIComponent("أهلًا، أنا مندوب الشحن ومعايا شحنتك رقم "+s.tracking)+"\">واتساب</a>"+
+        '</div></article>';
+    }).join("") : '<div class="card empty">🎉 لا مهام متبقية — عيّن شحنة لنفسك من لوحة الشركة أو بدّل المندوب من الأعلى.</div>';
+
+    var finished = mine.filter(function(s){ return ["delivered","returned"].indexOf(s.status)>-1; });
+    $("done").innerHTML = finished.length ? finished.map(function(s){
+      return '<article class="ship"><div class="head"><span class="track-code">'+A.esc(s.tracking)+'</span>'+A.badge(s.status)+
+        (s.cod>0?'<span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0">COD '+A.money(s.cod)+(s.codCollected?" ✓":" ✗ لم يُحصَّل")+'</span>':"")+
+        '</div><div class="meta"><b>'+A.esc(s.receiver)+'</b> · '+A.esc(s.to)+'</div></article>';
+    }).join("") : '<div class="card empty">لسه مفيش مهام منجزة لهذا المندوب.</div>';
+
+    document.querySelectorAll("[data-act]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var to = btn.dataset.act, note = "";
+        if (to==="failed") {
+          note = prompt("سبب تعذّر التسليم؟ (مثال: العميل لم يرد)") || "تعذّر التسليم";
+        }
+        var sh = A.setStatus(data, btn.dataset.id, to, note || "تحديث من المندوب");
+        if (to==="delivered" && sh.cod>0 && !sh.codCollected) {
+          if (confirm("هل حصّلت مبلغ COD ("+A.money(sh.cod)+") من العميل؟")) {
+            sh.codCollected = true; A.save(data);
+          }
+        }
+        render();
+        A.toast("الشحنة "+sh.tracking+": "+A.STATUSES[to].label);
+      });
+    });
+    document.querySelectorAll("[data-cod]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var sh = data.shipments.find(function(x){ return x.id===btn.dataset.cod; });
+        sh.codCollected = true; A.save(data); render();
+        A.toast("تم تأكيد تحصيل "+A.money(sh.cod)+" للشحنة "+sh.tracking);
+      });
+    });
+  }
+
+  $("driverSel").addEventListener("change", function(){
+    current = $("driverSel").value;
+    localStorage.setItem("ahmed_shipping_driver", current);
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

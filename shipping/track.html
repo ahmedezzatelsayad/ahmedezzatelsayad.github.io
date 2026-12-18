@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تتبع شحنتك | نظام الشحن — وكالة أحمد الصياد</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">🔎</span> تتبع شحنتك</a>
+  <nav>
+    <a href="index.html">العرض</a>
+    <a href="company.html">لوحة الشركة</a>
+    <a href="driver.html">نسخة المندوب</a>
+    <a href="track.html" class="active">تتبع شحنة</a>
+    <a href="api.html">API للوكيل</a>
+  </nav>
+</div></header>
+<div class="demo-strip">صفحة تتبع تجريبية — جرّب أحد الأرقام التجريبية بالأسفل أو رقم شحنة أنشأتها من لوحة الشركة.</div>
+
+<main class="wrap" style="padding-top:34px;padding-bottom:44px;max-width:720px">
+  <h2 class="sec" style="text-align:center">شحنتك وصلت لفين؟ 📦</h2>
+  <p class="sub" style="text-align:center">اكتب رقم التتبع اللي وصلك من المتجر، من غير تسجيل دخول.</p>
+  <form id="trackForm" class="big-search">
+    <input id="code" dir="ltr" placeholder="AS-1001" autocomplete="off" aria-label="رقم التتبع">
+    <button class="btn primary" type="submit">تتبّع</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div id="result" style="margin-top:22px"></div>
+</main>
+
+<footer><div class="wrap">تتبع العميل — نموذج تجريبي من وكالة أحمد الصياد. في الإنتاج: رابط تتبع يُرسل واتساب/SMS تلقائيًا عند كل تحديث.</div></footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  var A = window.ShipApp, data = A.load();
+  var $ = function(id){ return document.getElementById(id); };
+
+  $("chips").innerHTML = data.shipments.slice(0,5).map(function(s){
+    return '<button class="chip" type="button" data-code="'+A.esc(s.tracking)+'">'+A.esc(s.tracking)+' · '+A.STATUSES[s.status].label+'</button>';
+  }).join("");
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click", function(){ $("code").value=c.dataset.code; show(c.dataset.code); });
+  });
+
+  function show(raw){
+    data = A.load();
+    var code = String(raw||"").trim().toUpperCase();
+    if (!code) { $("result").innerHTML = '<div class="warn">اكتب رقم التتبع أولًا.</div>'; return; }
+    var s = data.shipments.find(function(x){ return x.tracking.toUpperCase()===code; });
+    if (!s) {
+      $("result").innerHTML = '<div class="card empty">😕 لم نجد شحنة برقم <b dir="ltr">'+A.esc(code)+'</b>.<br>تأكد من الرقم أو جرّب أحد الأرقام التجريبية بالأعلى.</div>';
+      return;
+    }
+    var step = A.STATUSES[s.status].step, pct = Math.round(step/4*100);
+    var reached = {};
+    s.history.forEach(function(h){ reached[h.status]=h; });
+    var items = A.FLOW.map(function(k){
+      var h = reached[k];
+      var cls = h ? (k===s.status ? "current" : "done") : "";
+      return '<li class="'+cls+'"><span class="dot"></span><b>'+A.STATUSES[k].label+'</b>'+
+        (h ? '<div class="when">'+A.fmtDate(h.at)+(h.note?" · "+A.esc(h.note):"")+'</div>'
+           : '<div class="when">لم تحدث بعد</div>')+'</li>';
+    }).join("");
+    var extra = "";
+    if (s.status==="failed") {
+      var last = s.history[s.history.length-1];
+      extra = '<div class="warn" style="margin-top:14px">⚠️ تعذّر التسليم'+(last.note?": "+A.esc(last.note):"")+' — الشركة هتتواصل معاك لترتيب محاولة جديدة.</div>';
+    }
+    if (s.status==="returned") extra = '<div class="warn" style="margin-top:14px">↩️ الشحنة في طريقها راجعة للراسل.</div>';
+    if (s.status==="delivered") extra = '<div class="notice" style="margin-top:14px">🎉 تم التسليم بنجاح'+(s.cod>0?(s.codCollected?" وتم تحصيل "+A.money(s.cod):""):"")+'. شكرًا لثقتك!</div>';
+
+    $("result").innerHTML =
+      '<section class="card"><div class="head" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+      '<span class="track-code" style="font-size:1.25rem" dir="ltr">'+A.esc(s.tracking)+'</span>'+A.badge(s.status)+'</div>'+
+      '<div class="meta" style="color:var(--muted);margin-top:6px">إلى: <b>'+A.esc(s.receiver)+'</b> · '+A.esc(s.from)+' ← '+A.esc(s.to)+
+      (s.cod>0 && s.status!=="delivered" ? '<br>💵 مبلغ عند الاستلام: <b>'+A.money(s.cod)+'</b>' : '')+
+      (s.driverId ? '<br>المندوب: '+A.esc(A.driverName(data,s.driverId)) : '')+'</div>'+
+      '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+      '<div style="color:var(--muted);font-size:.88rem">اكتمل '+pct.toLocaleString("ar-EG")+'٪ من رحلة الشحنة</div>'+
+      extra+
+      '<ul class="timeline">'+items+'</ul></section>';
+  }
+
+  $("trackForm").addEventListener("submit", function(e){ e.preventDefault(); show($("code").value); });
+  var q = new URLSearchParams(location.search).get("code");
+  if (q) { $("code").value = q; show(q); }
+})();
+</script>
+</body>
+</html>

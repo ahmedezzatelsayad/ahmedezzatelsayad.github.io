@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API للوكيل Agent | نظام الشحن — وكالة أحمد الصياد</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark">🤖</span> API للوكيل</a>
+  <nav>
+    <a href="index.html">العرض</a>
+    <a href="company.html">لوحة الشركة</a>
+    <a href="driver.html">نسخة المندوب</a>
+    <a href="track.html">تتبع شحنة</a>
+    <a href="api.html" class="active">API للوكيل</a>
+  </nav>
+</div></header>
+<div class="demo-strip">توثيق API مقترح لنسخة الإنتاج + محاكاة شغّالة على بيانات النموذج التجريبي. المفتاح بالأسفل تجريبي ولا يعمل على أي خادم حقيقي.</div>
+
+<main class="wrap" style="padding-top:26px;padding-bottom:44px">
+  <h2 class="sec">عميلك شغّال بـ Agent؟ خليه يشحن لوحده</h2>
+  <p class="sub">لو العميل عنده وكيل ذكاء اصطناعي أو متجر إلكتروني، الربط بيكون مرة واحدة بمفتاح API، وبعدها الوكيل ينشئ الشحنات ويتتبعها ويستقبل تحديثات الحالة — بدون تدخل بشري.</p>
+
+  <div class="grid c2" style="align-items:start">
+    <section class="card">
+      <h3>🔑 المصادقة</h3>
+      <p>كل طلب يحمل مفتاح الشركة في الترويسة. في الإنتاج: مفتاح لكل عميل، قابل للإلغاء، مع حدود استخدام وسجل طلبات.</p>
+      <pre>Authorization: Bearer sk_demo_ahmed_shipping_0001
+Content-Type: application/json</pre>
+      <p class="warn" style="margin-top:10px">المفتاح أعلاه <b>تجريبي موسوم</b> للعرض فقط — لا تستخدمه في أي نظام حقيقي.</p>
+    </section>
+
+    <section class="card">
+      <h3>▶️ جرّب المحاكاة الآن</h3>
+      <p>الزر ده بيحاكي وكيل AI: ينشئ شحنة عبر «الـ API» (على بيانات النموذج المحلية)، وبعدها يتتبعها ويعرض الرد JSON. الشحنة هتظهر فعلًا في لوحة الشركة والتتبع.</p>
+      <div class="cta-row" style="margin-top:12px">
+        <button class="btn primary" id="agentCreate" type="button">🤖 Agent: أنشئ شحنة</button>
+        <button class="btn navy" id="agentTrack" type="button" disabled>Agent: تتبّعها</button>
+      </div>
+      <pre id="agentOut" style="margin-top:14px">// اضغط «أنشئ شحنة» لتشغيل المحاكاة…</pre>
+    </section>
+  </div>
+
+  <section style="margin-top:28px">
+    <h2 class="sec">الـ Endpoints المقترحة</h2>
+    <div style="overflow-x:auto"><table>
+      <tr><th>الطريقة</th><th>المسار</th><th>الوظيفة</th></tr>
+      <tr><td><span class="method post">POST</span></td><td><code>/api/v1/shipments</code></td><td>إنشاء شحنة جديدة — يرجع رقم التتبع والحالة</td></tr>
+      <tr><td><span class="method get">GET</span></td><td><code>/api/v1/shipments/{tracking}</code></td><td>بيانات شحنة واحدة</td></tr>
+      <tr><td><span class="method get">GET</span></td><td><code>/api/v1/track/{tracking}</code></td><td>تتبع عام: الحالة + الخط الزمني (بدون بيانات حساسة)</td></tr>
+      <tr><td><span class="method patch">PATCH</span></td><td><code>/api/v1/shipments/{tracking}/status</code></td><td>تحديث الحالة (استلام/في الطريق/تسليم/تعذّر) + تأكيد COD</td></tr>
+      <tr><td><span class="method post">POST</span></td><td><code>/api/v1/shipments/{tracking}/assign</code></td><td>تعيين مندوب للشحنة</td></tr>
+      <tr><td><span class="method get">GET</span></td><td><code>/api/v1/drivers</code></td><td>قائمة المناديب وحالتهم</td></tr>
+      <tr><td><span class="method post">POST</span></td><td><code>/api/v1/webhooks</code></td><td>تسجيل Webhook لاستقبال تحديثات الحالة لحظيًا</td></tr>
+    </table></div>
+  </section>
+
+  <div class="grid c2" style="margin-top:24px;align-items:start">
+    <section class="card">
+      <h3>مثال: وكيل ينشئ شحنة ويتتبعها</h3>
+<pre>// JavaScript — Agent / متجر إلكتروني
+const API = "https://shipping.example.com/api/v1";
+const KEY = "sk_demo_ahmed_shipping_0001"; // تجريبي
+
+const res = await fetch(`${API}/shipments`, {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${KEY}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    sender: "متجر العميل",
+    receiver: "سارة محمد",
+    phone: "01100000001",
+    from_city: "القاهرة",
+    to_city: "الجيزة",
+    address: "حدائق الأهرام، البوابة الأولى",
+    cod_amount: 850,
+    weight_kg: 1.5
+  })
+});
+const shipment = await res.json();
+// { tracking: "AS-1007", status: "created", ... }
+
+const track = await fetch(
+  `${API}/track/${shipment.tracking}`,
+  { headers: { "Authorization": `Bearer ${KEY}` } }
+).then(r =&gt; r.json());
+// { tracking, status: "out_for_delivery", history: [...] }</pre>
+    </section>
+
+    <section class="card">
+      <h3>Webhook: تحديث حالة يصل للوكيل</h3>
+      <p>عند كل تغيير حالة، النظام يبعت POST لعنوان العميل — الوكيل يقدر يبلّغ العميل النهائي واتساب فورًا.</p>
+<pre>POST https://client.example.com/hooks/shipping
+X-Signature: sha256=&lt;توقيع للتحقق&gt;
+
+{
+  "event": "shipment.status_changed",
+  "tracking": "AS-1007",
+  "status": "delivered",
+  "cod_amount": 850,
+  "cod_collected": true,
+  "driver": "محمود سامي",
+  "at": "2026-12-19T10:30:00+02:00"
+}</pre>
+      <h3 style="margin-top:18px">حالات الشحنة (enum)</h3>
+      <p><code>created → picked → in_transit → out_for_delivery → delivered</code><br>
+      وحالات استثنائية: <code>failed</code> (تعذّر) و<code>returned</code> (مرتجع) — نفس الحالات المستخدمة في واجهات هذا النموذج.</p>
+    </section>
+  </div>
+
+  <div class="notice" style="margin-top:24px"><b>حدود صريحة:</b> هذه الصفحة توثيق ومحاكاة محلية. الـ API الحقيقي في الإنتاج يحتاج Backend (خادم + قاعدة بيانات + مصادقة بمفاتيح حقيقية + توقيع Webhook + حدود استخدام)، وده جزء من باقة «المؤسسات + Agent».</div>
+</main>
+
+<footer><div class="wrap">API للوكيل — نموذج تجريبي من وكالة أحمد الصياد.</div></footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  var A = window.ShipApp, data = A.load(), lastTracking = null;
+  var $ = function(id){ return document.getElementById(id); };
+  function print(obj){ $("agentOut").textContent = JSON.stringify(obj, null, 2); }
+
+  $("agentCreate").addEventListener("click", function(){
+    data = A.load();
+    var sh = A.createShipment(data, {
+      sender: "متجر العميل (عبر Agent)", receiver: "عميل تجريبي (Agent)",
+      phone: "01100000009", from: "القاهرة", to: "الجيزة",
+      address: "حدائق الأهرام (عنوان تجريبي)", cod: 850, fee: 60, weight: 1.5,
+      driverId: "d1", note: "أُنشئت عبر API بواسطة Agent (محاكاة)"
+    });
+    lastTracking = sh.tracking;
+    $("agentTrack").disabled = false;
+    print({
+      request: "POST /api/v1/shipments",
+      status_code: 201,
+      response: {
+        tracking: sh.tracking, status: sh.status,
+        receiver: sh.receiver, to_city: sh.to,
+        cod_amount: sh.cod, driver_assigned: A.driverName(data, sh.driverId),
+        track_url: "track.html?code=" + sh.tracking
+      }
+    });
+    A.toast("الـ Agent أنشأ الشحنة "+sh.tracking);
+  });
+
+  $("agentTrack").addEventListener("click", function(){
+    if (!lastTracking) return;
+    data = A.load();
+    var sh = data.shipments.find(function(x){ return x.tracking===lastTracking; });
+    print({
+      request: "GET /api/v1/track/" + lastTracking,
+      status_code: 200,
+      response: {
+        tracking: sh.tracking, status: sh.status,
+        status_label: A.STATUSES[sh.status].label,
+        cod_amount: sh.cod, cod_collected: sh.codCollected,
+        history: sh.history.map(function(h){ return { status: h.status, at: h.at }; })
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
