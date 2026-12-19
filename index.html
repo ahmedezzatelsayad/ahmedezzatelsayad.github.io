@@ -1,152 +1,195 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><title>وكالة أحمد الصياد — شوف موقع نشاطك قبل ما تدفع</title><meta name="description" content="اختر نشاطك وشوف موقعك الحقيقي متعدد الصفحات وأداته بيتبنوا قدامك في ثوانٍ. عرض 1000 جنيه سنويًا"><meta property="og:title" content="وكالة أحمد الصياد — شوف موقع نشاطك قبل ما تدفع"><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="وكالة أحمد الصياد"><meta name="twitter:card" content="summary"><link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:ital@1&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="wrap"><div class="head"><a class="brand" href="index.html"><img src="favicon.svg" alt="شعار وكالة أحمد الصياد" width="38" height="38"><span>وكالة أحمد الصياد<span class="period">.</span><small>أنظمة · مواقع · إعلانات تنجح</small></span></a><a class="head-wa" href="https://wa.me/201033514479">واتساب 01033514479</a><button class="menubtn" id="menubtn" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button></div><nav id="mainnav"><a class="on" href="index.html">الرئيسية</a><a href="about.html">من نحن</a><a href="services.html">الخدمات</a><a href="portfolio.html">أعمالنا</a><a href="prices.html">الأسعار</a><a href="articles.html">المقالات</a><a href="search.html">بحث</a><a href="contact.html">تواصل</a><a href="dashboard.html">لوحة التحكم</a></nav></div></header>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وكالة أحمد الصياد — موقع نشاطك الحقيقي، قبل ما تدفع</title><meta name="description" content="اختر نشاطك وشوف موقعك متعدد الصفحات وأداته بيتبنوا قدامك. عرض 1000 جنيه سنويًا بحدود صادقة.">
+<meta property="og:title" content="وكالة أحمد الصياد — موقع نشاطك الحقيقي، قبل ما تدفع"><meta property="og:description" content="اختر نشاطك وشوف موقعك متعدد الصفحات وأداته بيتبنوا قدامك. عرض 1000 جنيه سنويًا بحدود صادقة.">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><div class="head">
+<a class="brand" href="index.html"><img src="favicon.svg" alt="شعار وكالة أحمد الصياد" width="40" height="40">
+<span>وكالة أحمد الصياد<span class="dot">.</span><small>أنظمة · مواقع · إعلانات تنجح</small></span></a>
+<nav id="mainnav"><a class="on" href="index.html">الرئيسية</a><a class="" href="services.html">الخدمات</a><a class="" href="portfolio.html">أعمالنا</a><a class="" href="prices.html">الأسعار</a><a class="" href="about.html">من نحن</a><a class="" href="articles.html">المقالات</a><a class="" href="contact.html">تواصل</a></nav>
+<a class="head-wa" href="https://wa.me/201033514479">واتساب</a>
+<button class="menubtn" id="menubtn" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+</div></div></header>
 <main>
-<!-- HOOK: interactive hero — اختر نشاطك وشوف موقعك -->
-<section class="hookhero wrap" style="padding-bottom:10px">
- <div class="hookgrid">
-  <div>
-   <span class="eyebrow">مش هنتكلم عن موقعك<span class="dot">…</span> هنوريهولك <span class="serif">بنفسك</span></span>
-   <h1>نشاطك إيه؟<br><span class="outline">شوف موقعك</span> بيتبني<span class="period">.</span></h1>
-   <p class="lead">اختار نشاطك واكتب اسمك، والموبايل اللي جنبك هيبقى <b>موقعك</b>: صفحاته وأداته وزر الحجز بتاعه. جرّب قبل ما تدفع جنيه.</p>
-   <div class="chips" id="acts" role="tablist" aria-label="اختر نشاطك"></div>
-   <label class="namelab">اسم نشاطك (اختياري)
-     <input id="bizname" type="text" placeholder="مثال: عيادة النور" maxlength="40" autocomplete="organization">
-   </label>
-   <div class="progress" aria-hidden="true"><i id="pbar"></i></div>
-   <p class="pstep" id="pstep">الخطوة 1 من 3: اختر نشاطك</p>
-   <div class="cta-row">
-     <a class="btn" href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D9%86%D8%B4%D8%A7%D8%B7%D9%8A%20%D8%A8%D8%B9%D8%B1%D8%B6%201000%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">سجّل في قائمة الانتظار ←</a>
-     <a class="btn alt" href="portfolio.html">شوف 29 مثالًا حيًا</a>
-   </div>
-   <div class="result" id="result" hidden>
-     <b id="rtitle"></b>
-     <ul id="rlist"></ul>
-     <a class="btn" id="rlive" target="_blank" rel="noopener" href="#">افتح المثال الحي لنشاطك ←</a>
-     <a class="btn alt" id="rwa" target="_blank" rel="noopener" href="#">ابعتلي موقعي على واتساب</a>
-   </div>
-  </div>
-  <div class="phone" aria-live="polite">
-    <div class="notch"></div>
-    <div class="pscreen">
-      <div class="phead"><b id="pname">موقعك هنا</b><span id="pcat">اختر نشاطك</span></div>
-      <div class="ptool" id="ptool">أداة نشاطك الخاصة هتظهر هنا</div>
-      <div class="ppages" id="ppages"></div>
-      <button class="pcta" id="pcta" type="button">احجز / اطلب دلوقتي</button>
-      <p class="pnote">حجز واتساب + لوحة تحكم example/example للتجربة</p>
-    </div>
-  </div>
- </div>
- <div class="proof">
-   <span><b>29<i>.</i></b> مثالًا حيًا تفتحه وتجربه</span><span><b>12</b> تخصصًا طبيًا</span><span><b>10</b> مواقع عقارية</span><span><b>1000 جنيه</b> سنويًا — بلا مفاجآت</span>
- </div>
+<section class="hero"><div class="wrap"><div class="herogrid">
+<div>
+<span class="eyebrow">وكالة أنظمة ومواقع وإعلانات — 2026</span>
+<h1>نشاطك يستاهل<br><span class="thin">موقعًا</span> <span class="gold">يبيع</span>،<br>مش صفحة تتفرج عليها<span class="gold">.</span></h1>
+<p class="lead" style="margin-top:18px">اختار نشاطك واكتب اسمه، وشوف موقعك بيتبني قدامك: صفحاته، أداته الخاصة، وزر الحجز أو الطلب. وبعدين افتح مثالًا حقيقيًا شغال وجرّبه بنفسك قبل ما تدفع جنيه.</p>
+<div class="chips" id="acts"><button class="chip on" data-i="0">عيادة</button><button class="chip" data-i="1">مطعم</button><button class="chip" data-i="2">متجر</button><button class="chip" data-i="3">عقارات</button><button class="chip" data-i="4">صالون</button><button class="chip" data-i="5">شحن</button></div>
+<label class="namelab">اسم نشاطك
+<input id="bizname" type="text" placeholder="مثال: عيادة النور" maxlength="40"></label>
+<div class="herocta">
+<a class="btn" id="livebtn" href="https://ahmedezzatelsayad.github.io/dentistry/" target="_blank" rel="noopener">افتح المثال الحي ←</a>
+<a class="btn ghost" href="prices.html">شوف العرض بصراحة</a>
+</div>
+<p class="heronote">29 مثالًا حيًا لقطاعات مختلفة · كل مثال موقع كامل متعدد الصفحات بهوية خاصة</p>
+</div>
+<div class="phonewrap"><div class="phone"><div class="screen">
+<div class="notch"></div>
+<div class="phead"><div class="pname"><span id="pname">عيادة النور</span><small id="psub">عيادة — موقعك الجديد</small></div><div class="pava" id="pava" style="background:#2e6f6a">ع</div></div>
+<div class="phero" id="phero" style="background:linear-gradient(135deg,#2e6f6a,#2e6f6acc)"><b id="ptag">موعدك الجاي في أقل من دقيقة</b><span>حجز فوري · تأكيد واتساب · بدون انتظار</span></div>
+<div class="pcta" id="pcta" style="background:#2e6f6a">حجز موعد</div>
+<div class="ppages">صفحات موقعك: <b id="ppages">الرئيسية · الخدمات · الأطباء · الحجز</b></div>
+<div class="prow"><div class="pcard"><b>لوحة تحكم</b>طلبات وحجوزات وكوبونات</div><div class="pcard"><b>وكيل عربي</b>يدير نشاطك بالكلام</div></div>
+<div class="prow"><div class="pcard"><b>تطبيق أندرويد</b>باسم نشاطك وشعاره</div><div class="pcard"><b>نسخ احتياطي</b>يومي قابل للاسترجاع</div></div>
+<div class="pnav"><b>الرئيسية</b><span>الخدمات</span><span>الحجز</span><span>تواصل</span></div>
+</div></div></div>
+</div></div>
+<div class="marquee"><div><span>عيادة</span><i>✦</i><span>مطعم</span><i>✦</i><span>متجر</span><i>✦</i><span>عقارات</span><i>✦</i><span>صالون</span><i>✦</i><span>شحن</span><i>✦</i><span>عيادة</span><i>✦</i><span>مطعم</span><i>✦</i><span>متجر</span><i>✦</i><span>عقارات</span><i>✦</i><span>صالون</span><i>✦</i><span>شحن</span><i>✦</i><span>عيادة</span><i>✦</i><span>مطعم</span><i>✦</i><span>متجر</span><i>✦</i><span>عقارات</span><i>✦</i><span>صالون</span><i>✦</i><span>شحن</span><i>✦</i></div></div>
 </section>
 
-<div class="marquee-outer"><div class="marquee-band" aria-hidden="true"><div class="marquee" id="marquee"></div></div></div>
+<section><div class="wrap">
+<div class="sec-head reveal"><span class="eyebrow">مش موقع بس</span>
+<h2>منظومة كاملة <span class="serif">لنشاطك</span></h2>
+<p>الموقع واجهة. اللي بيبيع فعلًا هو النظام اللي وراه: حجز وطلبات ومتابعة وإعلانات بتتقاس.</p></div>
+<div class="bento">
+<div class="cell big reveal"><div class="num">٠١</div><h3>موقع حقيقي متعدد الصفحات</h3><p>بهوية خاصة بقطاعك وأداة تفاعلية من صميم شغلك: حجز عيادة، منيو مطعم، تتبع شحنة، معاينة عقار. مش قالب متلون.</p></div>
+<div class="cell reveal"><div class="num">٠٢</div><h3>لوحة تحكم عربية</h3><p>طلبات وحجوزات وكوبونات واستيراد إكسل ووكيل داخلي يفهم كلامك.</p></div>
+<div class="cell reveal"><div class="num">٠٣</div><h3>تطبيق أندرويد</h3><p>تطبيق عميل وتطبيق إدارة منفصل باسم نشاطك.</p></div>
+<div class="cell reveal"><div class="num">٠٤</div><h3>إعلانات تتقاس</h3><p>14 سنة ميديا باينج: تكلفة طلب وROAS وقمع تحويل، مش انطباعات.</p></div>
+<div class="cell reveal"><div class="num">٠٥</div><h3>متجر مجاني للتجار</h3><p>افتح متجرك مجانًا، وادفع بس لما تبدأ تستقبل طلبات.</p></div>
+<div class="cell reveal"><div class="num">٠٦</div><h3>نسخ احتياطي يومي</h3><p>بياناتك محفوظة وقابلة للاسترجاع، مش وعد على ورق.</p></div>
+</div></div></section>
 
-<!-- Before / After -->
-<section class="wrap reveal">
- <div class="sec-head"><h2>صفحة بتتنسي… <span class="outline">ولا موقع؟</span></h2><span class="idx">( 01 — قبل / بعد )</span></div>
- <p class="lead">الفرق اللي العميل بيحسه. حرّك المؤشر وشوف بنفسك.</p>
- <div class="ba" style="margin-top:24px">
-   <div class="ba-after"><b>موقع حقيقي متعدد الصفحات</b><ul><li>خدمات وأسعار ومقالات تجاوب قبل المكالمة</li><li>أداة خاصة بمجالك: خريطة أسنان، اختبار نظر، حاسبة…</li><li>حجز واضح + تأكيد واتساب + لوحة تحكم</li><li>العميل يرجع له ويلاقيه في جوجل</li></ul></div>
-   <div class="ba-before" id="babefore"><b>صفحة إعلان واحدة</b><ul><li>كلام حلو وصورة… وبعدين؟</li><li>لا أسعار لا تفاصيل لا إجابات</li><li>العميل يسأل في التعليقات ويضيع</li><li>بتتنسي أول ما الإعلان يقف</li></ul></div>
- </div>
- <input id="barange" type="range" min="0" max="100" value="50" aria-label="قارن قبل وبعد">
- <div class="balab"><span>موقع حقيقي</span><span>صفحة إعلان</span></div>
-</section>
-
-<!-- Loss calculator -->
-<section class="wrap calc reveal">
- <div class="sec-head"><h2>حاسبة <span class="outline">الخسارة</span></h2><span class="idx">( 02 — أرقامك أنت )</span></div>
- <p class="lead">كام عميل بيضيع منك كل شهر؟ حرّك الأرقام على وضعك الحقيقي، والنتيجة فورية من غير ما تسيب رقمك.</p>
- <div class="calcgrid" style="margin-top:28px">
-  <div>
-   <label>عملاء محتملون بيوصلوا لك شهريًا: <b id="vleads">100</b><input id="leads" type="range" min="10" max="1000" step="10" value="100"></label>
-   <label>متوسط قيمة العميل الواحد (جنيه): <b id="vticket">500</b><input id="ticket" type="range" min="50" max="20000" step="50" value="500"></label>
-   <label>نسبة اللي بيضيعوا (مفيش رد سريع / أسعار / حجز واضح): <b id="vlost">30%</b><input id="lost" type="range" min="5" max="80" step="5" value="30"></label>
-  </div>
-  <div class="calcout">
-   <span>خسارة تقديرية كل شهر</span><b id="lossm">15,000 جنيه</b>
-   <span>وكل سنة</span><b id="lossy">180,000 جنيه</b>
-   <p id="cover">موقعك بـ1000 جنيه سنويًا يغطي تكلفته لو رجّع لك عميلين بس في السنة كلها.</p>
-   <a class="btn cream" id="calcwa" target="_blank" rel="noopener" href="https://wa.me/201033514479">عايز أوقف الخسارة دي</a>
-   <small>تقدير توضيحي بأرقامك أنت، مش وعد بنتيجة.</small>
-  </div>
- </div>
-</section>
-
-<!-- Diagnosis -->
-<section class="wrap reveal">
- <div class="sec-head"><h2>تشخيص في <span class="outline">30 ثانية</span></h2><span class="idx">( 03 — مجاني )</span></div>
- <p class="lead">نشاطك جاهز يبيع أونلاين؟ جاوب بصراحة.</p>
- <div id="quiz" style="margin-top:20px"></div>
- <div class="result" id="qresult" hidden><b id="qscore"></b><p id="qadvice" style="margin:8px 0 14px;color:var(--muted);font-weight:500"></p><a class="btn" id="qwa" target="_blank" rel="noopener" href="#">ابعتلي خطة الإصلاح على واتساب</a></div>
-</section>
-
-<!-- Live works search -->
-<section class="wrap reveal">
- <div class="sec-head"><h2>أعمال <span class="outline">حية</span></h2><span class="idx">( 04 — 29 مثالًا )</span></div>
- <input id="q" type="search" placeholder="ابحث: أسنان، عقارات، متجر، شحن…" aria-label="ابحث في الأعمال">
- <div class="grid" id="works"></div>
- <p style="margin-top:26px"><a class="btn" href="portfolio.html">كل أعمالنا — 29 مثالًا حيًا ←</a></p>
-</section>
-
-<!-- Services index rows -->
-<section class="wrap reveal">
- <div class="sec-head"><h2>كل نوع <span class="outline">وطريقته</span></h2><span class="idx">( 05 — الخدمات )</span></div>
- <div class="rows" id="svcrows">
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">01</span><span class="title">مواقع عيادات وحجز</span><span class="tag">12 تخصصًا</span><span class="plus">+</span></button><div class="row-body"><p>صفحات تخصصات وخدمات وأسعار ومقالات وحجز واتساب ولوحة تحكم، وأداة خاصة بكل تخصص. <a href="service.html?s=0">تفاصيل الخدمة ←</a></p></div></div>
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">02</span><span class="title">متاجر إلكترونية</span><span class="tag">سلة وطلبات</span><span class="plus">+</span></button><div class="row-body"><p>تصنيفات ومنتجات بمقاسات وألوان وسلة ودفع عند الاستلام وحساب وطلبات. <a href="service.html?s=1">تفاصيل الخدمة ←</a></p></div></div>
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">03</span><span class="title">مواقع عقارات</span><span class="tag">10 مواقع</span><span class="plus">+</span></button><div class="row-body"><p>بحث وحدات حقيقية بالسعر والمنطقة، صفحات تفاصيل، وحجز معاينة. <a href="service.html?s=2">تفاصيل الخدمة ←</a></p></div></div>
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">04</span><span class="title">أنظمة شحن</span><span class="tag">تتبع وCOD</span><span class="plus">+</span></button><div class="row-body"><p>إنشاء شحنة وتتبع لحظي وحاسبة أسعار وتأكيد تحصيل. <a href="service.html?s=3">تفاصيل الخدمة ←</a></p></div></div>
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">05</span><span class="title">إعلانات وفيديو</span><span class="tag">حملة تبيع</span><span class="plus">+</span></button><div class="row-body"><p>إعلان صوتي مخصص وحملة تقود العميل لصفحة حجز واضحة، مش لتعليقات تضيع. <a href="service.html?s=4">تفاصيل الخدمة ←</a></p></div></div>
-  <div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">06</span><span class="title">تطبيقات أندرويد</span><span class="tag">ضمن العرض</span><span class="plus">+</span></button><div class="row-body"><p>تطبيق عميل حقيقي مع موقعك، ونشر Google Play خاضع لحساب وسياسات ومراجعة Google. <a href="service.html?s=5">تفاصيل الخدمة ←</a></p></div></div>
- </div>
-</section>
-
-<!-- Offer -->
-<section class="offer reveal" id="offer">
- <div class="wrap">
-  <div class="sec-head"><h2>العرض</h2><span class="idx">( 06 — بلا مفاجآت )</span></div>
-  <div class="offer-grid">
-   <div>
-    <div class="big-price">1000<span class="period">.</span><small>جنيه سنويًا — اشتراك واحد</small></div>
-    <p class="offer-lead">موقعك الكامل وأداته وحجزه ولوحته، بسعر <span class="serif">أقل من خسارة عميل واحد</span> في الشهر.</p>
-    <div class="cta-row"><a class="btn cream" href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D9%86%D8%B4%D8%A7%D8%B7%D9%8A%20%D8%A8%D8%B9%D8%B1%D8%B6%201000%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">سجّل اهتمامك واتساب</a><a class="btn cream" href="prices.html" style="background:transparent;color:var(--paper)">تفاصيل الأسعار</a></div>
-   </div>
-   <div>
-    <ul class="includes">
-     <li>موقع كامل متعدد الصفحات بهوية وأداة خاصة بنشاطك</li>
-     <li>ربط دومينك على موقعك</li>
-     <li>استضافة مجانية لمدة سنة</li>
-     <li>باك أب يومي</li>
-     <li>تطبيق أندرويد حقيقي لنشاطك</li>
-     <li>لوحة تحكم للأسعار والعروض والحجوزات والطلبات</li>
-    </ul>
-    <p class="offer-note">حدود صريحة: شراء/تجديد الدومين غير مشمول. نشر Google Play خاضع لحساب وسياسات ومراجعة Google، ولا نعد بموافقة المتجر أو بعدد حجوزات. الباك أب اليومي والتطبيق يُفعَّلان لكل عميل بعد التجهيز والاختبار وإخطار كتابي.</p>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- Steps -->
-<section class="wrap reveal">
- <div class="sec-head"><h2>بنبدأ <span class="outline">إزاي؟</span></h2><span class="idx">( 07 — 3 خطوات )</span></div>
- <div class="steps">
-  <div class="step"><span class="n">1</span><div><h3>كلمنا واتساب</h3><p>قولنا نشاطك على 01033514479، وهنوريك المثال الحي الأقرب لمجالك من 29 مثالًا.</p></div></div>
-  <div class="step"><span class="n">2</span><div><h3>موقعك بيتبني بطريقته</h3><p>صفحات وأداة وهوية خاصة بنشاطك، وكل زر وتدفق بيتجرب على موبايل قبل التسليم.</p></div></div>
-  <div class="step"><span class="n">3</span><div><h3>استلم وبيع</h3><p>دومينك مربوط، لوحتك في إيدك، وحجزك بيوصلك واتساب. جرّب اللوحة دلوقتي بـ example/example.</p><p style="margin-top:14px"><a class="btn alt" href="dashboard.html">جرّب لوحة التحكم</a></p></div></div>
- </div>
-</section>
-<section class="wrap reveal" id="faq"><div class="sec-head"><h2>أسئلة <span class="outline">قبل ما تدفع</span></h2><span class="idx">( 08 — صراحة )</span></div>
-<div class="rows">
-<div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">01</span><span class="title">البيع مفتوح دلوقتي؟</span><span class="plus">+</span></button><div class="row-body"><p>لا. بنكمّل اختبارات الجاهزية التشغيلية الأول، والتسجيل الحالي لقائمة الانتظار فقط من غير دفع. أول ما نفتح هنعلن بشروط واضحة.</p></div></div>
-<div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">02</span><span class="title">1000 جنيه تشمل إيه بالظبط؟</span><span class="plus">+</span></button><div class="row-body"><p>موقع كامل متعدد الصفحات، ربط دومينك، استضافة سنة، باك أب يومي وتطبيق أندرويد بعد التجهيز والاختبار وإخطار كتابي. شراء أو تجديد الدومين غير مشمول.</p></div></div>
-<div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">03</span><span class="title">هل تضمنوا حجوزات أو موافقة Google Play؟</span><span class="plus">+</span></button><div class="row-body"><p>لا. مفيش وعد بعدد حجوزات، ونشر Google Play خاضع لحساب وسياسات ومراجعة Google.</p></div></div>
-<div class="row"><button class="row-btn" type="button" aria-expanded="false"><span class="num">04</span><span class="title">أقدر أجرّب قبل الاشتراك؟</span><span class="plus">+</span></button><div class="row-body"><p>أيوه. افتح 29 مثالًا حيًا وجرّب لوحة التحكم بـ example/example، واختار نشاطك في أول الصفحة وشوف موقعك بيتبني.</p></div></div>
+<section style="padding-top:10px"><div class="wrap">
+<div class="sec-head reveal"><span class="eyebrow">أعمال حية</span>
+<h2>افتح أي مثال <span class="serif">وجرّبه</span> بنفسك</h2>
+<p>كل بطاقة موقع كامل شغال دلوقتي. دوس واتصفح واحجز واطلب — ده مستواك قبل ما نتكلم في فلوس.</p></div>
+<div class="filters" id="filters"><button class="chip on" data-f="الكل">الكل</button><button class="chip" data-f="ألعاب">ألعاب</button><button class="chip" data-f="تجارة">تجارة</button><button class="chip" data-f="جمال">جمال</button><button class="chip" data-f="خدمات">خدمات</button><button class="chip" data-f="ضيافة">ضيافة</button><button class="chip" data-f="طبي">طبي</button><button class="chip" data-f="عقارات">عقارات</button></div>
+<div class="works" id="works"><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/dentistry/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#2e6f6a,#2e6f6acc)"><span class="cat">طبي</span><b>عيادة أسنان</b></div>
+<div class="meta"><p>حجز مواعيد وخدمات وأسعار واضحة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/dermatology/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#8a6d8f,#8a6d8fcc)"><span class="cat">طبي</span><b>جلدية وتجميل</b></div>
+<div class="meta"><p>استشارة وحجز جلسات</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/heart/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#9a4a4a,#9a4a4acc)"><span class="cat">طبي</span><b>قلب وباطنة</b></div>
+<div class="meta"><p>حجز كشف ومتابعة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/pediatrics/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#4a7a9a,#4a7a9acc)"><span class="cat">طبي</span><b>أطفال</b></div>
+<div class="meta"><p>حجز ومواعيد تطعيم</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/ophthalmology/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#3f5f8a,#3f5f8acc)"><span class="cat">طبي</span><b>عيون</b></div>
+<div class="meta"><p>فحص نظر وحجز</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/orthopedics/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#6a7a4a,#6a7a4acc)"><span class="cat">طبي</span><b>عظام</b></div>
+<div class="meta"><p>حجز وبرامج تأهيل</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/gynecology/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#a06a7a,#a06a7acc)"><span class="cat">طبي</span><b>نساء وتوليد</b></div>
+<div class="meta"><p>حجز ومتابعة حمل</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/ent/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#5a8a7a,#5a8a7acc)"><span class="cat">طبي</span><b>أنف وأذن</b></div>
+<div class="meta"><p>حجز كشف سريع</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/urology/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#4a6a8a,#4a6a8acc)"><span class="cat">طبي</span><b>مسالك</b></div>
+<div class="meta"><p>حجز واستشارة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/neurology/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#5f5a8a,#5f5a8acc)"><span class="cat">طبي</span><b>مخ وأعصاب</b></div>
+<div class="meta"><p>حجز وتقييم أولي</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/nutrition/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#7a9a4a,#7a9a4acc)"><span class="cat">طبي</span><b>تغذية</b></div>
+<div class="meta"><p>خطط وحجز متابعة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="طبي" href="https://ahmedezzatelsayad.github.io/physiotherapy/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#4a9a8a,#4a9a8acc)"><span class="cat">طبي</span><b>علاج طبيعي</b></div>
+<div class="meta"><p>جلسات وبرامج منزلية</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="جمال" href="https://ahmedezzatelsayad.github.io/hair/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#8a6a3f,#8a6a3fcc)"><span class="cat">جمال</span><b>صالون وحلاقة</b></div>
+<div class="meta"><p>حجز كرسي وخدمات</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="جمال" href="https://ahmedezzatelsayad.github.io/lina/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#a07a8a,#a07a8acc)"><span class="cat">جمال</span><b>بيوتي سنتر</b></div>
+<div class="meta"><p>باقات وحجز جلسات</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="ضيافة" href="https://ahmedezzatelsayad.github.io/noir/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#3a3a3a,#3a3a3acc)"><span class="cat">ضيافة</span><b>مطعم فاخر</b></div>
+<div class="meta"><p>منيو وحجز طاولة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="ضيافة" href="https://ahmedezzatelsayad.github.io/velor/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#7a5a3f,#7a5a3fcc)"><span class="cat">ضيافة</span><b>كافيه</b></div>
+<div class="meta"><p>منيو وطلب سريع</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="تجارة" href="https://ahmedezzatelsayad.github.io/dokkan/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#2e6f4e,#2e6f4ecc)"><span class="cat">تجارة</span><b>متجر إلكتروني</b></div>
+<div class="meta"><p>منتجات وطلبات ودفع</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="خدمات" href="https://ahmedezzatelsayad.github.io/shipping/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#3f6a8a,#3f6a8acc)"><span class="cat">خدمات</span><b>شركة شحن</b></div>
+<div class="meta"><p>تتبع شحنة وحساب سعر</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/skyline/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#5a6a7a,#5a6a7acc)"><span class="cat">عقارات</span><b>عقارات</b></div>
+<div class="meta"><p>وحدات وحجز معاينة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/nile-residence/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#6a7a5a,#6a7a5acc)"><span class="cat">عقارات</span><b>كمبوند سكني</b></div>
+<div class="meta"><p>وحدات وخطط سداد</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/sakan-zayed/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#7a6a4a,#7a6a4acc)"><span class="cat">عقارات</span><b>سكن زايد</b></div>
+<div class="meta"><p>شقق وحجز زيارة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/wahat-october/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#8a7a4a,#8a7a4acc)"><span class="cat">عقارات</span><b>واحات أكتوبر</b></div>
+<div class="meta"><p>مشروعات ومعاينة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/dar-alafoq/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#4a5a6a,#4a5a6acc)"><span class="cat">عقارات</span><b>دار الأفق</b></div>
+<div class="meta"><p>وحدات واستثمار</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/bayt-alaela/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#9a7a5a,#9a7a5acc)"><span class="cat">عقارات</span><b>بيت العيلة</b></div>
+<div class="meta"><p>سكن عائلي ومعاينة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/asema-almustaqbal/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#5a5a7a,#5a5a7acc)"><span class="cat">عقارات</span><b>عاصمة المستقبل</b></div>
+<div class="meta"><p>مشروعات العاصمة</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="عقارات" href="https://ahmedezzatelsayad.github.io/bahr-alshamal/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#3f7a8a,#3f7a8acc)"><span class="cat">عقارات</span><b>بحر الشمال</b></div>
+<div class="meta"><p>ساحل ووحدات مصيفية</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="خدمات" href="https://ahmedezzatelsayad.github.io/estethmarak/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#6a5a3f,#6a5a3fcc)"><span class="cat">خدمات</span><b>استثمارك</b></div>
+<div class="meta"><p>استشارات وحجز اجتماع</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="ضيافة" href="https://ahmedezzatelsayad.github.io/fairway-golf/" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#4a7a4a,#4a7a4acc)"><span class="cat">ضيافة</span><b>نادي جولف</b></div>
+<div class="meta"><p>عضويات وحجز ملعب</p><span class="go">جرّب بنفسك ←</span></div></a><a class="work reveal" data-cat="ألعاب" href="https://muse.ai/s/pepsiman-2027-xgxn6xthxcxpzxvxzxs/uciQEj26RcQOMBSQEIwa9KopsKFv2R0XmAJPkn7MULU" target="_blank" rel="noopener">
+<div class="thumb" style="background:linear-gradient(135deg,#8a4a3f,#8a4a3fcc)"><span class="cat">ألعاب</span><b>لعبة Pepsiman 2027</b></div>
+<div class="meta"><p>لعبة كاملة في المتصفح</p><span class="go">جرّب بنفسك ←</span></div></a></div>
 </div></section>
+
+<section style="padding-top:10px"><div class="wrap"><div class="offer reveal">
+<div>
+<span class="eyebrow" style="color:var(--brass2)">العرض الحالي</span>
+<div class="price">1000 <small>جنيه / سنة</small></div>
+<p style="margin-top:14px">اشتراك سنوي واحد يشمل موقعك الكامل وربط دومينك واستضافة سنة ونسخًا احتياطيًا يوميًا وتطبيق أندرويد حقيقي.</p>
+<div class="honest"><b>بصراحة كاملة:</b> البيع لسه مش مفتوح. بنجهّز التشغيل والباك إند والنسخ الاحتياطي الإنتاجي الأول، والتسجيل الحالي قائمة انتظار من غير أي دفع. شراء الدومين وتجديده مش داخلين في السعر، ونشر التطبيق على Google Play خاضع لسياسات جوجل ومراجعتها.</div>
+<div class="herocta"><a class="btn" style="background:var(--brass);border-color:var(--brass)" href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AC%D9%84%20%D9%81%D9%8A%20%D9%82%D8%A7%D8%A6%D9%85%D8%A9%20%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%B8%D8%A7%D8%B1">سجّل في قائمة الانتظار</a></div>
+</div>
+<ul class="incl">
+<li>موقع كامل متعدد الصفحات بهوية قطاعك</li>
+<li>ربط دومينك الخاص + استضافة سنة كاملة</li>
+<li>لوحة تحكم عربية: طلبات وحجوزات وكوبونات</li>
+<li>نسخ احتياطي يومي قابل للاسترجاع</li>
+<li>تطبيق أندرويد حقيقي لعملائك</li>
+<li>أداة تفاعلية خاصة بمهنتك في أول شاشة</li>
+<li>دعم وتسليم موثق بخطوات واضحة</li>
+</ul>
+</div></div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+<div class="sec-head reveal"><span class="eyebrow">إزاي بنشتغل</span><h2>أربع خطوات، <span class="serif">من غير لف</span></h2></div>
+<div class="steps">
+<div class="step reveal"><div class="n">١</div><b>شوف مثالك</b><p>افتح مثال قطاعك الحي وجرّب كل زر بنفسك على موبايلك.</p></div>
+<div class="step reveal"><div class="n">٢</div><b>سجّل اهتمامك</b><p>قائمة انتظار من غير دفع لحد ما الجاهزية تكتمل ونفتح البيع.</p></div>
+<div class="step reveal"><div class="n">٣</div><b>نبني بهويتك</b><p>اسمك وألوانك وخدماتك وأداتك، ومراجعة معاك خطوة بخطوة.</p></div>
+<div class="step reveal"><div class="n">٤</div><b>إطلاق وقياس</b><p>دومين واستضافة وتطبيق، وإعلانات بتتقاس بتكلفة الطلب.</p></div>
+</div></div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+<div class="sec-head reveal"><span class="eyebrow">أسئلة صريحة</span><h2>اللي هتسأله، <span class="serif">مجاوب</span></h2></div>
+<div class="faq">
+<details><summary>البيع مفتوح دلوقتي؟</summary><p>لأ، وبصراحة: بنكمل الجاهزية التشغيلية الأول — باك إند منشور ونسخ احتياطي إنتاجي واختبار كامل. التسجيل الحالي قائمة انتظار من غير دفع، وأول ما نفتح هنبلغ المسجلين أولًا.</p></details>
+<details><summary>الـ1000 جنيه تشمل إيه بالظبط؟</summary><p>موقع كامل، ربط دومينك، استضافة سنة، نسخ احتياطي يومي، وتطبيق أندرويد. شراء الدومين وتجديده على حسابك، ونشر Google Play خاضع لمراجعة جوجل من غير وعد بالموافقة.</p></details>
+<details><summary>المثال الحي ده هو اللي هستلمه؟</summary><p>المثال يوريك المستوى والبنية. موقعك بيتبني بهويتك وخدماتك وأسعارك، وبأداة خاصة بقطاعك، وتراجعه قبل الإطلاق.</p></details>
+<details><summary>عندي صفحة فيسبوك، محتاج موقع ليه؟</summary><p>الصفحة للإعلان والوصول، والموقع للحجز والطلب والثقة وبيانات عملائك عندك انت. الاتنين بيكملوا بعض، والإعلان بيودي على صفحة بتحول.</p></details>
+</div></div></section>
+
+<section class="cta"><div class="wrap reveal">
+<span class="eyebrow" style="justify-content:center">جاهز تشوف موقعك؟</span>
+<h2>ابدأ بمثال حي،<br><span class="serif" style="color:var(--brass)">وبعدين قرر</span></h2>
+<div class="herocta" style="justify-content:center">
+<a class="btn" href="portfolio.html">تصفح الأعمال الحية</a>
+<a class="btn ghost" href="https://wa.me/201033514479">كلمنا واتساب</a>
+</div></div></section>
 </main>
-<footer><div class="wrap"><div class="foot-big">الصياد<span class="period">.</span></div><p>وكالة أحمد الصياد — أنظمة · مواقع · إعلانات تنجح. عرض 1000 جنيه سنويًا: موقع كامل متعدد الصفحات + ربط دومين العميل + استضافة سنة + باك أب يومي + تطبيق أندرويد. شراء/تجديد الدومين غير مشمول، ونشر Google Play خاضع لحساب وسياسات ومراجعة جوجل دون وعد بالموافقة. الباك أب اليومي والتطبيق يُفعَّلان بعد التجهيز والاختبار وإخطار كتابي.</p><div class="foot-rows"><span>واتساب <a href="https://wa.me/201033514479">01033514479</a></span><span><a href="portfolio.html">أعمالنا</a> · <a href="prices.html">الأسعار</a> · <a href="contact.html">تواصل</a> · <a href="dashboard.html">لوحة التحكم</a></span><span>© وكالة أحمد الصياد</span></div></div></footer>
-<div class="stickycta" id="sticky" hidden><span>موقعك بـ1000 جنيه سنويًا</span><a href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D9%86%D8%B4%D8%A7%D8%B7%D9%8A%20%D8%A8%D8%B9%D8%B1%D8%B6%201000%20%D8%AC%D9%86%D9%8A%D9%87" target="_blank" rel="noopener">ابدأ على واتساب</a><button id="stickyx" type="button" aria-label="إغلاق">×</button></div>
-<a class="wa" href="https://wa.me/201033514479" target="_blank" rel="noopener">واتساب</a>
-<script src="app.js"></script><script src="hook.js"></script></body></html>
+<script>
+const ACTS=[{"name": "عيادة", "slug": "dentistry", "cta": "حجز موعد", "pages": "الرئيسية · الخدمات · الأطباء · الحجز", "color": "#2e6f6a", "tag": "موعدك الجاي في أقل من دقيقة"}, {"name": "مطعم", "slug": "noir", "cta": "حجز طاولة", "pages": "الرئيسية · المنيو · الحجز · تواصل", "color": "#3a3a3a", "tag": "طاولتك محجوزة قبل ما توصل"}, {"name": "متجر", "slug": "dokkan", "cta": "اطلب الآن", "pages": "الرئيسية · المنتجات · العروض · الطلب", "color": "#2e6f4e", "tag": "منتجاتك تتباع وانت نايم"}, {"name": "عقارات", "slug": "skyline", "cta": "احجز معاينة", "pages": "الرئيسية · الوحدات · المشروعات · معاينة", "color": "#5a6a7a", "tag": "وحدتك الجاية تبدأ من هنا"}, {"name": "صالون", "slug": "hair", "cta": "احجز كرسيك", "pages": "الرئيسية · الخدمات · الأسعار · الحجز", "color": "#8a6a3f", "tag": "كرسيك جاهز في معادك"}, {"name": "شحن", "slug": "shipping", "cta": "تتبّع شحنتك", "pages": "الرئيسية · الأسعار · التتبع · اطلب", "color": "#3f6a8a", "tag": "شحنتك ماشية وانت شايفها"}];let cur=0;
+function setAct(i){cur=i;const a=ACTS[i];
+document.querySelectorAll('#acts .chip').forEach((c,j)=>c.classList.toggle('on',j===i));
+const name=document.getElementById('bizname').value.trim();
+document.getElementById('pname').textContent=name||('نشاطك — '+a.name);
+document.getElementById('psub').textContent=a.name+' — موقعك الجديد';
+document.getElementById('pava').style.background=a.color;
+document.getElementById('pava').textContent=(name||a.name).trim()[0]||'ن';
+document.getElementById('phero').style.background=`linear-gradient(135deg,${a.color},${a.color}cc)`;
+document.getElementById('ptag').textContent=a.tag;
+const cta=document.getElementById('pcta');cta.textContent=a.cta;cta.style.background=a.color;
+document.getElementById('ppages').textContent=a.pages;
+document.getElementById('livebtn').href='https://ahmedezzatelsayad.github.io/'+a.slug+'/';}
+document.querySelectorAll('#acts .chip').forEach(c=>c.addEventListener('click',()=>setAct(+c.dataset.i)));
+document.getElementById('bizname').addEventListener('input',()=>setAct(cur));
+document.querySelectorAll('#filters .chip').forEach(c=>c.addEventListener('click',()=>{
+document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('on',x===c));
+document.querySelectorAll('.work').forEach(w=>w.style.display=(c.dataset.f==='الكل'||w.dataset.cat===c.dataset.f)?'':'none');}));
+setAct(0);
+</script>
+<footer><div class="wrap"><div class="foot">
+<a class="brand" href="index.html"><img src="favicon.svg" alt="" width="40" height="40"><span>وكالة أحمد الصياد<span class="dot">.</span><small>أنظمة · مواقع · إعلانات تنجح</small></span></a>
+<div class="footlinks"><a href="services.html">الخدمات</a><a href="portfolio.html">أعمالنا</a><a href="prices.html">الأسعار</a><a href="about.html">من نحن</a><a href="contact.html">تواصل</a><a href="https://wa.me/201033514479">واتساب 01033514479</a></div>
+</div><div class="copy"><span>© 2026 وكالة أحمد الصياد — كل الحقوق محفوظة</span><span>البيع يفتح بعد اكتمال الجاهزية التشغيلية</span></div></div></footer>
+<script src="app.js"></script></body></html>
