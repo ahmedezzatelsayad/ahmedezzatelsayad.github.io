@@ -94,3 +94,8 @@ body{padding-bottom:78px}section{padding:46px 0}.hero{padding:52px 0 48px}}
 @media(max-width:860px){.show-grid{grid-template-columns:1fr}.show-sticky{position:static}.show-step{opacity:1}}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* honesty+touch polish */
+nav a,.bottombar a,footer a{min-height:44px;display:inline-flex;align-items:center}:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+main p a,form a{display:inline-flex;min-height:44px;align-items:center}
