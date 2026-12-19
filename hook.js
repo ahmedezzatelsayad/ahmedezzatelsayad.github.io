@@ -67,5 +67,10 @@ const works=document.getElementById('works');
 works.innerHTML=WORKS.map(w=>'<article class="work" data-cat="'+w[1]+'"><span>'+w[1]+'</span><h3>'+w[0]+'</h3><p>موقع حقيقي متعدد الصفحات بأداة خاصة بمجاله.</p><a target="_blank" rel="noopener" href="https://ahmedezzatelsayad.github.io/'+w[2]+'">افتح المثال الحي ←</a></article>').join('');
 /* sticky CTA: appears after hero, dismissible */
 const sticky=document.getElementById('sticky');let dismissed=false;
-document.getElementById('stickyx').onclick=()=>{dismissed=true;sticky.hidden=true};
-addEventListener('scroll',()=>{if(!dismissed)sticky.hidden=scrollY<700},{passive:true});
+document.getElementById('stickyx').onclick=()=>{dismissed=true;sticky.hidden=true;document.body.classList.remove('sticky-on')};
+addEventListener('scroll',()=>{if(!dismissed){sticky.hidden=scrollY<700;document.body.classList.toggle('sticky-on',!sticky.hidden)}},{passive:true});
+
+/* marquee */
+const MQ=['موقع حقيقي متعدد الصفحات','1000 جنيه سنويًا','29 مثالًا حيًا','حجز واتساب','لوحة تحكم','كل نوع وطريقته'];
+const half=MQ.map(t=>'<span>'+t+' <i>✳</i></span>').join('');
+document.getElementById('marquee').innerHTML=half+half;
