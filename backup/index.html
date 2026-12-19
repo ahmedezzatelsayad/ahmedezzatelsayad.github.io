@@ -1,0 +1,66 @@
+<!doctype html><html lang='ar' dir='rtl'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>منظومة الباك أب | وكالة أحمد الصياد</title><style>body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#0f1020;color:#f5f2ea;margin:0;padding:24px;line-height:1.8}main{max-width:980px;margin:auto}a{color:#ffc857}.card{background:#1a1c33;border:1px solid #33365e;border-radius:16px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}button,.btn{background:#ff5a3c;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px}input{padding:12px;border-radius:10px;border:1px solid #444;width:min(420px,90%)}small{color:#bbb}h1{line-height:1.4}</style><main><h1>منظومة الباك أب اليومي</h1><p><a href='../showcase/'>← صفحة العرض</a></p><pre style='white-space:pre-wrap;font-family:inherit'># منظومة الباك أب اليومي على Cloudflare — وكالة أحمد الصياد
+
+**الخلاصة: أيوه، كلاود يقدر يشيل الباك أب للكل، وببلاش لحد 100 عميل تقريبًا، وبأقل من دولار شهريًا عند 1000 عميل.**
+العائق الوحيد: تفعيل R2 بيطلب وسيلة دفع (كارت/PayPal) على الحساب حتى لو الاستخدام جوه المجاني — ده قرار أحمد، ومحدش يدخل وسيلة دفع غيره.
+لحد ما R2 يتفعل، فيه بديل شغال فورًا من غير كارت: D1 Time Travel (استرجاع 7 أيام مجانًا) + نسخ محلية/ GitHub مشفرة بالسكربت الجاهز هنا.
+
+## المعمارية (3 طبقات)
+
+| الطبقة | الأداة | بتعمل إيه |
+|---|---|---|
+| 1. استرجاع فوري | **D1 Time Travel** | دايمًا شغال، استرجاع لأي دقيقة في آخر 7 أيام (Free) / 30 يوم (Paid $5)، من غير تكلفة إضافية |
+| 2. نسخ يومية محفوظة | **Workers Cron + R2** | كل يوم 03:00 UTC يصدّر بيانات كل عميل JSON مضغوط gzip إلى R2 بمفتاح `tenants/&lt;id&gt;/YYYY-MM-DD.json.gz` + بصمة SHA-256 + تحقق فوري + حذف القديم |
+| 3. نسخة تانية بره كلاود | **GitHub خاص / محلي** | `backup.py` يعمل أرشيف tar.gz مشفر AES-256 يُرفع لريبو خاص أو يتحفظ محليًا — حماية لو حساب كلاود نفسه حصل له حاجة |
+
+- **Pages**: الاستضافة نفسها، مش مكان باك أب (الملفات الثابتة أصلًا في Git).
+- **GitHub**: نسخة تانية ممتازة للكود والبيانات الصغيرة المشفرة فقط — مش لبيانات عملاء حساسة غير مشفرة، وحدود حجم الريبو تخليه مش أرشيف رئيسي.
+- **الاحتفاظ GFS**: 7 يومي + 4 أسبوعي + 3 شهري (فعليًا ~10 نسخ/عميل بعد التداخل).
+- **مراقبة الفشل**: سجل `backup_log` في D1 + تنبيه Webhook (Telegram/واتساب عبر خدمة وسيطة) عند أي فشل + نقطة `/health` ترجع 500 لو آخر نسخة أقدم من 36 ساعة (تتراقب بخدمة مجانية زي UptimeRobot).
+
+## الحدود المجانية (ديسمبر 2026)
+
+- **R2**: ‏10GB-month تخزين + مليون عملية كتابة (Class A) + 10 مليون قراءة (Class B) شهريًا، والخروج (egress) مجاني دايمًا. بعدها: $0.015/GB-month (هتبقى $0.0185 للاشتراكات الجديدة من 1 يناير 2027)، كتابة $4.50/مليون، قراءة $0.36/مليون. الحذف مجاني.
+- **D1 Free**: ‏5GB إجمالي، 500MB للقاعدة، 5 مليون صف مقروء و100 ألف مكتوب يوميًا، Time Travel ‏7 أيام.
+- **Workers Free**: ‏100 ألف طلب/يوم، **5 Cron Triggers للحساب كله** (يكفينا واحد)، CPU ‏10ms/استدعاء — دي أضيق نقطة: تصدير عميل كبير من جوه Worker ممكن يخبط في CPU؛ الحل دفعات صغيرة، أو `wrangler d1 export` من بره، أو Workers Paid ‏$5/شهر عند النمو.
+
+## التكلفة (نسخة عميل مضغوطة 5MB، احتفاظ ~10 نسخ)
+
+| العملاء | التخزين | R2 شهريًا |
+|---|---|---|
+| 10 | 0.5GB | **$0** |
+| 100 | 4.9GB | **$0** |
+| 1000 | 48.8GB | **~$0.58** (+ $5 Workers Paid اختياري لرفع CPU/Time Travel لـ30 يوم) |
+
+حتى لو النسخة 20MB: ‏100 عميل = $0.14، و1000 عميل = $2.78/شهر. عمليات الكتابة (30 ألف/شهر عند 1000 عميل) جوه المليون المجاني بمراحل.
+يعني وعد «باك أب يومي» في اشتراك 1000 جنيه تكلفته الحقيقية على الوكالة قروش.
+
+## تفعيل R2 — الخطوات (قرار أحمد، من غير ما حد يدخل وسيلة دفع غيره)
+
+1. داشبورد Cloudflare → **R2 Object Storage** → **Purchase R2 Plan / Activate R2**.
+2. هيطلب وسيلة دفع (كارت Visa/Mastercard أو PayPal) — **لازمة حتى للمجاني**، والإجمالي المستحق الآن $0.00، والخصم بيحصل بس لو عدينا الحدود المجانية.
+3. بعد التفعيل: إنشاء Bucket باسم `agency-backups` (Standard، مش Infrequent Access لأن المجاني على Standard بس).
+4. إنشاء API Token بصلاحية R2 على الباكت ده بس، وحفظه في الأسرار (مش في الكود/الشات).
+5. نشر الـ Worker: `wrangler deploy` بملف `worker/wrangler.toml.example` بعد تعبئة database_id، ووضع `ALERT_WEBHOOK` كـ secret.
+6. اختبار: تشغيل يدوي، التأكد من ظهور نسخة في R2 وبصمتها، ثم استرجاع تجريبي لعميل وهمي قبل أي وعد للعملاء.
+7. حماية من مفاجآت: تنبيه فوترة (Billing alert) عند $1، ومراجعة الاستخدام شهريًا.
+
+**من غير وسيلة دفع**: R2 مش هيتفعل. البديل الفوري: D1 Time Travel (7 أيام) + `backup.py` يوميًا على جهاز/سيرفر الوكالة ورفع المشفر لريبو GitHub خاص. ده يغطي البيع الأول، وR2 يبقى ترقية لما أحمد يقرر.
+
+## اللي اتبنى واتختبر هنا فعليًا
+
+- `backup.py`: نسخ tar.gz مضغوط + manifest ببصمة SHA-256 لكل ملف + بصمة للأرشيف نفسه + تشفير AES-256 اختياري (openssl PBKDF2) + verify + restore + prune GFS + list.
+- `worker/backup-worker.js` + `wrangler.toml.example`: Cron يومي لكل العملاء إلى R2 مع تحقق وتنبيه و`/health` — جاهز للنشر بعد تفعيل R2 (مش منشور لسه).
+- **نتيجة الاختبار** (`TEST-RESULT.txt`): نسخ 4 ملفات 105KB → أرشيف 17.5KB، verify PASS، نسخة مشفرة verify PASS، كلمة سر غلط فشلت، restore مطابق للأصل (`diff` identical)، تلاعب بايت واحد اتكشف، prune على محاكاة 40 يوم احتفظ بـ10 وحذف 30.
+
+## حدود صريحة
+
+- الباك أب اليومي **مش شغال إنتاجيًا لسه**: مفيش Backend متعدد عملاء أصلًا، وR2 غير مفعل. المنظومة جاهزة للتركيب أول ما الباك إند يتبنى وأحمد يفعل R2 أو يعتمد البديل.
+- تشفير النسخ على R2: الأرشيف المحلي مشفر AES-256؛ نسخ Worker مضغوطة وبصمة فقط (R2 نفسه مشفر عند التخزين من Cloudflare) — تشفير إضافي قبل الرفع ممكن لاحقًا لو البيانات حساسة (طبية).
+- الاسترجاع الحقيقي لعميل إنتاجي لازم يتجرب مرة على الأقل قبل إعلان الوعد في العرض.
+
+## المصادر
+
+- R2 pricing: https://developers.cloudflare.com:2053/r2/pricing
+- D1 Time Travel: https://developers.cloudflare.com/d1/reference/time-travel/
+- تفعيل R2 ووسيلة الدفع: https://cityuderek.com/fa-docs/cloudflare/cloudflare-r2-free-tier-vs-s3
+</pre></main></html>
