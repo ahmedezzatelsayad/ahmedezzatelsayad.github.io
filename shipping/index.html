@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام الشحن | وكالة أحمد الصياد — شركة + مندوب + تتبع عميل + API</title>
 <meta name="description" content="نظام إدارة شركات الشحن: لوحة شركة، نسخة مندوب على الموبايل، تتبع عميل برقم الشحنة، وربط API لوكيل AI. نموذج تفاعلي تجريبي من وكالة أحمد الصياد.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
 <link rel="stylesheet" href="style.css">
-</head>
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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"><link rel="manifest" href="manifest.json"><style id="icon-pack-css">img.oi{width:34px;height:34px;vertical-align:-10px;margin-inline-end:8px;border-radius:9px}.ko-list img.oi{width:32px;height:32px}.ko-price img.oi{width:44px;height:44px;vertical-align:-12px}.ko-cta img.oi{width:26px;height:26px;vertical-align:-7px;border-radius:7px}.oi-strip{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:20px 0 4px}.oi-strip figure{margin:0;text-align:center;width:76px}.oi-strip img{width:52px;height:52px;border-radius:13px}.oi-strip figcaption{font-size:12.5px;font-weight:700;margin-top:5px;line-height:1.4}.ico img,.mark img{width:100%;height:100%;display:block;border-radius:inherit}h2 img.oi,h3 img.oi{width:30px;height:30px}</style></head>
 <body>
 <header class="topbar"><div class="wrap">
-  <a class="logo" href="index.html"><span class="mark">📦</span> نظام الشحن <small style="font-weight:600;opacity:.85">وكالة أحمد الصياد</small></a>
+  <a class="logo" href="index.html"><span class="mark"><img src="icons/shipping/box.svg" alt=""></span> نظام الشحن <small style="font-weight:600;opacity:.85">وكالة أحمد الصياد</small></a>
   <nav>
     <a href="index.html" class="active">العرض</a>
     <a href="company.html">لوحة الشركة</a>
@@ -19,7 +18,7 @@
     <a href="api.html">API للوكيل</a>
   </nav>
 </div></header>
-<div class="demo-strip">⚠️ نموذج تفاعلي تجريبي — كل البيانات والأسماء والأرقام تجريبية، وتُحفظ على جهازك فقط. جرّب بنفسك: أنشئ شحنة من لوحة الشركة، وستظهر فورًا عند المندوب وفي صفحة التتبع.</div>
+<div class="demo-strip"><img class="oi" style="width:22px;height:22px;vertical-align:-6px" src="icons/shipping/alert.svg" alt=""> نموذج تفاعلي تجريبي — كل البيانات والأسماء والأرقام تجريبية، وتُحفظ على جهازك فقط. جرّب بنفسك: أنشئ شحنة من لوحة الشركة، وستظهر فورًا عند المندوب وفي صفحة التتبع.</div>
 
 <section class="hero"><div class="wrap">
   <h1>شركة الشحن كلها في نظام واحد:<br><span class="accent">الشركة، المندوب، والعميل</span> — ووكيل AI لو حبيت</h1>
@@ -35,15 +34,15 @@
   <h2 class="sec">ثلاث نسخ، نظام واحد</h2>
   <p class="sub">كل نسخة مصممة للي هيستخدمها فعلًا — والموبايل أولًا.</p>
   <div class="grid c3">
-    <div class="card"><div class="ico">🏢</div><h3>نسخة الشركة</h3>
+    <div class="card"><div class="ico"><img src="icons/shipping/company.svg" alt=""></div><h3>نسخة الشركة</h3>
       <p>غرفة التشغيل: كل الشحنات وحالاتها في مكان واحد.</p>
       <ul><li>إنشاء شحنة برقم تتبع تلقائي</li><li>تعيين مندوب لكل شحنة</li><li>إحصائيات: اليوم، قيد التوصيل، تم التسليم، تحصيل COD</li><li>بحث وفلترة بالحالة</li></ul>
       <p style="margin-top:14px"><a class="btn primary small" href="company.html">افتح لوحة الشركة</a></p></div>
-    <div class="card"><div class="ico">🛵</div><h3>نسخة المندوب / السائق</h3>
+    <div class="card"><div class="ico"><img src="icons/shipping/courier.svg" alt=""></div><h3>نسخة المندوب / السائق</h3>
       <p>مهام اليوم على الموبايل، بأزرار كبيرة واضحة.</p>
       <ul><li>استلام ← في الطريق ← خرج للتسليم ← تم التسليم</li><li>تعذّر التسليم مع السبب</li><li>تأكيد تحصيل مبلغ COD</li><li>اتصال وواتساب بالعميل بضغطة</li></ul>
       <p style="margin-top:14px"><a class="btn primary small" href="driver.html">افتح نسخة المندوب</a></p></div>
-    <div class="card"><div class="ico">🔎</div><h3>تتبع العميل</h3>
+    <div class="card"><div class="ico"><img src="icons/shipping/tracking.svg" alt=""></div><h3>تتبع العميل</h3>
       <p>العميل يتابع شحنته بنفسه من غير ما يكلمك.</p>
       <ul><li>بحث برقم التتبع فقط</li><li>خط زمني واضح لكل مرحلة</li><li>شريط تقدّم وحالة حالية</li><li>بدون تسجيل دخول</li></ul>
       <p style="margin-top:14px"><a class="btn primary small" href="track.html">افتح صفحة التتبع</a></p></div>
@@ -51,7 +50,7 @@
 </div></section>
 
 <section class="block" style="background:#fff;border-block:1px solid var(--line)"><div class="wrap">
-  <h2 class="sec">ولو شغّال بـ Agent؟ 🤖</h2>
+  <h2 class="sec"><img class="oi" src="icons/shipping/agent.svg" alt="">ولو شغّال بـ Agent؟</h2>
   <p class="sub">العميل اللي عنده وكيل AI (أو متجر إلكتروني) يربط مرة واحدة، وبعدها الوكيل ينشئ الشحنة ويتتبعها ويستقبل تحديثات الحالة تلقائيًا عبر Webhook — من غير ما حد يفتح لوحة.</p>
   <div class="grid c2">
     <div class="card"><h3>REST API موثّق</h3>
@@ -90,15 +89,15 @@
   <h2>موقعك + تطبيقك… <strong>بـ1000 جنيه سنويًا بس</strong></h2>
   <p class="ko-lead">نظام الشحن بلوحة الشركة ونسخة المندوب وتتبع العميل وAPI يدخل ضمن نفس فكرة الاشتراك السنوي الواضح للموقع والتطبيق.</p>
   <ul class="ko-list">
-   <li><b>موقع كامل</b> باسمك وخدماتك وأسعارك، حجز/طلب ومساعد ولوحة تحكم</li>
-   <li><b>ربط دومينك</b> الخاص بالموقع (شراء الدومين نفسه غير مشمول في الاشتراك)</li>
-   <li><b>استضافة مجانية سنة كاملة</b> طول مدة الاشتراك السنوي</li>
-   <li><b>باك أب يومي</b> لبيانات موقعك وحجوزاتك</li>
-   <li><b>تطبيق أندرويد حقيقي</b> لنشاطك، مش مجرد اختصار للموقع</li>
+   <li><img class="oi" src="icons/shipping/booking.svg" alt="" loading="lazy"><b>موقع كامل</b> باسمك وخدماتك وأسعارك، حجز/طلب ومساعد ولوحة تحكم</li>
+   <li><img class="oi" src="icons/shipping/domain.svg" alt="" loading="lazy"><b>ربط دومينك</b> الخاص بالموقع (شراء الدومين نفسه غير مشمول في الاشتراك)</li>
+   <li><img class="oi" src="icons/shipping/hosting.svg" alt="" loading="lazy"><b>استضافة مجانية سنة كاملة</b> طول مدة الاشتراك السنوي</li>
+   <li><img class="oi" src="icons/shipping/backup.svg" alt="" loading="lazy"><b>باك أب يومي</b> لبيانات موقعك وحجوزاتك</li>
+   <li><img class="oi" src="icons/shipping/android.svg" alt="" loading="lazy"><b>تطبيق أندرويد حقيقي</b> لنشاطك، مش مجرد اختصار للموقع</li>
   </ul>
-  <div class="ko-price"><span>1000</span> جنيه / سنة</div>
-  <a class="ko-cta" href="https://wa.me/201033514479?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%B9%D8%B1%D8%B6%20%D8%A7%D9%84%D9%80%D9%A1%D9%A0%D9%A0%D9%A0%20%D8%AC%D9%86%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A" target="_blank" rel="noopener">اشترك واتساب 01033514479</a>
-  <p class="ko-fine">حدود صريحة: نشر التطبيق على Google Play يخضع لحساب مطوّر وسياسات ومراجعة جوجل، ولا نعد بموافقة المتجر. شراء الدومين غير مشمول، لكن ربطه بالموقع مشمول.</p>
+  <div class="ko-price"><img class="oi" src="icons/shipping/subscription.svg" alt="اشتراك 1000 جنيه"><span>1000</span> جنيه / سنة</div>
+  <a class="ko-cta" href="https://wa.me/201033514479?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%B9%D8%B1%D8%B6%20%D8%A7%D9%84%D9%80%D9%A1%D9%A0%D9%A0%D9%A0%20%D8%AC%D9%86%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A" target="_blank" rel="noopener"><img class="oi" src="icons/shipping/whatsapp.svg" alt="">اشترك واتساب 01033514479</a>
+  <div class="oi-strip" aria-label="مميزات"><figure><img src="icons/shipping/cod.svg" alt="دفع عند الاستلام" loading="lazy"><figcaption>دفع عند الاستلام</figcaption></figure><figure><img src="icons/shipping/delivery.svg" alt="توصيل" loading="lazy"><figcaption>توصيل</figcaption></figure><figure><img src="icons/shipping/tracking.svg" alt="تتبع" loading="lazy"><figcaption>تتبع</figcaption></figure><figure><img src="icons/shipping/courier.svg" alt="مندوب" loading="lazy"><figcaption>مندوب</figcaption></figure><figure><img src="icons/shipping/company.svg" alt="شركة" loading="lazy"><figcaption>شركة</figcaption></figure><figure><img src="icons/shipping/api.svg" alt="API" loading="lazy"><figcaption>API</figcaption></figure><figure><img src="icons/shipping/returns.svg" alt="إرجاع" loading="lazy"><figcaption>إرجاع</figcaption></figure><figure><img src="icons/shipping/support.svg" alt="دعم" loading="lazy"><figcaption>دعم</figcaption></figure></div><p class="ko-fine">حدود صريحة: نشر التطبيق على Google Play يخضع لحساب مطوّر وسياسات ومراجعة جوجل، ولا نعد بموافقة المتجر. شراء الدومين غير مشمول، لكن ربطه بالموقع مشمول.</p>
  </div>
 </section>
 <a class="ko-chip" href="#knockout-offer">1000 جنيه سنويًا · موقع + تطبيق</a>
@@ -125,5 +124,371 @@
   <br>هذا النموذج واجهة تفاعلية للعرض؛ نسخة الإنتاج تحتاج Backend وقاعدة بيانات وحسابات وصلاحيات وخرائط/GPS.
 </div></footer>
 <script src="app.js"></script>
-</body>
+<!--ADMIN-DASH--><script>window.__ADMIN_CFG={"type": "shipping", "accent": "#e8590c", "accent2": "#ffd43b", "ink": "#16181d", "bg": "#f4f4f2", "radius": "10px"};</script><script>
+/* لوحة تحكم احترافية — محرك موحد بهوية كل موقع | وكالة أحمد الصياد */
+(function(){
+"use strict";
+if(window.__ADMIN_LOADED)return;window.__ADMIN_LOADED=1;
+var CFG=Object.assign({site:document.title.split('|')[0].trim()||'موقعي',type:'store',accent:'#0e7c66',accent2:'#f2b705',ink:'#12211c',bg:'#f6f4ee',font:"'IBM Plex Sans Arabic',system-ui,sans-serif",radius:'18px',wa:'201033514479'},window.__ADMIN_CFG||{});
+var TYPES={store:{item:'منتج',items:'المنتجات',order:'طلب',orders:'الطلبات'},fashion:{item:'منتج',items:'المنتجات',order:'طلب',orders:'الطلبات'},medical:{item:'خدمة',items:'الخدمات',order:'حجز',orders:'الحجوزات'},realestate:{item:'وحدة',items:'الوحدات',order:'طلب معاينة',orders:'طلبات المعاينة'},shipping:{item:'خدمة شحن',items:'خدمات الشحن',order:'شحنة',orders:'الشحنات'},agency:{item:'خدمة',items:'الخدمات',order:'طلب موقع',orders:'طلبات العملاء'}};
+var T=TYPES[CFG.type]||TYPES.store;
+var KEY='admin-dash-'+location.pathname.replace(/[^a-z0-9]/gi,'_');
+function seed(){
+ var base={store:[['منتج أساسي',499,'الأكثر مبيعًا'],['منتج مميز',899,'جديد'],['باقة اقتصادية',299,'عرض']],
+ fashion:[['قطعة كوليكشن جديد',1299,'جديد'],['قطعة كلاسيك',899,'الأكثر مبيعًا'],['قطعة سهرة',2499,'حصري']],
+ medical:[['كشف واستشارة',300,'حجز فوري'],['جلسة علاج',600,'باقة'],['فحص شامل',450,'جديد']],
+ realestate:[['شقة 140م — التجمع',4200000,'استلام فوري'],['فيلا 320م — زايد',12500000,'جديد'],['شاليه 95م — الساحل',3800000,'عرض']],
+ shipping:[['شحن داخل القاهرة',65,'نفس اليوم'],['شحن محافظات',95,'48 ساعة'],['شحن سريع',150,'أولوية']],
+ agency:[['موقع كامل + تطبيق',1000,'اشتراك سنوي'],['متجر إلكتروني',1000,'اشتراك سنوي'],['نظام شحن',1000,'اشتراك سنوي']]}[CFG.type]||[];
+ return {items:base.map(function(b,i){return{id:'i'+(i+1),title:b[0],price:b[1],tag:b[2],desc:'وصف تجريبي قابل للتعديل من لوحة التحكم أو شات Agent.',img:'',stock:20-i*5,active:true}}),
+ orders:[{id:'ORD-1001',customer:'عميل تجريبي ١',phone:'01000000001',item:base[0]?base[0][0]:'',total:base[0]?base[0][1]:0,status:'جديد',date:'اليوم'},
+ {id:'ORD-1002',customer:'عميل تجريبي ٢',phone:'01000000002',item:base[1]?base[1][0]:'',total:base[1]?base[1][1]:0,status:'مؤكد',date:'أمس'}],
+ customers:[{name:'عميل تجريبي ١',phone:'01000000001',orders:3,total:2400},{name:'عميل تجريبي ٢',phone:'01000000002',orders:1,total:899}],
+ coupons:[{code:'WELCOME10',off:10,active:true}],
+ notifs:[{text:'مرحبًا بك في لوحة تحكم '+CFG.site,time:'الآن',read:false}],
+ users:[{name:'المالك',role:'مدير كامل'},{name:'موظف مبيعات',role:'طلبات فقط'}],
+ settings:{name:CFG.site,domain:'',cod:true,card:false,wallet:true,shippingFee:60,backup:'يومي — آخر نسخة: اليوم'},
+ chat:[{from:'agent',text:'أهلًا! أنا Agent لوحة التحكم. اكتب أمرًا مثل: «ضيف منتج حذاء رياضي بسعر 1200» أو ارفع صورة وسعرًا وأنا أكتب العنوان والوصف، أو اسألني عن الطلبات والمبيعات.'}]};
+}
+var DB;try{DB=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){DB=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return Number(n||0).toLocaleString('ar-EG')+' ج.م'}
+function notify(text){DB.notifs.unshift({text:text,time:'الآن',read:false});save();renderBadge();}
+function uid(p){return p+'-'+Math.floor(1000+Math.random()*9000)}
+
+var css=document.createElement('style');css.textContent=`
+#adFab{position:fixed;left:14px;bottom:14px;z-index:99990;background:${CFG.accent};color:#fff;border:0;border-radius:999px;padding:13px 20px;font:700 15px ${CFG.font};cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;gap:8px;align-items:center}
+#adFab:hover{filter:brightness(1.08)} #adFab .bdg{background:${CFG.accent2};color:#111;border-radius:999px;padding:0 8px;font-size:12px}
+#adRoot{position:fixed;inset:0;z-index:99999;background:${CFG.bg};color:${CFG.ink};font-family:${CFG.font};direction:rtl;display:none}
+#adRoot.open{display:block}
+#adRoot *{box-sizing:border-box}
+.adLogin{height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 80% -10%,${CFG.accent}33,transparent),${CFG.bg}}
+.adCard{background:#fff;border-radius:${CFG.radius};padding:34px 28px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.14);border-top:6px solid ${CFG.accent}}
+.adCard h2{margin:0 0 6px;font-size:26px}.adCard p{color:#667;margin:0 0 20px}
+.adIn{width:100%;padding:14px;border:1.5px solid #ddd;border-radius:12px;font:inherit;font-size:16px;margin-bottom:12px;background:#fff;color:#111}
+.adBtn{background:${CFG.accent};color:#fff;border:0;border-radius:12px;padding:13px 22px;font:700 15px ${CFG.font};cursor:pointer;min-height:48px}
+.adBtn.alt{background:#fff;color:${CFG.accent};border:1.5px solid ${CFG.accent}}
+.adBtn.sm{padding:8px 14px;min-height:40px;font-size:13px}
+.adBtn.danger{background:#c0392b}.adBtn.gold{background:${CFG.accent2};color:#111}
+.adLayout{display:grid;grid-template-columns:248px 1fr;height:100%}
+.adSide{background:linear-gradient(180deg,${CFG.ink},${CFG.accent});color:#fff;padding:22px 14px;overflow:auto}
+.adSide h3{margin:0 6px 4px;font-size:19px;line-height:1.4}.adSide .sub{opacity:.75;font-size:12px;margin:0 6px 20px}
+.adNav{display:grid;gap:4px}.adNav button{background:transparent;border:0;color:#fff;text-align:right;padding:12px 14px;border-radius:12px;font:600 15px ${CFG.font};cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.adNav button.on{background:rgba(255,255,255,.18)} .adNav button:hover{background:rgba(255,255,255,.12)}
+.adMain{overflow:auto;padding:22px;min-width:0}
+.adTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.adTop h2{margin:0;font-size:clamp(21px,3vw,30px)}
+.adGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.adStat{background:#fff;border-radius:${CFG.radius};padding:20px;box-shadow:0 6px 22px rgba(0,0,0,.06);border-bottom:4px solid ${CFG.accent}}
+.adStat b{font-size:28px;display:block}.adStat span{color:#778;font-size:13px}
+.adPanel{background:#fff;border-radius:${CFG.radius};padding:20px;box-shadow:0 6px 22px rgba(0,0,0,.06);margin-bottom:16px;overflow:hidden}
+.adPanel h3{margin:0 0 14px}
+table.adTbl{width:100%;border-collapse:collapse} .adTbl th,.adTbl td{padding:11px 8px;border-bottom:1px solid #eee;text-align:right;font-size:14px;vertical-align:middle}
+.adTbl th{color:#778;font-size:12px}
+.adTag{background:${CFG.accent}1a;color:${CFG.accent};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.adRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.adRow .adIn{flex:1;min-width:150px;margin:0}
+.adChat{display:flex;flex-direction:column;height:min(72vh,760px)}
+.adMsgs{flex:1;overflow:auto;display:grid;gap:10px;align-content:start;padding:6px}
+.adMsg{max-width:82%;padding:12px 16px;border-radius:18px;line-height:1.7;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.adMsg.agent{background:#f0efe9;justify-self:start;border-bottom-right-radius:4px}
+.adMsg.me{background:${CFG.accent};color:#fff;justify-self:end;border-bottom-left-radius:4px}
+.adMsg img{max-width:180px;border-radius:12px;display:block;margin-bottom:6px}
+.adChips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.adChips button{border:1.5px solid ${CFG.accent};color:${CFG.accent};background:#fff;border-radius:999px;padding:9px 14px;font:600 13px ${CFG.font};cursor:pointer;min-height:40px}
+.adComposer{display:flex;gap:8px;align-items:center}.adComposer .adIn{flex:1;margin:0}
+.adIconBtn{width:48px;height:48px;border-radius:12px;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:20px;flex:none}
+.adBars{display:flex;align-items:end;gap:8px;height:130px;padding-top:10px}
+.adBars i{flex:1;background:linear-gradient(180deg,${CFG.accent2},${CFG.accent});border-radius:8px 8px 0 0;min-height:8px}
+.adNotif{padding:13px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}
+.adErr{color:#c0392b;font-size:14px;line-height:1.8}
+.adOk{color:${CFG.accent};font-weight:700}
+.adThumb{width:52px;height:52px;object-fit:cover;border-radius:10px;background:#eee}
+label.adLbl{font-size:13px;color:#667;display:block;margin:0 0 5px}
+.adBottomNav{display:none}
+@media(max-width:900px){
+ .adLayout{grid-template-columns:1fr}
+ .adSide{display:none}
+ .adMain{padding:16px 14px 96px}
+ .adBottomNav{display:flex;position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e5e5e5;z-index:5;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .adBottomNav button{flex:1;background:none;border:0;font:600 11px ${CFG.font};color:#778;cursor:pointer;padding:8px 2px;border-radius:10px;min-height:52px}
+ .adBottomNav button.on{color:${CFG.accent};background:${CFG.accent}14}
+ .adBottomNav .ic{font-size:20px;display:block}
+ table.adTbl,table.adTbl tbody,table.adTbl tr,table.adTbl td{display:block;width:100%}
+ table.adTbl thead{display:none}
+ table.adTbl tr{background:#fbfaf7;border:1px solid #eee;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+ table.adTbl td{border:0;padding:5px 0;display:flex;justify-content:space-between;gap:12px}
+ table.adTbl td::before{content:attr(data-l);color:#99a;font-size:12px;font-weight:700}
+ .adChat{height:calc(100dvh - 210px)}
+ .adMsg{max-width:92%}
+ #adFab{bottom:14px}
+}
+@media(min-width:1600px){.adMain{padding:34px 48px}.adGrid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+`;
+document.head.appendChild(css);
+
+var root=document.createElement('div');root.id='adRoot';document.body.appendChild(root);
+var fab=document.createElement('button');fab.id='adFab';fab.innerHTML='⚙️ لوحة التحكم <span class="bdg" id="adBdg"></span>';
+document.body.appendChild(fab);
+function renderBadge(){var n=DB.notifs.filter(function(x){return!x.read}).length;var b=document.getElementById('adBdg');if(b)b.textContent=n||'';if(b)b.style.display=n?'':'none'}
+renderBadge();
+
+var view='overview',logged=false,pendingImg='',pendingImport=null;
+var NAV=[['overview','📊','نظرة عامة'],['items','🛍️',T.items],['orders','🧾',T.orders],['customers','👥','العملاء'],['offers','🏷️','الأسعار والعروض'],['chat','🤖','شات Agent'],['import','📥','استيراد Excel'],['notifs','🔔','الإشعارات'],['settings','⚙️','الإعدادات والأدوات']];
+
+fab.onclick=function(){root.classList.add('open');logged?render():renderLogin()};
+function close(){root.classList.remove('open')}
+function renderLogin(){
+ root.innerHTML='<div class="adLogin"><div class="adCard"><h2>لوحة تحكم '+esc(CFG.site)+'</h2><p>دخول تجريبي للعرض: example / example — في التسليم الحقيقي حساب خاص بالعميل وصلاحيات.</p>'+
+ '<input class="adIn" id="adU" placeholder="اسم المستخدم" autocomplete="username"><input class="adIn" id="adP" type="password" placeholder="كلمة المرور" autocomplete="current-password">'+
+ '<div class="adErr" id="adLE"></div><div class="adRow"><button class="adBtn" id="adGo" style="flex:1">دخول اللوحة</button><button class="adBtn alt" id="adX">إغلاق</button></div></div></div>';
+ document.getElementById('adX').onclick=close;
+ document.getElementById('adGo').onclick=function(){
+  if(document.getElementById('adU').value.trim()==='example'&&document.getElementById('adP').value==='example'){logged=true;render()}
+  else document.getElementById('adLE').textContent='بيانات غير صحيحة — جرّب example / example';
+ };
+}
+function shell(body){
+ var unread=DB.notifs.filter(function(x){return!x.read}).length;
+ var nav=NAV.map(function(n){return '<button data-v="'+n[0]+'" class="'+(view===n[0]?'on':'')+'"><span>'+n[1]+' '+n[2]+'</span>'+(n[0]==='notifs'&&unread?'<span class="adTag">'+unread+'</span>':'')+'</button>'}).join('');
+ var bottom=[NAV[0],NAV[1],NAV[2],NAV[5],NAV[8]].map(function(n){return '<button data-v="'+n[0]+'" class="'+(view===n[0]?'on':'')+'"><span class="ic">'+n[1]+'</span>'+n[2]+'</button>'}).join('');
+ root.innerHTML='<div class="adLayout"><aside class="adSide"><h3>'+esc(CFG.site)+'</h3><p class="sub">لوحة تحكم احترافية — شات Agent + تحكم يدوي</p><nav class="adNav">'+nav+'</nav>'+
+ '<button class="adBtn gold" id="adClose" style="width:100%;margin-top:18px">← رجوع للموقع</button></aside>'+
+ '<main class="adMain">'+body+'</main></div><nav class="adBottomNav">'+bottom+'</nav>';
+ root.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){view=b.dataset.v;render()}});
+ var c=document.getElementById('adClose');if(c)c.onclick=close;
+}
+function top(title,extra){return '<div class="adTop"><h2>'+title+'</h2><div class="adRow">'+(extra||'')+'<button class="adBtn alt sm" id="adCloseM">← الموقع</button></div></div>'}
+function bindClose(){var c=document.getElementById('adCloseM');if(c)c.onclick=close}
+function render(){({overview:vOverview,items:vItems,orders:vOrders,customers:vCustomers,offers:vOffers,chat:vChat,import:vImport,notifs:vNotifs,settings:vSettings}[view]||vOverview)();bindClose()}
+
+function vOverview(){
+ var rev=DB.orders.reduce(function(s,o){return s+ +o.total},0);
+ var bars=[40,65,50,80,58,92,74].map(function(h){return '<i style="height:'+h+'%"></i>'}).join('');
+ shell(top('📊 نظرة عامة')+
+ '<div class="adGrid"><div class="adStat"><span>إجمالي المبيعات التجريبية</span><b>'+money(rev)+'</b></div>'+
+ '<div class="adStat"><span>'+T.orders+'</span><b>'+DB.orders.length+'</b></div>'+
+ '<div class="adStat"><span>'+T.items+' النشطة</span><b>'+DB.items.filter(function(i){return i.active}).length+'</b></div>'+
+ '<div class="adStat"><span>العملاء</span><b>'+DB.customers.length+'</b></div></div>'+
+ '<div class="adPanel"><h3>حركة آخر ٧ أيام</h3><div class="adBars">'+bars+'</div></div>'+
+ '<div class="adPanel"><h3>أحدث '+T.orders+'</h3>'+ordersTable(DB.orders.slice(0,5))+'</div>'+
+ '<div class="adPanel"><h3><img class="oi" src="icons/shipping/agent.svg" alt="">Agent جاهز</h3><p>اطلب منه يضيف '+T.item+' بصورة وسعر، يعدّل الأسعار، يعمل عرضًا، أو يلخص '+T.orders+' — وكل تغيير يوصلك إشعار هنا وواتساب.</p><button class="adBtn" onclick="document.querySelector(\'[data-v=chat]\').click()">افتح شات Agent</button></div>');
+}
+function ordersTable(list){
+ if(!list.length)return '<p>لا توجد بيانات بعد.</p>';
+ return '<table class="adTbl"><thead><tr><th>الرقم</th><th>العميل</th><th>'+T.item+'</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>'+
+ list.map(function(o){return '<tr><td data-l="الرقم">'+esc(o.id)+'</td><td data-l="العميل">'+esc(o.customer)+'<br><small>'+esc(o.phone)+'</small></td><td data-l="'+T.item+'">'+esc(o.item)+'</td><td data-l="الإجمالي">'+money(o.total)+'</td><td data-l="الحالة"><span class="adTag">'+esc(o.status)+'</span></td><td data-l="إجراء"><button class="adBtn sm" data-confirm="'+esc(o.id)+'">تأكيد</button> <a class="adBtn alt sm" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('تحديث '+o.id+': '+o.status)+'">واتساب</a></td></tr>'}).join('')+'</tbody></table>';
+}
+function bindOrders(){root.querySelectorAll('[data-confirm]').forEach(function(b){b.onclick=function(){var o=DB.orders.find(function(x){return x.id===b.dataset.confirm});if(o){o.status='مؤكد';save();notify('تم تأكيد '+o.id+' للعميل '+o.customer);render()}}})}
+
+function vItems(){
+ shell(top('🛍️ '+T.items,'<button class="adBtn sm" id="adAddItem">+ إضافة '+T.item+'</button>')+
+ '<div class="adPanel" id="adItemForm" style="display:none"><h3>إضافة / تعديل '+T.item+'</h3>'+
+ '<div class="adRow"><input class="adIn" id="fTitle" placeholder="العنوان"><input class="adIn" id="fPrice" type="number" placeholder="السعر بالجنيه"><input class="adIn" id="fTag" placeholder="وسم: جديد / عرض"></div>'+
+ '<div style="height:10px"></div><textarea class="adIn" id="fDesc" placeholder="الوصف"></textarea>'+
+ '<div class="adRow"><label class="adBtn alt sm" style="cursor:pointer">📷 صورة<input type="file" id="fImg" accept="image/*" hidden></label>'+
+ '<button class="adBtn alt sm" id="fAuto">✨ عنوان ووصف من بحث المتطابق</button><button class="adBtn sm" id="fSave">حفظ</button></div>'+
+ '<p id="fMsg" class="adOk"></p></div>'+
+ '<div class="adPanel"><table class="adTbl"><thead><tr><th>الصورة</th><th>العنوان</th><th>السعر</th><th>الوسم</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+
+ DB.items.map(function(i){return '<tr><td data-l="الصورة">'+(i.img?'<img class="adThumb" src="'+i.img+'">':'<div class="adThumb"></div>')+'</td><td data-l="العنوان"><b>'+esc(i.title)+'</b><br><small>'+esc(i.desc)+'</small></td><td data-l="السعر">'+money(i.price)+'</td><td data-l="الوسم"><span class="adTag">'+esc(i.tag)+'</span></td><td data-l="الحالة">'+(i.active?'نشط':'موقوف')+'</td><td data-l="إجراءات"><button class="adBtn alt sm" data-edit="'+i.id+'">تعديل</button> <button class="adBtn sm" data-toggle="'+i.id+'">'+(i.active?'إيقاف':'تفعيل')+'</button> <button class="adBtn danger sm" data-del="'+i.id+'">حذف</button></td></tr>'}).join('')+
+ '</tbody></table></div>');
+ var editId=null,imgData='';
+ var form=document.getElementById('adItemForm');
+ document.getElementById('adAddItem').onclick=function(){editId=null;imgData='';form.style.display='';form.scrollIntoView({behavior:'smooth'})};
+ document.getElementById('fImg').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){imgData=r.result;document.getElementById('fMsg').textContent='تم رفع الصورة ✓'};r.readAsDataURL(f)};
+ document.getElementById('fAuto').onclick=function(){var t=document.getElementById('fTitle').value.trim();var m=matchCatalog(t);document.getElementById('fTitle').value=m.title;document.getElementById('fDesc').value=m.desc;document.getElementById('fMsg').textContent='تم إنشاء العنوان والوصف من بحث المتطابق — راجعهم قبل الحفظ.'};
+ document.getElementById('fSave').onclick=function(){
+  var title=document.getElementById('fTitle').value.trim(),price=+document.getElementById('fPrice').value;
+  if(!title||!(price>0)){document.getElementById('fMsg').textContent='العنوان والسعر مطلوبان.';return}
+  var data={title:title,price:price,tag:document.getElementById('fTag').value||'جديد',desc:document.getElementById('fDesc').value,img:imgData};
+  if(editId){Object.assign(DB.items.find(function(x){return x.id===editId}),data);notify('تم تعديل '+title)}
+  else{DB.items.unshift(Object.assign({id:uid('i'),stock:10,active:true},data));notify('تمت إضافة '+T.item+' جديد: '+title+' بسعر '+money(price))}
+  save();render();
+ };
+ root.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var i=DB.items.find(function(x){return x.id===b.dataset.del});DB.items=DB.items.filter(function(x){return x.id!==b.dataset.del});save();notify('تم حذف '+(i?i.title:''));render()}});
+ root.querySelectorAll('[data-toggle]').forEach(function(b){b.onclick=function(){var i=DB.items.find(function(x){return x.id===b.dataset.toggle});i.active=!i.active;save();notify((i.active?'تم تفعيل ':'تم إيقاف ')+i.title);render()}});
+ root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){var i=DB.items.find(function(x){return x.id===b.dataset.edit});editId=i.id;imgData=i.img||'';form.style.display='';
+  document.getElementById('fTitle').value=i.title;document.getElementById('fPrice').value=i.price;document.getElementById('fTag').value=i.tag;document.getElementById('fDesc').value=i.desc;form.scrollIntoView({behavior:'smooth'})}});
+}
+function matchCatalog(q){
+ var dict=[[/حذاء|كوتشي|سنيكر/i,'حذاء رياضي خفيف — راحة طوال اليوم','خامة مسامية ونعل مرن ماص للصدمات، مناسب للمشي والجري اليومي. متوفر بمقاسات متعددة ودفع عند الاستلام.'],
+ [/قميص|تيشيرت|هودي/i,'قطعة أساسية بجودة عالية — قصّة عصرية','قماش مريح ثابت اللون بعد الغسيل، قصّة تناسب كل الأجسام. استبدال مقاس خلال ١٤ يومًا.'],
+ [/فستان|سهرة/i,'فستان سهرة أنيق — تفاصيل تلفت النظر','تصميم راقٍ بخامة انسيابية وتشطيب نظيف، مناسب للمناسبات والسهرات.'],
+ [/كشف|استشارة/i,'كشف واستشارة متخصصة — حجز فوري','فحص دقيق وخطة علاج واضحة ومتابعة بعد الكشف، مع تأكيد الحجز واتساب.'],
+ [/شقة|فيلا|شاليه|وحدة/i,'وحدة مميزة بموقع حيوي — معاينة فورية','تشطيب راقٍ وإطلالة مفتوحة وقرب من الخدمات، أنظمة سداد مرنة وحجز معاينة في نفس اليوم.'],
+ [/شحن|توصيل/i,'خدمة شحن سريعة — تتبع لحظي','استلام من الباب وتسليم آمن مع تحصيل عند الاستلام وإشعارات حالة للعميل.']];
+ for(var i=0;i<dict.length;i++)if(dict[i][0].test(q||''))return{title:dict[i][1],desc:dict[i][2]};
+ var name=(q||T.item+' جديد').trim();
+ return{title:name+' — جودة مضمونة وسعر منافس',desc:name+' بمواصفات ممتازة وتجربة شراء سهلة: اطلب الآن، الدفع عند الاستلام، وتأكيد فوري واتساب. راجع الوصف وعدّله بما يناسب منتجك.'};
+}
+function vOrders(){shell(top('🧾 '+T.orders)+'<div class="adPanel">'+ordersTable(DB.orders)+'</div>');bindOrders()}
+function vCustomers(){
+ shell(top('👥 العملاء')+'<div class="adPanel"><table class="adTbl"><thead><tr><th>الاسم</th><th>الهاتف</th><th>'+T.orders+'</th><th>الإجمالي</th><th>تواصل</th></tr></thead><tbody>'+
+ DB.customers.map(function(c){return '<tr><td data-l="الاسم">'+esc(c.name)+'</td><td data-l="الهاتف">'+esc(c.phone)+'</td><td data-l="'+T.orders+'">'+c.orders+'</td><td data-l="الإجمالي">'+money(c.total)+'</td><td data-l="تواصل"><a class="adBtn alt sm" style="text-decoration:none" target="_blank" href="https://wa.me/'+CFG.wa+'">واتساب</a></td></tr>'}).join('')+'</tbody></table></div>');
+}
+function vOffers(){
+ shell(top('🏷️ الأسعار والعروض والكوبونات')+
+ '<div class="adPanel"><h3>كوبون جديد</h3><div class="adRow"><input class="adIn" id="cpCode" placeholder="كود الكوبون"><input class="adIn" id="cpOff" type="number" placeholder="خصم %"><button class="adBtn" id="cpAdd">إضافة كوبون</button></div></div>'+
+ '<div class="adPanel"><table class="adTbl"><thead><tr><th>الكود</th><th>الخصم</th><th>الحالة</th></tr></thead><tbody>'+
+ DB.coupons.map(function(c){return '<tr><td data-l="الكود"><b>'+esc(c.code)+'</b></td><td data-l="الخصم">'+c.off+'%</td><td data-l="الحالة">'+(c.active?'نشط':'موقوف')+'</td></tr>'}).join('')+'</tbody></table>'+
+ '<p>لتعديل سعر أي '+T.item+' ادخل '+T.items+' أو قل للـ Agent: «غيّر سعر … إلى …».</p></div>');
+ document.getElementById('cpAdd').onclick=function(){var code=document.getElementById('cpCode').value.trim().toUpperCase(),off=+document.getElementById('cpOff').value;
+  if(!code||!(off>0&&off<=90))return alert('كود وخصم بين ١ و٩٠ مطلوبان');
+  DB.coupons.unshift({code:code,off:off,active:true});save();notify('تم إنشاء كوبون '+code+' بخصم '+off+'%');render()};
+}
+function vNotifs(){
+ shell(top('🔔 الإشعارات','<button class="adBtn alt sm" id="ntRead">تعليم الكل كمقروء</button>')+
+ '<div class="adPanel">'+DB.notifs.map(function(n){return '<div class="adNotif"><span>'+(n.read?'':'🆕 ')+esc(n.text)+'</span><small>'+esc(n.time)+'</small></div>'}).join('')+
+ '<p>كل جديد في موقعك يوصلك هنا، ونسخة واتساب على رقمك عند تفعيل الربط في التسليم.</p>'+
+ '<a class="adBtn" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('آخر تحديثات '+CFG.site+': '+(DB.notifs[0]?DB.notifs[0].text:''))+'">إرسال آخر تحديث واتساب</a></div>');
+ document.getElementById('ntRead').onclick=function(){DB.notifs.forEach(function(n){n.read=true});save();renderBadge();render()};
+}
+function vChat(){
+ shell(top('🤖 شات Agent — تحكم كامل')+'<div class="adPanel adChat"><div class="adMsgs" id="adMsgs">'+
+ DB.chat.map(function(m){return '<div class="adMsg '+m.from+'">'+(m.img?'<img src="'+m.img+'">':'')+esc(m.text)+'</div>'}).join('')+'</div>'+
+ '<div class="adChips">'+['ضيف '+T.item+' جديد بسعر 500','اعرض '+T.orders,'لخص المبيعات','اعمل كوبون خصم 15%','إيه الجديد؟'].map(function(c){return '<button data-chip="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>'+
+ '<div class="adComposer"><label class="adIconBtn" style="display:grid;place-items:center;cursor:pointer" title="ارفع صورة">📷<input type="file" id="chImg" accept="image/*" hidden></label>'+
+ '<input class="adIn" id="chIn" placeholder="اكتب أمرًا… مثال: ضيف حذاء رياضي بسعر 1200"><button class="adBtn" id="chSend">إرسال</button></div>'+
+ '<p id="chHint" class="adOk"></p></div>');
+ var msgs=document.getElementById('adMsgs');msgs.scrollTop=msgs.scrollHeight;
+ function push(from,text,img){DB.chat.push({from:from,text:text,img:img||''});save();
+  var d=document.createElement('div');d.className='adMsg '+from;d.innerHTML=(img?'<img src="'+img+'">':'')+esc(text);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+ document.getElementById('chImg').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){pendingImg=r.result;push('me','📷 رفعت صورة '+T.item,pendingImg);
+   push('agent','وصلت الصورة ✓ اكتب السعر بس (مثال: 1200) وأنا أعمل العنوان والوصف من بحث المتطابق وأنشره، أو اكتب العنوان والسعر معًا لو مش عاوز بحثًا تلقائيًا.')};
+  r.readAsDataURL(f)};
+ function send(text){
+  text=(text||document.getElementById('chIn').value).trim();if(!text)return;
+  document.getElementById('chIn').value='';push('me',text);
+  setTimeout(function(){push('agent',agentDo(text))},350);
+ }
+ document.getElementById('chSend').onclick=function(){send()};
+ document.getElementById('chIn').onkeydown=function(e){if(e.key==='Enter')send()};
+ root.querySelectorAll('[data-chip]').forEach(function(b){b.onclick=function(){send(b.dataset.chip)}});
+}
+function agentDo(text){
+ var num=(text.match(/(\d[\d,]*)/)||[])[1];num=num?+num.replace(/,/g,''):0;
+ if(pendingImg&&num>0&&text.replace(/[\d,\s]/g,'').length<12){
+  var m=matchCatalog('');var it={id:uid('i'),title:m.title,price:num,tag:'جديد',desc:m.desc,img:pendingImg,stock:10,active:true};
+  DB.items.unshift(it);pendingImg='';save();notify('Agent أضاف '+T.item+' بالصورة: '+it.title+' — '+money(num));
+  return 'تم النشر ✓\nالعنوان: '+it.title+'\nالسعر: '+money(num)+'\nالوصف: '+it.desc+'\nتقدر تعدّله من '+T.items+' أو تقولي «غيّر العنوان إلى…».';
+ }
+ var add=text.match(/(?:ضيف|أضف|اضف|انشر)\s+(.+?)(?:\s+بسعر\s+(\d[\d,]*))?$/);
+ if(add&&!/كوبون/.test(text)){
+  var name=add[1].replace(new RegExp('^'+T.item+'\\s*'),'').trim(),price=add[2]?+add[2].replace(/,/g,''):num;
+  if(!price)return 'تمام، «'+name+'» — سعره كام؟ اكتب الرقم بس وأنا أنشره.';
+  var mm=matchCatalog(name);
+  var title=/جديد/.test(name)?mm.title:name;
+  DB.items.unshift({id:uid('i'),title:title,price:price,tag:'جديد',desc:mm.desc,img:pendingImg,stock:10,active:true});pendingImg='';save();
+  notify('Agent أضاف: '+title+' — '+money(price));
+  return 'تمت الإضافة ✓ '+title+' بسعر '+money(price)+'، والوصف اتكتب من بحث المتطابق. ظهر في '+T.items+' دلوقتي.';
+ }
+ var ch=text.match(/(?:غيّر|غير|عدّل|عدل)\s+سعر\s+(.+?)\s+(?:إلى|الى|لـ|ل)\s*(\d[\d,]*)/);
+ if(ch){var it2=DB.items.find(function(i){return i.title.indexOf(ch[1].trim())>-1});
+  if(!it2)return 'مش لاقي «'+ch[1]+'» في '+T.items+'. اكتب الاسم زي ما هو ظاهر.';
+  it2.price=+ch[2].replace(/,/g,'');save();notify('Agent غيّر سعر '+it2.title+' إلى '+money(it2.price));
+  return 'تم ✓ سعر '+it2.title+' بقى '+money(it2.price)+'.';}
+ var del=text.match(/(?:احذف|امسح|شيل)\s+(.+)/);
+ if(del){var it3=DB.items.find(function(i){return i.title.indexOf(del[1].trim())>-1});
+  if(!it3)return 'مش لاقي «'+del[1]+'».';
+  DB.items=DB.items.filter(function(i){return i.id!==it3.id});save();notify('Agent حذف '+it3.title);
+  return 'اتحذف ✓ '+it3.title;}
+ if(/كوبون/.test(text)&&num){var code='SAVE'+num;DB.coupons.unshift({code:code,off:num,active:true});save();notify('Agent أنشأ كوبون '+code);
+  return 'تم ✓ كوبون '+code+' بخصم '+num+'% نشط دلوقتي.';}
+ if(/طلب|حجز|شحن/.test(text)&&/اعرض|عرض|إيه|ايه|كم|كام/.test(text)){
+  return T.orders+' ('+DB.orders.length+'):\n'+DB.orders.map(function(o){return '• '+o.id+' — '+o.customer+' — '+money(o.total)+' — '+o.status}).join('\n');}
+ if(/مبيعات|لخص|ملخص|إحصائ/.test(text)){
+  var rev=DB.orders.reduce(function(s,o){return s+ +o.total},0);
+  return 'ملخص '+CFG.site+':\nالمبيعات التجريبية: '+money(rev)+'\n'+T.orders+': '+DB.orders.length+'\n'+T.items+' النشطة: '+DB.items.filter(function(i){return i.active}).length+'\nالعملاء: '+DB.customers.length;}
+ if(/جديد|إشعار|اشعار/.test(text))return 'آخر التحديثات:\n'+DB.notifs.slice(0,5).map(function(n){return '• '+n.text}).join('\n');
+ if(/اكسل|excel|استيراد/i.test(text))return 'من قسم «استيراد Excel» نزّل ملف المثال، املأه بنفس التنسيق، وارفعه — هعرض معاينة وأخطاء قبل الاعتماد.';
+ return 'أقدر أنفذ فورًا: إضافة وتعديل وحذف '+T.items+'، تغيير أسعار، كوبونات، عرض '+T.orders+' وتلخيص المبيعات والإشعارات. جرّب: «ضيف '+T.item+' بسعر 500» أو ارفع صورة من زر الكاميرا.';
+}
+var TEMPLATE_HEADERS=['العنوان','السعر','الوصف','الوسم','المخزون','رابط الصورة'];
+function vImport(){
+ shell(top('📥 استيراد Excel')+
+ '<div class="adPanel"><h3>التنسيق المعتمد في مواقعنا</h3><p>أعمدة بالترتيب: <b>'+TEMPLATE_HEADERS.join(' | ')+'</b><br>العنوان والسعر إجباريان، والسعر رقم أكبر من صفر. يدعم .xlsx و.csv.</p>'+
+ '<div class="adRow"><button class="adBtn gold" id="dlTpl">⬇️ تنزيل ملف Excel المثال</button>'+
+ '<label class="adBtn" style="cursor:pointer">📤 رفع ملف المنتجات<input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden></label></div>'+
+ '<div id="impOut" style="margin-top:14px"></div></div>');
+ document.getElementById('dlTpl').onclick=downloadTemplate;
+ document.getElementById('impFile').onchange=function(e){var f=e.target.files[0];if(f)importFile(f)};
+}
+function downloadTemplate(){
+ var rows=[TEMPLATE_HEADERS,['حذاء رياضي خفيف',1200,'نعل مرن وخامة مسامية','جديد',25,''],['قطعة أساسية',499,'جودة عالية وسعر منافس','الأكثر مبيعًا',40,'']];
+ if(window.XLSX){var ws=XLSX.utils.aoa_to_sheet(rows);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'المنتجات');XLSX.writeFile(wb,'مثال-منتجات.xlsx');return}
+ loadSheetJS(function(){if(window.XLSX)downloadTemplate();else downloadCSV(rows,'مثال-منتجات.csv')});
+}
+function downloadCSV(rows,name){
+ var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();
+}
+function loadSheetJS(cb){
+ if(window.XLSX)return cb();
+ var s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+ s.onload=cb;s.onerror=cb;document.head.appendChild(s);
+}
+function importFile(f){
+ var out=document.getElementById('impOut');out.innerHTML='جاري قراءة الملف…';
+ function handle(rows){
+  var errors=[],items=[];
+  rows.slice(1).forEach(function(r,idx){
+   if(!r||r.every(function(c){return String(c||'').trim()===''}))return;
+   var title=String(r[0]||'').trim(),price=+String(r[1]||'').replace(/[^\d.]/g,'');
+   if(!title)errors.push('صف '+(idx+2)+': العنوان فارغ');
+   else if(!(price>0))errors.push('صف '+(idx+2)+' «'+title+'»: السعر غير صالح');
+   else items.push({id:uid('i'),title:title,price:price,desc:String(r[2]||''),tag:String(r[3]||'جديد'),stock:+r[4]||10,img:String(r[5]||''),active:true});
+  });
+  pendingImport=items;
+  out.innerHTML='<p class="adOk">معاينة: '+items.length+' '+T.item+' صالح من «'+esc(f.name)+'»</p>'+
+   (errors.length?'<p class="adErr">'+errors.map(esc).join('<br>')+'</p>':'')+
+   (items.length?'<table class="adTbl"><thead><tr><th>العنوان</th><th>السعر</th><th>الوسم</th></tr></thead><tbody>'+
+    items.slice(0,10).map(function(i){return '<tr><td data-l="العنوان">'+esc(i.title)+'</td><td data-l="السعر">'+money(i.price)+'</td><td data-l="الوسم">'+esc(i.tag)+'</td></tr>'}).join('')+'</tbody></table>'+
+    '<div style="height:10px"></div><button class="adBtn" id="impGo">اعتماد واستيراد '+items.length+'</button>':'');
+  var go=document.getElementById('impGo');
+  if(go)go.onclick=function(){DB.items=pendingImport.concat(DB.items);save();notify('تم استيراد '+pendingImport.length+' '+T.item+' من Excel');pendingImport=null;view='items';render()};
+ }
+ if(/\.csv$/i.test(f.name)){f.text().then(function(t){handle(t.split(/\r?\n/).map(function(l){return l.split(',').map(function(c){return c.replace(/^"|"$/g,'')})}))});return}
+ loadSheetJS(function(){
+  if(!window.XLSX){out.innerHTML='<p class="adErr">تعذر تحميل قارئ Excel — جرّب ملف CSV بنفس التنسيق.</p>';return}
+  f.arrayBuffer().then(function(buf){var wb=XLSX.read(buf);var ws=wb.Sheets[wb.SheetNames[0]];handle(XLSX.utils.sheet_to_json(ws,{header:1}))});
+ });
+}
+function vSettings(){
+ var s=DB.settings;
+ shell(top('⚙️ الإعدادات وكل الأدوات')+
+ '<div class="adPanel"><h3>إعدادات الموقع والدومين</h3><label class="adLbl">اسم الموقع</label><input class="adIn" id="stName" value="'+esc(s.name)+'">'+
+ '<label class="adLbl">الدومين</label><input class="adIn" id="stDomain" placeholder="example.com" value="'+esc(s.domain)+'">'+
+ '<div class="adRow"><label><input type="checkbox" id="stCod" '+(s.cod?'checked':'')+'> دفع عند الاستلام</label>'+
+ '<label><input type="checkbox" id="stWallet" '+(s.wallet?'checked':'')+'> محفظة</label>'+
+ '<label><input type="checkbox" id="stCard" '+(s.card?'checked':'')+'> بطاقة</label>'+
+ '<input class="adIn" id="stShip" type="number" style="max-width:170px" value="'+s.shippingFee+'" placeholder="رسوم الشحن"></div>'+
+ '<div style="height:10px"></div><button class="adBtn" id="stSave">حفظ الإعدادات</button> <span class="adOk" id="stMsg"></span></div>'+
+ '<div class="adPanel"><h3>المستخدمون والصلاحيات</h3>'+DB.users.map(function(u){return '<div class="adNotif"><span>'+esc(u.name)+'</span><span class="adTag">'+esc(u.role)+'</span></div>'}).join('')+
+ '<div class="adRow" style="margin-top:10px"><input class="adIn" id="usName" placeholder="اسم مستخدم جديد"><select class="adIn" id="usRole" style="max-width:190px"><option>طلبات فقط</option><option>منتجات وطلبات</option><option>مدير كامل</option></select><button class="adBtn" id="usAdd">إضافة</button></div></div>'+
+ '<div class="adPanel"><h3>الباك أب والتقارير والتصدير</h3><p>'+esc(s.backup)+'</p><div class="adRow">'+
+ '<button class="adBtn" id="bkNow">💾 نسخة احتياطية الآن</button>'+
+ '<button class="adBtn alt" id="rpOrders">تصدير '+T.orders+' CSV</button>'+
+ '<button class="adBtn alt" id="rpItems">تصدير '+T.items+' CSV</button>'+
+ '<label class="adBtn alt" style="cursor:pointer">استعادة نسخة<input type="file" id="bkRestore" accept=".json" hidden></label></div>'+
+ '<p id="bkMsg" class="adOk"></p></div>'+
+ '<div class="adPanel"><h3>المحتوى والصور</h3><p>عدّل عناوين وأوصاف وصور '+T.items+' من قسم '+T.items+' أو بأمر للـ Agent، وكل تغيير يوصلك إشعار.</p>'+
+ '<button class="adBtn alt" onclick="document.querySelector(\'[data-v=items]\').click()">فتح '+T.items+'</button></div>');
+ document.getElementById('stSave').onclick=function(){DB.settings={name:document.getElementById('stName').value,domain:document.getElementById('stDomain').value,
+  cod:document.getElementById('stCod').checked,wallet:document.getElementById('stWallet').checked,card:document.getElementById('stCard').checked,
+  shippingFee:+document.getElementById('stShip').value,backup:s.backup};save();notify('تم تحديث إعدادات الموقع والدفع والشحن');
+  document.getElementById('stMsg').textContent='اتحفظ ✓'};
+ document.getElementById('usAdd').onclick=function(){var n=document.getElementById('usName').value.trim();if(!n)return;
+  DB.users.push({name:n,role:document.getElementById('usRole').value});save();notify('تمت إضافة مستخدم: '+n);render()};
+ document.getElementById('bkNow').onclick=function(){DB.settings.backup='يومي — آخر نسخة: الآن';save();
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));a.download='backup-'+Date.now()+'.json';a.click();
+  notify('تم إنشاء نسخة احتياطية');document.getElementById('bkMsg').textContent='تم تنزيل النسخة الاحتياطية ✓'};
+ document.getElementById('rpOrders').onclick=function(){downloadCSV([['الرقم','العميل','الهاتف',T.item,'الإجمالي','الحالة']].concat(DB.orders.map(function(o){return[o.id,o.customer,o.phone,o.item,o.total,o.status]})),'orders.csv')};
+ document.getElementById('rpItems').onclick=function(){downloadCSV([TEMPLATE_HEADERS].concat(DB.items.map(function(i){return[i.title,i.price,i.desc,i.tag,i.stock,'']})),'items.csv')};
+ document.getElementById('bkRestore').onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(t){try{DB=JSON.parse(t);save();notify('تمت استعادة النسخة الاحتياطية');render()}catch(err){alert('ملف نسخة غير صالح')}})};
+}
+window.__ADMIN={open:function(){fab.click()},db:function(){return DB}};
+})();
+
+</script><!--/ADMIN-DASH--></body>
 </html>
