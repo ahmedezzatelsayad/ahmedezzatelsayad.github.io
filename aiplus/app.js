@@ -27,4 +27,23 @@ const out=f.querySelector('.out');
 out.innerHTML='<div class="notice">الباك إند لسه ما اتنشرش على الإنترنت، فالتسجيل والطلبات مش شغالة هنا دلوقتي. المحتوى والفيديوهات شغالين، وهنفعّل العضويات والطلبات أول ما يتنشر. تابعنا على <a href="https://youtube.com/@AIPlusAR" target="_blank" rel="noopener"><strong>يوتيوب @AIPlusAR</strong></a> لحد ما تفتح.</div>';}));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* v4 motion */
+const bar=document.createElement('div');bar.id='progress';document.body.appendChild(bar);
+let ticking=false;
+addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{
+const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;
+bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';ticking=false;});},{passive:true});
+document.querySelectorAll('.grid,.steps,.social').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--i',i%6)));
+const phone=document.querySelector('.phone');
+if(phone&&matchMedia('(hover:hover)').matches){
+phone.addEventListener('pointermove',e=>{const r=phone.getBoundingClientRect();
+const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+phone.style.transform='perspective(900px) rotateY('+(x*-10)+'deg) rotateX('+(y*8)+'deg)';});
+phone.addEventListener('pointerleave',()=>phone.style.transform='');}
+const sio=new IntersectionObserver(es=>es.forEach(e=>{
+if(e.isIntersecting){document.querySelectorAll('.show-step').forEach(x=>x.classList.remove('active'));
+e.target.classList.add('active');}}),{rootMargin:'-38% 0px -38% 0px'});
+document.querySelectorAll('.show-step').forEach(el=>sio.observe(el));
+
 const y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();
