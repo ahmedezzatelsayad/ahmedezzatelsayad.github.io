@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="512" viewBox="0 0 1500 512" role="img" aria-label="وكالة أحمد الصياد"><g transform="translate(980 0) scale(1)">
+<rect x="26" y="26" width="460" height="460" rx="118" fill="#111111"/>
+<rect x="26" y="26" width="460" height="460" rx="118" fill="none" stroke="#ff5c39" stroke-width="10" opacity=".9"/>
+<path d="M256 132 L146 392" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round"/>
+<path d="M256 132 L366 378 C378 424 330 452 292 428 C266 412 262 382 282 362" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M192 308 H320" stroke="#fff" stroke-width="42" stroke-linecap="round"/>
+<circle cx="256" cy="96" r="25" fill="#fff"/>
+<circle cx="398" cy="112" r="17" fill="#fff"/>
+<path d="M372 78 A48 48 0 0 1 420 126" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".85"/>
+</g><text x="930" y="238" text-anchor="start" direction="rtl" font-family="Almarai, 'Noto Kufi Arabic', sans-serif" font-size="96" font-weight="800" fill="#111111">وكالة أحمد الصياد</text><text x="930" y="342" text-anchor="start" direction="rtl" font-family="Almarai, 'Noto Kufi Arabic', sans-serif" font-size="47" font-weight="700" fill="#111111">أنظمة · مواقع · إعلانات تنجح</text></svg>
