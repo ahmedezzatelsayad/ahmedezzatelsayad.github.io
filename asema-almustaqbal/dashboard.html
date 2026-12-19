@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم | عاصمة المستقبل</title><meta name="description" content="العاصمة الإدارية الجديدة">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/style.css"></head>
+<body class="layout-future"><header class="topbar"><div class="topbar-in">
+<a class="logo" href="index.html"><span class="logo-badge">ع</span><span>عاصمة المستقبل<small>ASEMA ALMUSTAQBAL</small></span></a>
+<nav class="main" aria-label="التنقل الرئيسي"><a href="index.html" class="">الرئيسية</a><a href="about.html" class="">من نحن</a><a href="units/index.html" class="">الوحدات</a><a href="areas.html" class="">المناطق</a><a href="prices.html" class="">الأسعار</a><a href="articles.html" class="">المقالات</a><a href="search.html" class="">البحث</a><a href="booking.html" class="">حجز معاينة</a><a href="dashboard.html" class="on">لوحة التحكم</a></nav></div></header><main><div class="wrap"><p class="crumb"><a href="index.html">الرئيسية</a> / لوحة التحكم</p>
+<section class="hero"><span class="kicker">لوحة تحكم عاصمة المستقبل</span><h1>إدارة الوحدات وطلبات المعاينة</h1>
+<form class="tool" id="loginForm"><label for="dUser">اسم المستخدم</label><input id="dUser" autocomplete="username" placeholder="example">
+<label for="dPass">كلمة المرور</label><input id="dPass" type="password" autocomplete="current-password" placeholder="example">
+<p><button class="btn" type="submit">دخول</button></p><p class="err" id="loginErr" role="alert"></p>
+<p class="meta">بيانات تجريبية: example / example — البيانات تُحفظ محليًا في متصفحك (localStorage) بدون خادم.</p></form>
+<div id="dashPanel" class="hidden">
+<div class="dash-stats">
+<div class="stat"><b id="stUnits">0</b><span>وحدة</span></div>
+<div class="stat"><b id="stBookings">0</b><span>طلب معاينة محفوظ</span></div>
+<div class="stat"><b id="stAvg">0</b><span>متوسط السعر (جنيه)</span></div>
+<div class="stat"><b id="stMin">0</b><span>أقل سعر (جنيه)</span></div></div>
+<p><button class="btn alt" id="exportCsv" type="button">تصدير الوحدات CSV</button>
+<button class="btn alt" id="resetData" type="button">استعادة البيانات الأصلية</button>
+<button class="btn" id="logoutBtn" type="button">خروج</button></p>
+<h2 class="sec">الوحدات</h2><div class="table-scroll"><table><thead><tr><th>الوحدة</th><th>المنطقة</th><th>المساحة</th><th>السعر</th><th>إجراءات</th></tr></thead>
+<tbody id="dashUnits"></tbody></table></div>
+<form class="tool" id="unitForm" style="margin-top:20px"><h3 style="margin-top:0" id="unitFormTitle">إضافة وحدة</h3>
+<input type="hidden" id="uIdx"><div class="form-grid">
+<div><label for="uName">اسم الوحدة</label><input id="uName" required></div>
+<div><label for="uArea">المنطقة</label><input id="uArea" required></div>
+<div><label for="uSize">المساحة م²</label><input id="uSize" type="number" min="1" required></div>
+<div><label for="uPrice">السعر جنيه</label><input id="uPrice" type="number" min="0" required></div></div>
+<p><button class="btn" type="submit">حفظ الوحدة</button></p></form>
+<h2 class="sec" style="margin-top:28px">طلبات المعاينة المحفوظة محليًا</h2>
+<div class="table-scroll"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الوحدة</th><th>اليوم</th></tr></thead>
+<tbody id="dashBookings"><tr><td colspan="4">لا طلبات محفوظة بعد — جرّب نموذج حجز المعاينة.</td></tr></tbody></table></div>
+</div></section></div></main><section class="agency" aria-label="عرض الوكالة">
+<div class="agency-in"><div><span class="kicker">عرض وكالة أحمد الصياد</span>
+<h2>موقعك العقاري الكامل بـ 1000 جنيه سنويًا</h2>
+<p>اشتراك سنوي 1000 جنيه يشمل: موقع كامل متعدد الصفحات، ربط دومينك، استضافة مجانية لمدة سنة، نسخ احتياطي يومي، وتطبيق أندرويد حقيقي. شراء/تجديد الدومين غير مشمول، ونشر Google Play خاضع لحساب وسياسات ومراجعة جوجل دون وعد بالموافقة.</p></div>
+<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A8%D8%B9%D8%B1%D8%B6%201000%20%D8%AC%D9%86%D9%8A%D9%87">اطلب موقعك واتساب 01033514479</a></div></section>
+<footer><div class="wrap"><nav><a href="index.html">الرئيسية</a><a href="about.html">من نحن</a><a href="units/index.html">الوحدات</a><a href="areas.html">المناطق</a><a href="prices.html">الأسعار</a><a href="articles.html">المقالات</a><a href="search.html">البحث</a><a href="booking.html">حجز معاينة</a><a href="dashboard.html">لوحة التحكم</a></nav>
+<p>عاصمة المستقبل — العاصمة الإدارية الجديدة. للحجز والمعاينة واتساب <a href="https://wa.me/201033514479">01033514479</a>.</p>
+<p>الوحدات إعلانات معروضة فعليًا وقت التحقق 2026-12-19 في مصادر عامة (بروبرتي فايندر مصر / عقارماب)، وليست ضمان توفر. السعر والتوفر يُؤكَّدان قبل الحجز، والحجز طلب معاينة/استفسار فقط وليس شراءً مباشرًا. الصور توضيحية من أصول الموقع وليست صور الوحدات.</p></div></footer>
+<a class="wa-float" target="_blank" rel="noopener" href="https://wa.me/201033514479?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D9%85%D8%B9%D8%A7%D9%8A%D9%86%D8%A9">واتساب 01033514479</a>
+<script src="assets/app.js"></script></body></html>

@@ -1,0 +1,93 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم | ابتسامة | مركز طب الأسنان</title><meta name="description" content="حدّد موضع الألم على خريطة الأسنان التفاعلية وسنقترح الخدمة المناسبة قبل ما تيجي العيادة.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#eef7fb;color:#0c2d3d;line-height:1.75}
+:root{--bg:#eef7fb;--ink:#0c2d3d;--accent:#0284c7;--accent2:#38bdf8;--card:#ffffff}
+header{position:sticky;top:0;z-index:20;background:#eef7fbf2;backdrop-filter:blur(8px);padding:14px 5vw;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;color:inherit;text-decoration:none}
+nav{display:flex;gap:13px;flex-wrap:wrap}nav a{color:inherit;text-decoration:none;font-weight:700;padding:6px 4px}
+nav a:hover{color:var(--accent);text-decoration:underline}
+main{padding:34px 5vw 60px;max-width:1180px;margin:auto}
+h1{font-size:clamp(36px,6vw,68px);line-height:1.15;margin:.25em 0}h2{font-size:clamp(26px,4vw,38px);margin:1.4em 0 .5em}
+.tag{color:var(--accent);font-weight:900;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);padding:24px;border-radius:16px;box-shadow:0 12px 30px #0002}
+.price{font-size:26px;font-weight:900;color:var(--accent)}
+.btn,button.btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:13px 22px;border-radius:16px;text-decoration:none;cursor:pointer;font:inherit;font-weight:800;margin:4px 2px}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.tool{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:24px;margin:26px 0}
+.tool-out{font-size:18px;font-weight:700;background:#38bdf833;padding:12px 16px;border-radius:16px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0}.stat{background:var(--card);padding:16px 22px;border-radius:16px;text-align:center;box-shadow:0 8px 20px #0001}
+.stat b{display:block;font-size:30px;color:var(--accent)}
+input,select,textarea{width:100%;padding:13px;border-radius:16px;border:1px solid #9996;margin:6px 0 14px;font:inherit;background:#fff;color:#222}
+form{max-width:580px}label{font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:14px;text-align:start;border-bottom:1px solid #0001}th{background:var(--accent);color:#fff}
+.offer{background:var(--ink);color:var(--bg);padding:26px;border-radius:16px;margin:34px 0}
+.offer b{color:var(--accent2);font-size:30px}
+.float-wa{position:fixed;bottom:14px;inset-inline-end:14px;z-index:30;background:#25d366;color:#fff;font-weight:900;padding:13px 18px;border-radius:99px;text-decoration:none;box-shadow:0 10px 24px #0004}
+.float-offer{position:fixed;bottom:14px;inset-inline-start:14px;z-index:30;background:#111;color:#fff;padding:10px 15px;border-radius:99px;text-decoration:none;font-weight:800;font-size:14px}
+footer{padding:30px 5vw;border-top:1px solid #0002;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+details{background:var(--card);padding:16px 20px;border-radius:16px;margin:10px 0}summary{cursor:pointer;font-weight:800}
+.crumb{font-size:14px;opacity:.75}
+@media(max-width:760px){header{flex-direction:column;align-items:flex-start}nav{font-size:14px;gap:8px}main{padding:22px 5vw 90px}.float-offer{bottom:70px}}
+header{background:var(--accent);color:#fff}header a{color:#fff}.card{border:1px solid #cfe8f5;border-bottom:5px solid var(--accent2)}.hero{background:linear-gradient(135deg,#fff,#dff2fd);border-radius:24px;padding:28px}
+.jaw{display:flex;gap:4px;justify-content:center;margin:6px 0;flex-wrap:wrap;padding:4px}
+.tooth{font-size:20px;background:#fff;border:2px solid var(--accent2);border-radius:10px 10px 14px 14px;padding:6px 4px;cursor:pointer;min-width:34px}
+.tooth.sel{background:var(--accent);transform:translateY(-4px)}</style></head><body>
+<header><a class="logo" href="index.html">ابتسامة | مركز طب الأسنان</a><nav><a href="index.html">الرئيسية</a><a href="about.html">الطبيب</a><a href="services/index.html">الخدمات</a><a href="prices.html">الأسعار والعروض</a><a href="articles.html">مقالات وأسئلة</a><a href="search.html">بحث</a><a href="booking.html">حجز وتواصل</a><a href="dashboard.html">لوحة التحكم</a></nav></header>
+<main><p class="crumb"><a href="index.html">الرئيسية</a> / لوحة التحكم</p>
+<h1>لوحة تحكم ابتسامة</h1>
+<div id="loginBox"><p>دخول تجريبي للعرض: المستخدم <b>example</b> وكلمة المرور <b>example</b></p>
+<form id="loginForm"><label>اسم المستخدم<input id="user" autocomplete="username"></label>
+<label>كلمة المرور<input id="pass" type="password" autocomplete="current-password"></label>
+<button class="btn" type="submit">تسجيل الدخول</button><p class="tool-out" id="loginOut" hidden></p></form></div>
+<div id="panel" hidden>
+<div class="stats"><div class="stat"><b id="stToday">0</b>حجوزات اليوم</div>
+<div class="stat"><b id="stTotal">0</b>إجمالي الحجوزات</div>
+<div class="stat"><b>4</b>خدمات منشورة</div></div>
+<h2>إضافة حجز يدوي</h2>
+<form id="addForm"><label>اسم المريض<input id="pname" required></label>
+<label>الخدمة<select id="pservice"><option value="1">كشف وأشعة بانوراما — 350 جنيه</option><option value="2">زراعة أسنان فورية — 12,000 جنيه</option><option value="3">تقويم شفاف — 18,000 جنيه</option><option value="4">تبييض ليزر — 2,500 جنيه</option></select></label>
+<label>الموعد<input id="ptime" type="datetime-local" required></label>
+<button class="btn" type="submit">إضافة الحجز</button></form>
+<h2>الحجوزات</h2>
+<label>بحث في الحجوزات<input id="dashQ" type="search" placeholder="ابحث بالاسم"></label>
+<table><tr><th>المريض</th><th>الخدمة</th><th>الموعد</th><th>حذف</th></tr><tbody id="rows"></tbody></table>
+<p style="margin-top:18px"><button class="btn ghost" type="button" id="logout">تسجيل الخروج</button>
+<a class="btn" href="index.html">معاينة الموقع</a></p></div></main>
+<footer><span>ابتسامة | مركز طب الأسنان — د. كريم عادل، أخصائي زراعة وتجميل الأسنان</span>
+<span>واتساب: <a href="https://wa.me/201033514479">01033514479</a> · <a href="booking.html">احجز موعدك</a></span></footer>
+<a class="float-wa" href="https://wa.me/201033514479?text=أريد حجز موعد في ابتسامة | مركز طب الأسنان">واتساب 01033514479</a>
+<a class="float-offer" href="prices.html">موقع عيادتك كامل بـ1000 جنيه سنويًا</a>
+<script>const KEY='dash-dentistry';
+let bookings=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!bookings){bookings=[{name:'مريض تجريبي أول',service:'كشف وأشعة بانوراما',time:new Date().toISOString().slice(0,16)},
+{name:'مريض تجريبي ثانٍ',service:'زراعة أسنان فورية',time:new Date(Date.now()+864e5).toISOString().slice(0,16)}];
+localStorage.setItem(KEY,JSON.stringify(bookings))}
+function save(){localStorage.setItem(KEY,JSON.stringify(bookings))}
+function render(){const q=document.getElementById('dashQ').value.trim();
+const rows=document.getElementById('rows');rows.innerHTML='';
+bookings.forEach((b,i)=>{if(q&&!b.name.includes(q))return;
+const tr=document.createElement('tr');
+tr.innerHTML='<td>'+b.name+'</td><td>'+b.service+'</td><td>'+b.time.replace('T',' ')+'</td>';
+const td=document.createElement('td'),del=document.createElement('button');
+del.className='btn ghost';del.type='button';del.textContent='حذف';
+del.onclick=()=>{bookings.splice(i,1);save();render()};td.appendChild(del);tr.appendChild(td);rows.appendChild(tr)});
+document.getElementById('stTotal').textContent=bookings.length;
+const today=new Date().toISOString().slice(0,10);
+document.getElementById('stToday').textContent=bookings.filter(b=>b.time.startsWith(today)).length}
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();
+const ok=document.getElementById('user').value==='example'&&document.getElementById('pass').value==='example';
+const out=document.getElementById('loginOut');out.hidden=false;
+if(ok){out.textContent='تم الدخول بنجاح.';document.getElementById('loginBox').hidden=true;
+document.getElementById('panel').hidden=false;render()}
+else out.textContent='بيانات غير صحيحة — جرّب example / example';});
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();
+const sel=document.getElementById('pservice');
+bookings.push({name:document.getElementById('pname').value.trim(),
+service:sel.options[sel.selectedIndex].text.split(' — ')[0],
+time:document.getElementById('ptime').value});save();render();e.target.reset()});
+document.getElementById('dashQ').addEventListener('input',render);
+document.getElementById('logout').onclick=()=>{document.getElementById('panel').hidden=true;
+document.getElementById('loginBox').hidden=false};</script></body></html>
