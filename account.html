@@ -90,7 +90,7 @@ let CFG={}, token=sessionStorage.getItem("agency_token")||"";
 const $=id=>document.getElementById(id);
 function msg(t){const m=$("msg");m.textContent=t;m.style.display="block";m.scrollIntoView({behavior:"smooth",block:"center"})}
 async function api(path,body,auth){
-  const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(auth&&token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+  let r; try{ r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(auth&&token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined}); }catch(e){ throw new Error("الاتصال بالخادم وقع، اتأكد من النت وحاول تاني أو كلمنا واتساب.") }
   const d=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error?.message||"حصل خطأ، حاول تاني");
   return d;
@@ -107,7 +107,6 @@ $("kycBtn").onclick=async()=>{
     const addons=[...document.querySelectorAll(".addon:checked")].map(x=>x.value);
     await api("/api/agency/kyc",{business_name:$("bizname").value,activity:$("activity").value,interest:$("interest").value,addons,special_requests:$("special").value,domain:$("domain").value,city:$("city").value,phone:$("phone").value},true);
     msg("اتحفظت بياناتك. تقدر تدفع دلوقتي عبر PayPal أو إنستاباي أو محفظة إلكترونية — بيانات إنستاباي والمحفظة تُرسل واتساب عند تأكيد الطلب — وهنبدأ التنفيذ.");
-    window.open("https://paypal.me/eucagency","_blank");
   }catch(e){msg(e.message)}
 };
 /* Google Identity Services */
@@ -116,7 +115,7 @@ async function googleCredential(resp){
 }
 $("googleBtn").onclick=()=>{
   if(!CFG.google_client_id){msg("تسجيل جوجل بيتركب دلوقتي، سجل بالإيميل أو كلمنا واتساب.");return}
-  if(window.google?.accounts?.id){google.accounts.id.prompt()}
+  if(window.google?.accounts?.id){google.accounts.id.prompt()}else{msg("زر جوجل لسه بيحمل، استنى ثواني وحاول تاني أو سجل بالإيميل.")}
 };
 /* Facebook Login */
 $("fbBtn").onclick=()=>{

@@ -274,3 +274,11 @@ nav a{min-height:48px}
 body{padding-bottom:0}
 }
 @media(max-width:374px){.sectorgrid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+/* إصلاح مراجعة 2026-12-20: فيض شريط الحقائق على الموبايل + أهداف لمس */
+.topbar .wrap{height:auto;min-height:40px;padding-block:6px}
+.topbar span{min-width:0;max-width:100%}
+#biz,#special{min-height:48px}
+label:has(>input[type="checkbox"]){display:flex!important;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+input[type="checkbox"]{width:20px;height:20px;flex:none;accent-color:var(--gold)}
+#googleBtn,#fbBtn{min-height:48px}
+@media(max-width:767px){.topbar .wrap{min-height:48px;height:auto;padding-block:6px}}
