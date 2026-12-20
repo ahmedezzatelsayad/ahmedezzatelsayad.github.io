@@ -1,9 +1,4 @@
-# مدارك Madarek
-
-> موقع مدارك Madarek الرسمي. كل أداة تظهر في القناة تنزل على صفحة الأدوات باسمها ورابطها الرسمي ورابط الفيديو، وكل المعلومات مجانًا.
-
-- [الرئيسية](https://ahmedezzatelsayad.github.io/madarek/)
-- [الأدوات](https://ahmedezzatelsayad.github.io/madarek/tools.html)
-- [الفيديوهات](https://ahmedezzatelsayad.github.io/madarek/videos.html)
-- [المدونة](https://ahmedezzatelsayad.github.io/madarek/blog.html)
-- [خريطة الموقع الكاملة](https://ahmedezzatelsayad.github.io/sitemap.xml)
+# مدارك Tools Reference
+- Arabic: https://ahmedezzatelsayad.github.io/madarek/tools/
+- English: https://ahmedezzatelsayad.github.io/madarek/tools/en/
+Tools: Ask Brave, WaveToText, iLovePDF, Photopea, Invoice Generator, QRCode Monkey, Excalidraw, Bing Translator, BulkResizePhotos, BentoPDF
