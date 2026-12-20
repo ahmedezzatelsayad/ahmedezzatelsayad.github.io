@@ -232,3 +232,20 @@ header{position:relative}
 body{padding-bottom:0}
 }
 @media(max-width:374px){.sectorgrid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}}
+/* دمج المسرح الرقمي: مسرح داكن للهيرو والمعرض فوق نظام محرك الثقة */
+.hero{background:radial-gradient(ellipse at 50% 45%,rgba(214,179,106,.10),transparent 62%),#0B0F14;color:#F4F6F8}
+.hero .lead{color:#AAB4C0}.hero .eyebrow{color:#D6B36A}.hero .eyebrow::before{background:#D6B36A}
+.hero h1 .gold{color:#D6B36A}.hero .proof{color:#AAB4C0}.hero .proof b{color:#F4F6F8}
+.hero .chip{background:#141B23;color:#F4F6F8;border-color:#394653}.hero .chip.on{background:#D6B36A;color:#111820;border-color:#D6B36A}
+.hero .namelab input{background:#141B23;color:#F4F6F8;border-color:#394653}
+.hero .heronote{color:#AAB4C0}
+.hero .btn{background:#D6B36A;color:#111820;border-color:#D6B36A}.hero .btn:hover{background:#E4C77F}
+.hero .btn.ghost{background:transparent;color:#F4F6F8;border-color:#394653}
+.phone{background:#1C2631;box-shadow:0 32px 100px rgba(0,0,0,.50);border:1px solid #394653}
+#works{background:#141B23;color:#F4F6F8}
+#works .sec-head p{color:#AAB4C0}#works .eyebrow{color:#D6B36A}#works .eyebrow::before{background:#D6B36A}
+#works .work{background:#1C2631;border-color:#394653;color:#F4F6F8;box-shadow:0 12px 36px rgba(0,0,0,.30)}
+#works .work:hover{box-shadow:0 24px 64px rgba(0,0,0,.42);border-color:#D6B36A}
+#works .work .cat{color:#D6B36A}#works .work .go{color:#D6B36A}
+#works .btn{background:#D6B36A;color:#111820;border-color:#D6B36A}
+#works .btn.ghost{background:transparent;color:#F4F6F8;border-color:#394653}
