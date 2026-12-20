@@ -5,24 +5,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Amiri:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.field{display:block;margin:10px 0;font-weight:600}.field input,.field select,.field textarea{width:100%;padding:12px;margin-top:5px;border:1px solid rgba(237,230,214,.2);border-radius:12px;background:rgba(237,230,214,.05);font-family:inherit;font-size:1rem}
+.field{display:block;margin:10px 0;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #ccd6dd;border-radius:8px;background:#fff;font-family:inherit;font-size:1rem;color:#1b2a36}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.oauth{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.oauth button{flex:1;min-width:150px;padding:13px;border-radius:99px;border:1px solid rgba(237,230,214,.2);background:rgba(237,230,214,.05);color:#ede6d6;font-family:inherit;font-weight:700;cursor:pointer}
-.msg{margin:12px 0;padding:12px;border-radius:12px;background:rgba(237,230,214,.08);display:none}
-#chatbox{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;width:min(360px,92vw);background:rgba(237,230,214,.05);border:1px solid rgba(237,230,214,.14);border-radius:20px;box-shadow:0 24px 50px -20px rgba(18,32,26,.45);overflow:hidden;display:none}
-#chatlog{height:280px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.bub{padding:10px 13px;border-radius:16px;max-width:88%;font-size:.95rem}.bub.ai{background:rgba(237,230,214,.09);color:#ede6d6;align-self:flex-start}.bub.me{background:#c2a15c;color:#1a1409;align-self:flex-end}
-#chatform{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(237,230,214,.14)}#chatin{flex:1;padding:11px;border:1px solid rgba(237,230,214,.2);border-radius:99px;font-family:inherit}
-#chatfab{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;background:linear-gradient(135deg,#dcc08a,#c2a15c);color:#1a1409;border:0;padding:15px 22px;border-radius:99px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 18px 36px -16px rgba(18,32,26,.6)}
-
+.oauth{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.oauth button{flex:1;min-width:150px;padding:13px;border-radius:8px;border:1px solid #ccd6dd;background:#fff;color:#16324a;font-family:inherit;font-weight:800;cursor:pointer}
+.oauth button:hover{border-color:#16324a;background:#f6f8fa}
+.msg{margin:12px 0;padding:12px;border-radius:8px;background:#f6f8fa;border:1px solid #e3e9ee;display:none;color:#1b2a36}
+#chatbox{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;width:min(360px,92vw);background:#fff;border:1px solid #e3e9ee;border-radius:14px;box-shadow:0 24px 50px -20px rgba(15,37,56,.4);overflow:hidden;display:none}
+#chatlog{height:280px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fbfcfd}
+.bub{padding:10px 13px;border-radius:12px;max-width:88%;font-size:.95rem}.bub.ai{background:#eef2f5;color:#1b2a36;align-self:flex-start}.bub.me{background:#16324a;color:#fff;align-self:flex-end}
+#chatform{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e9ee}#chatin{flex:1;padding:11px;border:1px solid #ccd6dd;border-radius:8px;font-family:inherit;color:#1b2a36}
+#chatfab{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;background:#16324a;color:#fff;border:0;padding:15px 22px;border-radius:99px;font-family:inherit;font-weight:800;cursor:pointer;box-shadow:0 18px 36px -16px rgba(15,37,56,.55)}
 .step{display:none}.step.on{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
-.progress{height:8px;background:rgba(237,230,214,.08);border-radius:99px;overflow:hidden;margin:18px 0}
-.progress i{display:block;height:100%;background:var(--brass);width:20%;transition:width .35s}
+.progress{height:8px;background:#e8edf1;border-radius:99px;overflow:hidden;margin:18px 0}
+.progress i{display:block;height:100%;background:#a8824c;width:20%;transition:width .35s}
 .picks{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.pick{border:1px solid rgba(237,230,214,.2);background:rgba(237,230,214,.05);color:#ede6d6;padding:14px 20px;border-radius:99px;font-family:inherit;font-weight:700;cursor:pointer;font-size:1rem}
-.pick.on{background:linear-gradient(135deg,#dcc08a,#c2a15c);color:#1a1409;border-color:transparent}
+.pick{border:1px solid #ccd6dd;background:#fff;color:#16324a;padding:14px 20px;border-radius:99px;font-family:inherit;font-weight:800;cursor:pointer;font-size:1rem}
+.pick.on{background:#16324a;color:#fff;border-color:#16324a}
 .wiznav{display:flex;gap:10px;justify-content:space-between;margin-top:22px}
-.stepnum{color:var(--brass);font-weight:700}
+.stepnum{color:#8f6d3c;font-weight:800}
 </style></head><body>
 <header><div class="wrap"><div class="head">
 <a class="brand" href="index.html"><img src="logo.svg" alt="شعار وكالة أحمد الصياد" width="40" height="40">
@@ -77,7 +77,7 @@
 
 <button id="chatfab" type="button">كلمنا في الشات</button>
 <div id="chatbox" role="dialog" aria-label="شات الوكالة">
-<div style="background:#141c27;color:#ede6d6;padding:14px;font-weight:700">شات الوكالة <button id="chatclose" type="button" style="float:left;background:none;border:0;color:#ede6d6;font-size:1.1rem;cursor:pointer">×</button></div>
+<div style="background:#16324a;color:#fff;padding:14px;font-weight:700">شات الوكالة <button id="chatclose" type="button" style="float:left;background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer">×</button></div>
 <div id="chatlog"></div>
 <form id="chatform"><input id="chatin" placeholder="اكتب ردك هنا" autocomplete="off"><button class="btn" style="padding:11px 18px" type="submit">ابعت</button></form>
 </div>
@@ -182,10 +182,10 @@ chipsFor("activity");chipsFor("interest");
 /* الإضافات كـ chips */
 document.querySelectorAll(".addon").forEach(cb=>{
   const lab=cb.parentElement;lab.style.display="inline-block";lab.style.margin="5px";
-  lab.style.border="1px solid rgba(237,230,214,.2)";lab.style.borderRadius="99px";lab.style.padding="10px 16px";
+  lab.style.border="1px solid #ccd6dd";lab.style.borderRadius="99px";lab.style.padding="10px 16px";
   lab.style.background="#fff";lab.style.cursor="pointer";lab.style.fontWeight="600";
   cb.style.accentColor="#a8824c";
-  lab.onclick=()=>{lab.style.background=cb.checked?"#c2a15c":"rgba(237,230,214,.04)";lab.style.color=cb.checked?"#1a1409":""};
+  lab.onclick=()=>{lab.style.background=cb.checked?"#16324a":"#fff";lab.style.color=cb.checked?"#fff":""};
 });
 const _setAccount=setAccount;
 setAccount=function(d){_setAccount(d);showStep(1)};
