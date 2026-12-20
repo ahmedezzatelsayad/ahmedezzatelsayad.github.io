@@ -1,0 +1,163 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حسابك — وكالة أحمد الصياد</title><meta name="description" content="اعمل حسابك، املأ بيانات نشاطك قبل الدفع، وكلمنا في الشات.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.field{display:block;margin:10px 0;font-weight:600}.field input,.field select,.field textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #cfc4a6;border-radius:12px;background:#fff;font-family:inherit;font-size:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.oauth{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.oauth button{flex:1;min-width:150px;padding:13px;border-radius:99px;border:1px solid #c9bfa5;background:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+.msg{margin:12px 0;padding:12px;border-radius:12px;background:#ece5d3;display:none}
+#chatbox{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;width:min(360px,92vw);background:#fff;border:1px solid #e2dccc;border-radius:20px;box-shadow:0 24px 50px -20px rgba(18,32,26,.45);overflow:hidden;display:none}
+#chatlog{height:280px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{padding:10px 13px;border-radius:16px;max-width:88%;font-size:.95rem}.bub.ai{background:#f5f1e8;align-self:flex-start}.bub.me{background:#16211c;color:#f5f1e8;align-self:flex-end}
+#chatform{display:flex;gap:8px;padding:10px;border-top:1px solid #e2dccc}#chatin{flex:1;padding:11px;border:1px solid #cfc4a6;border-radius:99px;font-family:inherit}
+#chatfab{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;background:#16211c;color:#f5f1e8;border:0;padding:15px 22px;border-radius:99px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 18px 36px -16px rgba(18,32,26,.6)}
+</style></head><body>
+<header><div class="wrap"><div class="head">
+<a class="brand" href="index.html"><img src="logo.svg" alt="شعار وكالة أحمد الصياد" width="40" height="40">
+<span>وكالة أحمد الصياد<span class="dot">.</span><small>أنظمة · مواقع · إعلانات تنجح</small></span></a>
+<nav id="mainnav"><a href="index.html">الرئيسية</a><a href="services.html">الخدمات</a><a href="portfolio.html">أعمالنا</a><a href="prices.html">الأسعار</a><a href="about.html">من نحن</a><a href="contact.html">تواصل</a><a class="on" href="account.html">حسابك</a></nav>
+<a class="head-wa" href="https://wa.me/201033514479">واتساب</a>
+<button class="menubtn" id="menubtn" aria-label="فتح القائمة">☰</button>
+</div></div></header><main>
+<section class="pagehero"><div class="wrap"><span class="eyebrow">حسابك في الوكالة</span>
+<h1>اعمل حسابك،<br><span class="thin">وعرّفنا نشاطك</span> <span class="gold">قبل الدفع</span></h1>
+<p class="lead">سجّل بجوجل أو فيسبوك أو بالإيميل، وبعدين املأ بيانات نشاطك واهتمامك وإضافاتك وطلباتك الخاصة، عشان نسلمك صح من أول مرة. الاشتراك 1000 جنيه سنويًا شامل صيانة سنة، والدفع بعد البيانات عبر PayPal.</p>
+<div class="msg" id="msg"></div>
+<div class="grid2">
+<div class="card"><h3>١ — إنشاء حساب / تسجيل دخول</h3>
+<div class="oauth">
+<button id="googleBtn" type="button">الدخول بجوجل</button>
+<button id="fbBtn" type="button">الدخول بفيسبوك</button>
+</div>
+<div id="googleSlot"></div>
+<label class="field">الاسم <input id="name" autocomplete="name"></label>
+<label class="field">البريد <input id="email" type="email" autocomplete="email"></label>
+<label class="field">رقم الهاتف / واتساب <input id="phone" inputmode="tel" autocomplete="tel"></label>
+<label class="field">كلمة السر <input id="password" type="password" autocomplete="current-password"></label>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button class="btn" id="registerBtn" type="button">إنشاء حساب</button>
+<button class="btn ghost" id="loginBtn" type="button">تسجيل دخول</button>
+</div>
+<p id="who" style="margin-top:12px;color:var(--mut)"></p>
+</div>
+<div class="card"><h3>٢ — بياناتك قبل الدفع</h3>
+<label class="field">اسم النشاط <input id="bizname"></label>
+<label class="field">النشاط <select id="activity"><option value="">اختر نشاطك</option><option>عيادة / طبي</option><option>مطعم / كافيه</option><option>متجر / تجارة</option><option>عقارات</option><option>صالون / تجميل</option><option>شحن / خدمات</option><option>تعليم / كورسات</option><option>نشاط آخر</option></select></label>
+<label class="field">مهتم بإيه؟ <select id="interest"><option value="">اختر اهتمامك</option><option>موقع كامل</option><option>موقع + حجز أونلاين</option><option>موقع + متجر وطلبات</option><option>موقع + إعلانات</option><option>تطوير موقع موجود</option></select></label>
+<fieldset style="border:0;padding:0"><legend style="font-weight:700">إضافات متوقعة (تُسعّر حسب الطلب)</legend>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="حجز أونلاين"> حجز أونلاين</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="متجر وطلبات"> متجر وطلبات</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="دفع إلكتروني"> دفع إلكتروني</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="واتساب مباشر"> واتساب مباشر</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="مدونة"> مدونة</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="لغات إضافية"> لغات إضافية</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="تقارير ولوحة متابعة"> تقارير ولوحة متابعة</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="هوية ولوجو"> هوية ولوجو</label>
+<label style="display:block;margin:6px 0"><input type="checkbox" class="addon" value="إعلانات"> إعلانات</label></fieldset>
+<label class="field">طلبات خاصة في الموقع <textarea id="special" rows="3" placeholder="اكتب أي طلبات خاصة ضمن نطاق الموقع والصيانة"></textarea></label>
+<label class="field">الدومين المطلوب (إن وجد) <input id="domain" placeholder="example.com — سعره منفصل، وحجزه وربطه وتجهيزه مجانًا خلال 24 ساعة لو متوفر"></label>
+<label class="field">المدينة <input id="city"></label>
+<button class="btn" id="kycBtn" type="button">حفظ البيانات والمتابعة للدفع</button>
+<p style="margin-top:10px;color:var(--mut)">الدومين سعره منفصل عن الاشتراك وشراؤه وتجديده على العميل عند المسجل.</p>
+</div>
+</div></div></section></main>
+<footer><div class="wrap"><div class="copy"><span>© 2026 وكالة أحمد الصياد</span><span>البيع مفتوح — الدفع عبر PayPal</span></div></div></footer>
+
+<button id="chatfab" type="button">كلمنا في الشات</button>
+<div id="chatbox" role="dialog" aria-label="شات الوكالة">
+<div style="background:#16211c;color:#f5f1e8;padding:14px;font-weight:700">شات الوكالة <button id="chatclose" type="button" style="float:left;background:none;border:0;color:#f5f1e8;font-size:1.1rem;cursor:pointer">×</button></div>
+<div id="chatlog"></div>
+<form id="chatform"><input id="chatin" placeholder="اكتب ردك هنا" autocomplete="off"><button class="btn" style="padding:11px 18px" type="submit">ابعت</button></form>
+</div>
+
+<script>
+const API="https://agency-backend.awn-chat-eg.workers.dev";
+let CFG={}, token=localStorage.getItem("agency_token")||"";
+const $=id=>document.getElementById(id);
+function msg(t){const m=$("msg");m.textContent=t;m.style.display="block";m.scrollIntoView({behavior:"smooth",block:"center"})}
+async function api(path,body,auth){
+  const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(auth&&token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error?.message||"حصل خطأ، حاول تاني");
+  return d;
+}
+function setAccount(d){token=d.token;localStorage.setItem("agency_token",token);
+  $("who").textContent="مسجل دخول: "+d.account.name+" ("+d.account.email+")";
+  $("name").value=d.account.name||"";$("email").value=d.account.email||"";$("phone").value=d.account.phone||"";
+  msg("تمام، حسابك جاهز. املأ بيانات نشاطك قبل الدفع.");}
+$("registerBtn").onclick=async()=>{try{setAccount(await api("/api/agency/register",{name:$("name").value,email:$("email").value,phone:$("phone").value,password:$("password").value}))}catch(e){msg(e.message)}};
+$("loginBtn").onclick=async()=>{try{setAccount(await api("/api/agency/login",{email:$("email").value,password:$("password").value}))}catch(e){msg(e.message)}};
+$("kycBtn").onclick=async()=>{
+  if(!token){msg("اعمل حساب أو سجل دخول الأول، وبعدين احفظ بياناتك.");return}
+  try{
+    const addons=[...document.querySelectorAll(".addon:checked")].map(x=>x.value);
+    await api("/api/agency/kyc",{business_name:$("bizname").value,activity:$("activity").value,interest:$("interest").value,addons,special_requests:$("special").value,domain:$("domain").value,city:$("city").value,phone:$("phone").value},true);
+    msg("اتحفظت بياناتك. تقدر تدفع دلوقتي عبر PayPal وهنبدأ التنفيذ.");
+    window.open("https://paypal.me/eucagency","_blank");
+  }catch(e){msg(e.message)}
+};
+/* Google Identity Services */
+async function googleCredential(resp){
+  try{setAccount(await api("/api/agency/oauth/google",{id_token:resp.credential}))}catch(e){msg(e.message)}
+}
+$("googleBtn").onclick=()=>{
+  if(!CFG.google_client_id){msg("تسجيل جوجل بيتركب دلوقتي، سجل بالإيميل أو كلمنا واتساب.");return}
+  if(window.google?.accounts?.id){google.accounts.id.prompt()}
+};
+/* Facebook Login */
+$("fbBtn").onclick=()=>{
+  if(!CFG.facebook_app_id){msg("تسجيل فيسبوك بيتركب دلوقتي، سجل بالإيميل أو كلمنا واتساب.");return}
+  FB.login(async r=>{
+    if(!r.authResponse){msg("ما كملش تسجيل فيسبوك.");return}
+    try{setAccount(await api("/api/agency/oauth/facebook",{access_token:r.authResponse.accessToken}))}catch(e){msg(e.message)}
+  },{scope:"public_profile,email"});
+};
+(async()=>{
+  try{CFG=await api("/api/agency/config")}catch(e){}
+  if(CFG.google_client_id){
+    const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=()=>{google.accounts.id.initialize({client_id:CFG.google_client_id,callback:googleCredential});
+      google.accounts.id.renderButton($("googleSlot"),{theme:"outline",size:"large",text:"continue_with",locale:"ar"})};
+    document.head.appendChild(s);
+  }
+  if(CFG.facebook_app_id){
+    window.fbAsyncInit=()=>FB.init({appId:CFG.facebook_app_id,cookie:true,xfbml:false,version:"v21.0"});
+    const s=document.createElement("script");s.src="https://connect.facebook.net/ar_AR/sdk.js";s.async=true;document.head.appendChild(s);
+  }
+  if(token){try{const d=await api("/api/agency/me",null,true);
+    $("who").textContent="مسجل دخول: "+d.account.name+" ("+d.account.email+")";
+    $("name").value=d.account.name;$("email").value=d.account.email;$("phone").value=d.account.phone||"";
+  }catch(e){token="";localStorage.removeItem("agency_token")}}
+})();
+/* شات AI يجمع الطلب ويرفعه إيميل عبر الباك إند وResend */
+const steps=[
+  ["name","أهلًا بيك في وكالة أحمد الصياد. اسمك إيه؟"],
+  ["phone","رقم واتسابك إيه عشان نكلمك؟"],
+  ["activity","نشاطك إيه؟ عيادة، مطعم، متجر، عقارات، ولا حاجة تانية؟"],
+  ["interest","مهتم بإيه أكتر: موقع كامل، حجز أونلاين، متجر وطلبات، ولا إعلانات؟"],
+  ["special_requests","عندك طلبات خاصة في الموقع؟ اكتبها، أو اكتب لا."],
+  ["domain","عندك دومين أو عاوز دومين معين؟ اكتبه، أو اكتب لا. حجز الدومين وربطه وتجهيزه مجانًا خلال 24 ساعة لو متوفر، وسعر الدومين نفسه منفصل."],
+  ["email","آخر حاجة: بريدك الإلكتروني إيه؟"],
+];
+let step=-1, lead={}, transcript=[];
+function bub(text,me){const d=document.createElement("div");d.className="bub "+(me?"me":"ai");d.textContent=text;$("chatlog").appendChild(d);$("chatlog").scrollTop=1e9;
+  transcript.push({role:me?"user":"assistant",text});}
+function ask(){step++;if(step<steps.length){bub(steps[step][1])}else{finish()}}
+async function finish(){
+  bub("تمام، برفع طلبك دلوقتي على الإيميل.");
+  try{
+    const d=await api("/api/agency/chat-order",{...lead,addons:[...document.querySelectorAll(".addon:checked")].map(x=>x.value),transcript},true);
+    bub("وصل طلبك، كوده "+d.code+". هنكلمك واتساب، وتقدر تدفع عبر PayPal: https://paypal.me/eucagency");
+  }catch(e){bub(e.message+" أو كلمنا واتساب 01033514479")}
+}
+$("chatfab").onclick=()=>{$("chatbox").style.display="block";$("chatfab").style.display="none";
+  if(step<0)ask();$("chatin").focus()};
+$("chatclose").onclick=()=>{$("chatbox").style.display="none";$("chatfab").style.display="block"};
+$("chatform").onsubmit=e=>{e.preventDefault();const v=$("chatin").value.trim();if(!v)return;
+  $("chatin").value="";bub(v,true);
+  if(step>=0&&step<steps.length){lead[steps[step][0]]=(v==="لا"?"":v);ask()}};
+</script>
+<script src="app.js"></script></body></html>
