@@ -1,0 +1,9 @@
+# AI+ Academy
+
+> موقع AI+ Academy الرسمي. كل أداة تظهر في القناة تنزل على صفحة الأدوات باسمها ورابطها الرسمي ورابط الفيديو، وكل المعلومات مجانًا.
+
+- [الرئيسية](https://ahmedezzatelsayad.github.io/aiplus/)
+- [الأدوات](https://ahmedezzatelsayad.github.io/aiplus/tools.html)
+- [الفيديوهات](https://ahmedezzatelsayad.github.io/aiplus/videos.html)
+- [المدونة](https://ahmedezzatelsayad.github.io/aiplus/blog.html)
+- [خريطة الموقع الكاملة](https://ahmedezzatelsayad.github.io/sitemap.xml)

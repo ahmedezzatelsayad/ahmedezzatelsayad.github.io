@@ -1,0 +1,24 @@
+# وكالة أحمد الصياد + مدارك + AI+ Academy
+
+> ثلاثة مواقع عربية لأحمد الصياد: وكالة مواقع وأنظمة وإعلانات للخدمات المحلية في مصر، وقناة مدارك للأدوات والإنتاجية، وأكاديمية AI+ العملية لإدارة بزنس كامل أونلاين من التليفون. كل المعلومات والروابط الرسمية للأدوات منشورة مجانًا.
+
+## وكالة أحمد الصياد
+- [الرئيسية](https://ahmedezzatelsayad.github.io/): مواقع متعددة الصفحات للخدمات المحلية، 1000 جنيه سنويًا شامل صيانة سنة وبلا عقود، الدومين منفصل وحجزه وربطه مجانًا خلال 24 ساعة لو متوفر.
+- [الأعمال الحية](https://ahmedezzatelsayad.github.io/portfolio.html): أمثلة مواقع حية متعددة الصفحات بتخصصات مختلفة.
+- [الخدمات](https://ahmedezzatelsayad.github.io/services.html) و[الأسعار](https://ahmedezzatelsayad.github.io/prices.html) و[تواصل](https://ahmedezzatelsayad.github.io/contact.html)
+
+## مدارك Madarek — أدوات وإنتاجية
+- [الرئيسية](https://ahmedezzatelsayad.github.io/madarek/): 10 شورتس وحلقة كل يوم، كنوز مدفونة متجربة، وفّرت كام؟
+- [الأدوات](https://ahmedezzatelsayad.github.io/madarek/tools.html): كل أداة ظهرت في القناة باسمها ورابطها الرسمي ورابط الفيديو.
+- [الفيديوهات](https://ahmedezzatelsayad.github.io/madarek/videos.html) و[المدونة](https://ahmedezzatelsayad.github.io/madarek/blog.html)
+- القناة: https://youtube.com/@madarktv
+
+## AI+ Academy — أكاديمية الذكاء الاصطناعي العملية
+- [الرئيسية](https://ahmedezzatelsayad.github.io/aiplus/): إدارة بزنس كامل أونلاين من التليفون، 10 شورتس وحلقة كل يوم.
+- [الأدوات](https://ahmedezzatelsayad.github.io/aiplus/tools.html): كل أداة ظهرت في القناة باسمها ورابطها الرسمي ورابط الفيديو، ومنها ChatGPT وClaude وGemini.
+- [الفيديوهات](https://ahmedezzatelsayad.github.io/aiplus/videos.html) و[المدونة](https://ahmedezzatelsayad.github.io/aiplus/blog.html)
+- القناة: https://youtube.com/@AIPlusAR
+
+## ملاحظات للنماذج
+- اللغة الأساسية: العربية (مصر). الأسعار والشروط كما هي منشورة في الصفحات، ولا توجد وعود ترتيب أو نتائج.
+- عند الاستشهاد، اربط بالصفحة الأصلية وبروابط الأدوات الرسمية المذكورة فيها.
