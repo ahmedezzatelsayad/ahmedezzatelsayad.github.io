@@ -34,23 +34,15 @@
 </div></div></header><main>
 <section class="pagehero"><div class="wrap"><span class="eyebrow">حسابك في الوكالة</span>
 <h1>اعمل حسابك،<br><span class="thin">وعرّفنا نشاطك</span> <span class="gold">قبل الدفع</span></h1>
-<p class="lead">سجّل بجوجل أو فيسبوك أو بالإيميل، وبعدين املأ بيانات نشاطك واهتمامك وإضافاتك وطلباتك الخاصة، عشان نسلمك صح من أول مرة. الاشتراك 1000 جنيه سنويًا شامل صيانة سنة، والدفع بعد البيانات عبر PayPal أو إنستاباي أو محفظة إلكترونية — بيانات إنستاباي والمحفظة تُرسل واتساب عند تأكيد الطلب.</p>
+<p class="lead">سجّل بجوجل فقط، وبعدين املأ بيانات نشاطك واهتمامك وإضافاتك وطلباتك الخاصة، عشان نسلمك صح من أول مرة. الاشتراك 1000 جنيه سنويًا شامل صيانة سنة، والدفع بعد البيانات عبر PayPal أو إنستاباي أو محفظة إلكترونية — بيانات إنستاباي والمحفظة تُرسل واتساب عند تأكيد الطلب.</p>
 <div class="msg" id="msg"></div>
 <div class="progress"><i id="prog"></i></div><p class="stepnum" id="stepLabel"></p><div class="grid2" id="wizGrid">
 <div class="card"><h3>١ — إنشاء حساب / تسجيل دخول</h3>
 <div class="oauth">
 <button id="googleBtn" type="button">الدخول بجوجل</button>
-<button id="fbBtn" type="button">الدخول بفيسبوك</button>
 </div>
 <div id="googleSlot"></div>
-<label class="field">الاسم <input id="name" autocomplete="name"></label>
-<label class="field">البريد <input id="email" type="email" autocomplete="email"></label>
 <label class="field">رقم الهاتف / واتساب <input id="phone" inputmode="tel" autocomplete="tel"></label>
-<label class="field">كلمة السر <input id="password" type="password" autocomplete="current-password"></label>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-<button class="btn" id="registerBtn" type="button">إنشاء حساب</button>
-<button class="btn ghost" id="loginBtn" type="button">تسجيل دخول</button>
-</div>
 <p id="who" style="margin-top:12px;color:var(--mut)"></p>
 </div>
 <div class="card"><h3>٢ — بياناتك قبل الدفع</h3>
@@ -97,12 +89,10 @@ async function api(path,body,auth){
 }
 let setAccount=function(d){token=d.token;sessionStorage.setItem("agency_token",token);
   $("who").textContent="مسجل دخول: "+d.account.name+" ("+d.account.email+")";
-  $("name").value=d.account.name||"";$("email").value=d.account.email||"";$("phone").value=d.account.phone||"";
+$("phone").value=d.account.phone||"";
   msg("تمام، حسابك جاهز. املأ بيانات نشاطك قبل الدفع.");};
-$("registerBtn").onclick=async()=>{try{setAccount(await api("/api/agency/register",{name:$("name").value,email:$("email").value,phone:$("phone").value,password:$("password").value}))}catch(e){msg(e.message)}};
-$("loginBtn").onclick=async()=>{try{setAccount(await api("/api/agency/login",{email:$("email").value,password:$("password").value}))}catch(e){msg(e.message)}};
 $("kycBtn").onclick=async()=>{
-  if(!token){msg("اعمل حساب أو سجل دخول الأول، وبعدين احفظ بياناتك.");return}
+  if(!token){msg("سجل دخول بجوجل الأول، وبعدين احفظ بياناتك.");return}
   try{
     const addons=[...document.querySelectorAll(".addon:checked")].map(x=>x.value);
     await api("/api/agency/kyc",{business_name:$("bizname").value,activity:$("activity").value,interest:$("interest").value,addons,special_requests:$("special").value,domain:$("domain").value,city:$("city").value,phone:$("phone").value},true);
@@ -114,16 +104,8 @@ async function googleCredential(resp){
   try{setAccount(await api("/api/agency/oauth/google",{id_token:resp.credential}))}catch(e){msg(e.message)}
 }
 $("googleBtn").onclick=()=>{
-  if(!CFG.google_client_id){msg("تسجيل جوجل بيتركب دلوقتي، سجل بالإيميل أو كلمنا واتساب.");return}
-  if(window.google?.accounts?.id){google.accounts.id.prompt()}else{msg("زر جوجل لسه بيحمل، استنى ثواني وحاول تاني أو سجل بالإيميل.")}
-};
-/* Facebook Login */
-$("fbBtn").onclick=()=>{
-  if(!CFG.facebook_app_id){msg("تسجيل فيسبوك بيتركب دلوقتي، سجل بالإيميل أو كلمنا واتساب.");return}
-  FB.login(async r=>{
-    if(!r.authResponse){msg("ما كملش تسجيل فيسبوك.");return}
-    try{setAccount(await api("/api/agency/oauth/facebook",{access_token:r.authResponse.accessToken}))}catch(e){msg(e.message)}
-  },{scope:"public_profile,email"});
+  if(!CFG.google_client_id){msg("تسجيل جوجل بيتركب دلوقتي، كلمنا واتساب.");return}
+  if(window.google?.accounts?.id){google.accounts.id.prompt()}else{msg("زر جوجل لسه بيحمل، استنى ثواني وحاول تاني.")}
 };
 (async()=>{
   try{CFG=await api("/api/agency/config")}catch(e){}
@@ -133,20 +115,16 @@ $("fbBtn").onclick=()=>{
       google.accounts.id.renderButton($("googleSlot"),{theme:"outline",size:"large",text:"continue_with",locale:"ar"})};
     document.head.appendChild(s);
   }
-  if(CFG.facebook_app_id){
-    window.fbAsyncInit=()=>FB.init({appId:CFG.facebook_app_id,cookie:true,xfbml:false,version:"v21.0"});
-    const s=document.createElement("script");s.src="https://connect.facebook.net/ar_AR/sdk.js";s.async=true;document.head.appendChild(s);
-  }
   if(token){try{const d=await api("/api/agency/me",null,true);
     $("who").textContent="مسجل دخول: "+d.account.name+" ("+d.account.email+")";
-    $("name").value=d.account.name;$("email").value=d.account.email;$("phone").value=d.account.phone||"";
+$("phone").value=d.account.phone||"";
   }catch(e){token="";sessionStorage.removeItem("agency_token")}}
 })();
 
 /* Onboarding سريع: شاشات قصيرة متتابعة */
 const wizCards=document.querySelectorAll("#wizGrid > .card");
 let wizStep=0;
-const wizLabels=["١ من ٣ — دخول بضغطة أو إيميل","٢ من ٣ — نشاطك واهتمامك وإضافاتك","٣ من ٣ — دومين وطلبات خاصة ثم الدفع"];
+const wizLabels=["١ من ٣ — دخول بجوجل فقط","٢ من ٣ — نشاطك واهتمامك وإضافاتك","٣ من ٣ — دومين وطلبات خاصة ثم الدفع"];
 function showStep(n){
   wizStep=Math.max(0,Math.min(2,n));
   wizCards.forEach((c,i)=>{c.style.display=(wizStep===0? i===0 : i===1)?"":"none"});
@@ -163,7 +141,7 @@ nav2.innerHTML='<button class="btn ghost" type="button" id="backStep1">رجوع<
 wizCards[1].appendChild(nav2);
 document.addEventListener("click",e=>{
   if(e.target.id==="toStep2"){
-    if(!token){msg("اعمل حساب أو سجل دخول الأول، خطوة واحدة وبنكمل.");return}
+    if(!token){msg("سجل دخول بجوجل الأول، خطوة واحدة وبنكمل.");return}
     showStep(1);
   }
   if(e.target.id==="backStep1")showStep(0);
