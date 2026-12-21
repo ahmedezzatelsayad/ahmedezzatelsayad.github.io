@@ -107,8 +107,8 @@ def build(key):
 <span>{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
 </div>
-<div class="lp-media"><img src="{img}" alt="{e(p['name'])}" width="800" height="800" fetchpriority="high"></div>
 {form}
+<div class="lp-media"><img src="{img}" alt="{e(p['name'])}" width="800" height="800" fetchpriority="high"></div>
 </div>
 </div>
 
