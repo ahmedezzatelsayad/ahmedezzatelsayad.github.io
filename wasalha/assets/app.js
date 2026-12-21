@@ -114,7 +114,7 @@
     var label = btn.querySelector("[data-ring-label]");
     var pct = Math.max(0, Math.min(1, total / FREE_AT));
     var C = 119.4;
-    if (fill) fill.style.strokeDashoffset = String(C * (1 - pct));
+    if (fill) fill.style.strokeDashoffset = String(-(C * (1 - pct)));
     var done = total >= FREE_AT;
     btn.classList.toggle("done", done);
     if (label) {

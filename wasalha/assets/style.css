@@ -683,7 +683,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .cart-ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px}
 .cart-ring-wrap .ship-ring{position:absolute;inset:0;width:40px;height:40px;transform:rotate(-90deg);pointer-events:none}
 .ship-ring .ring-bg{fill:none;stroke:#dfe9e6;stroke-width:3}
-.ship-ring .ring-fill{fill:none;stroke:var(--green-700,#0E7C66);stroke-width:3;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;transition:stroke-dashoffset .45s ease}
+.ship-ring .ring-fill{fill:none;stroke:var(--green-700,#0E7C66);stroke-width:3;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:-119.4;transition:stroke-dashoffset .45s ease}
 .cart-btn.done .ship-ring .ring-fill{stroke:#C8A24A}
 .ring-label{font-size:.68rem;color:var(--green-700,#0E7C66);font-weight:600;white-space:nowrap}
 .cart-btn.done .ring-label{color:#8a6a1f}
@@ -880,3 +880,7 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .cart-ring-wrap svg:not(.ship-ring){width:20px;height:20px}
 .cart-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;font-size:.62rem;border-radius:99px;display:grid;place-items:center;background:var(--gold);color:#241B04;font-weight:700;padding:0 4px}
 @media(max-width:520px){ .cart-btn{min-width:42px;min-height:42px} .cart-ring-wrap,.cart-ring-wrap .ship-ring{width:30px;height:30px} }
+
+/* badge: small, inside the button bounds */
+.cart-count{top:-3px;inset-inline-end:-3px;min-width:15px;height:15px;font-size:.56rem;padding:0 3px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+@media(max-width:520px){ .cart-count{top:-2px;inset-inline-end:-2px;min-width:14px;height:14px;font-size:.54rem} }
