@@ -24,21 +24,22 @@ def net(P, C, r):
     return (1 - r) * (P - C) - SHIP - AD - RET * r
 
 
-def p_floor(C):
-    """Smallest price that still nets MIN1 at the 25% return scenario."""
-    return C + (MIN1 + SHIP + AD + RET * R1) / (1 - R1)
+SHIP_SMALL = 11.0
+SHIP_LARGE = 30.0
+FREE_AT = 149.0
 
 
-def p_target(C):
-    """Price that reaches the higher target (MIN2) at the 15% scenario."""
-    return C + (MIN2 + SHIP + AD + RET * R2) / (1 - R2)
+def floor_for(C, price_guess):
+    fixed = SHIP_SMALL if price_guess < FREE_AT else SHIP_LARGE
+    return C + fixed + RET * R1 + MIN1
 
 
-def p_min(C):
-    return min(p_floor(C), p_target(C))
+def ad_floor(C, price_guess):
+    fixed = SHIP_SMALL if price_guess < FREE_AT else SHIP_LARGE
+    return C + fixed + AD + RET * R2 + MIN2
 
 
-LADDER = [99,109,119,129,139,149,169,179,189,199,219,239,259,279,299,329,349,379,399,449,499,549,599,699,799]
+LADDER = [39,45,49,55,59,65,69,75,79,85,89,95,99,105,109,115,119,125,129,135,139,145,149,159,169,179,189,199,219,239,259,279,299,329,349,379,399,449,499,549,599,699,799]
 
 
 def nice_price(base, cap):
@@ -55,26 +56,26 @@ def decide(p):
         return 'REVIEW', 'no_cost', None
     if p.get('stock') is not None and p['stock'] <= 0:
         return 'REVIEW', 'out_of_stock', None
-    floor = p_floor(C)
-    target = max(p_target(C), p_floor(C))
-    if comp is None:
-        return 'REVIEW', 'no_competitor', None
-    cap = comp - 1
+    guess = p.get('old_price') or (C * 2)
+    floor = floor_for(C, guess)
+    if floor > FREE_AT:
+        floor = floor_for(C, FREE_AT)
+    cap = (comp - 1) if comp else 10 ** 6
     if floor > cap:
-        floor_b = C + (5 + SHIP + AD + RET * R2) / (1 - R2)
-        if floor_b <= cap:
-            return 'SELL', 'tierB', nice_price(floor_b, cap)
         return 'REVIEW', 'margin', None
-    need = target if target <= cap else floor
-    price = nice_price(max(need, min(p['old_price'] or need, cap)), cap)
+    price = nice_price(floor, cap)
     if price is None:
         return 'REVIEW', 'no_fit', None
-    return 'SELL', ('tierB' if need == floor and target > cap else 'ok'), price
+    target = ad_floor(C, price)
+    if target > FREE_AT:
+        target = ad_floor(C, FREE_AT)
+    tier = 'ads' if price >= target else 'display'
+    return 'SELL', tier, price
 
 
 CATMAP = {
     'عطور': 'عطور', 'ساعات': 'ساعات', 'إلكترونيات': 'إلكترونيات', 'صوت وسماعات': 'إلكترونيات',
-    'سيارة': 'سيارة', 'مطبوخ': 'مطبوخ', 'مطبخ': 'مطبخ', 'منزل': 'أدوات', 'منتجات متنوعة': 'أدوات',
+    'سيارة': 'سيارة', 'مطبخ': 'مطبخ', 'منزل': 'أدوات', 'منتجات متنوعة': 'أدوات',
     'عناية شخصية': 'صحة وجمال', 'أطفال ولعب': 'أطفال',
 }
 CATS = [('عطور', 'perfumes'), ('ساعات', 'watches'), ('إلكترونيات', 'electronics'), ('سيارة', 'car'),
@@ -546,12 +547,12 @@ def build_product(p):
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
 <div class="row" data-discount-row style="display:none"><span>خصم الكوبون</span><span data-discount></span></div>
-<div class="row"><span>التوصيل</span><span class="free">مجاني</span></div>
+<div class="row"><span>الشحن</span><span class="free" data-shipping>مجاني</span></div>
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
 <button type="submit" class="btn block" data-label="اطلب الآن — الدفع عند الاستلام" style="margin-top:14px">اطلب الآن — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
-<div class="pay-note">{ICONS['lock']} بياناتك تستخدم لتأكيد الطلب وتوصيله فقط</div>
+<div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
 </form>
 <div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:.85rem;padding:9px 18px" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف للسلة بدل الطلب السريع</button></div>
 </div>'''
@@ -646,12 +647,12 @@ def build_cart():
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
 <div class="row" data-discount-row style="display:none"><span>خصم الكوبون</span><span data-discount></span></div>
-<div class="row"><span>التوصيل</span><span class="free">مجاني</span></div>
+<div class="row"><span>الشحن</span><span class="free" data-shipping>مجاني</span></div>
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
 <button type="submit" class="btn block" data-label="تأكيد الطلب — الدفع عند الاستلام" style="margin-top:14px">تأكيد الطلب — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
-<div class="pay-note">{ICONS['lock']} بياناتك تستخدم لتأكيد الطلب وتوصيله فقط</div>
+<div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
 </form>
 </div>
 </div></div>

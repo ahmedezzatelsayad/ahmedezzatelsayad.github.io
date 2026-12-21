@@ -142,11 +142,14 @@
   function paintTotals(box, subtotal, couponCode) {
     var chk = couponCheck(couponCode),
         discount = chk.ok ? subtotal * chk.pct / 100 : 0,
-        grand = subtotal - discount;
+        ship = subtotal >= 149 ? 0 : 19,
+        grand = subtotal - discount + ship;
     var set = function (sel, val) { var el = $(sel, box); if (el) el.textContent = val; };
     set("[data-subtotal]", fmt(subtotal) + " ريال");
     set("[data-discount]", "− " + fmt(discount) + " ريال");
     set("[data-grand]", fmt(grand) + " ريال");
+    var shipEl = $("[data-shipping]", box);
+    if (shipEl) { shipEl.textContent = ship ? fmt(ship) + " ريال" : "مجاني"; shipEl.className = ship ? "" : "free"; }
     var drow = $("[data-discount-row]", box); if (drow) drow.style.display = discount > 0 ? "flex" : "none";
     var msg = $(".coupon-msg", box);
     if (msg) {
