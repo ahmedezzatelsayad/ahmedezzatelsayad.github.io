@@ -851,45 +851,44 @@ REGIONS_JSON = json.dumps(SA_REGIONS, ensure_ascii=False)
 
 
 def hero_slider():
-    """سلايدر بصور حقيقية من assets/banners — النص HTML فوق الصورة."""
+    """سلايدر بصور حقيقية من assets/banners (ديسكتوب + موبايل) والنص HTML فوقها."""
     def pick(sku):
         return next((x for x in live if x['sku'] == sku), None)
 
-    hero = pick('KSA4215')
+    def prod_slide(sku, base, title, sub):
+        p = pick(sku)
+        return {'desk': base + '-1600x600.webp', 'desk2': base + '-1600x600@2x.webp',
+                'mob': base + '-900x1200.webp', 'mob2': base + '-900x1200@2x.webp',
+                'title': title, 'sub': sub,
+                'price': (p['price'] if p else None),
+                'href': ('p/' + p['slug2'] + '.html' if p else '#products'), 'cta': 'اطلب الآن'}
+
     slides = [
-        {'img': 'hero', 'title': (hero['name'] if hero else 'عروض اليوم'),
-         'sub': ('شحن ١٩ ريال — مجاني على الطلبات من ١٤٩ ريال، والدفع عند الاستلام.' if hero else 'منتجات مختارة للبيت والسيارة والإلكترونيات والعطور.'),
-         'price': (hero['price'] if hero else None), 'href': ('p/' + hero['slug2'] + '.html' if hero else '#products'),
-         'cta': 'اطلب الآن', 'eager': True},
-        {'img': 'product-foot-massager', 'title': 'جهاز مساج للقدمين بحرارة',
-         'sub': 'جلسة استرخاء في البيت — تحكم في الشدة والحرارة.', 'price': None,
-         'href': '#products', 'cta': 'شوف المنتج'},
-        {'img': 'product-car-screen', 'title': 'شاشة سيارة لمس ٧ بوصة',
-         'sub': 'شاشة بلمس كامل وربط بالجوال — تتركب في أي سيارة.', 'price': None,
-         'href': '#products', 'cta': 'شوف المنتج'},
-        {'img': 'product-mini-washer', 'title': 'غسالة صغيرة محمولة ٢ في ١',
-         'sub': 'تغسل وتنشف كمية صغيرة — تنفع للسفر والشقق الصغيرة.', 'price': None,
-         'href': '#products', 'cta': 'شوف المنتج'},
-        {'img': 'feature-free-shipping', 'title': 'شحن مجاني من ١٤٩ ريال',
+        prod_slide('KSA-221', 'karaoke-KSA-221', 'سبيكر كاريوكي محمول',
+                   'سبيكر بلوتوث مع ميكروفون — الحفلة في البيت أو الاستراحة.'),
+        prod_slide('KSA-303', 'watch-KSA-303', 'ساعة ذكية مع سماعات لاسلكية',
+                   'ساعة وسماعات في جهاز واحد — إشعارات ومكالمات من المعصم.'),
+        prod_slide('KSA4198', 'vacuum-KSA4198', 'مكنسة كهربائية متعددة الاستخدام ٦٠٠ واط',
+                   'تنفع للبيت والمكتب والسيارة — برؤوس متعددة.'),
+        prod_slide('KSA4432', 'fryer-KSA4432', 'قلاية هوائية بشاشة لمس',
+                   'اطبخ بدون زيت وبتحكم لمس كامل — بحجم يناسب مطبخك.'),
+        {'desk': 'feature-free-shipping@1x.webp', 'desk2': 'feature-free-shipping@2x.webp',
+         'mob': 'feature-free-shipping@1x.webp', 'mob2': 'feature-free-shipping@2x.webp',
+         'title': 'شحن مجاني من ١٤٩ ريال',
          'sub': 'الشحن ١٩ ريال على الطلبات الأقل، وتوصيل ٢–٥ أيام عمل لكل مدن المملكة.',
          'price': None, 'href': 'index.html#products', 'cta': 'تسوّق الآن'},
     ]
     out = ['<section class="hero-slider" data-slider aria-label="عروض ومميزات وصلها"><div class="slides">']
     for i, sl in enumerate(slides):
-        eager = ' loading="eager" fetchpriority="high"' if sl.get('eager') else ' loading="lazy"'
-        if sl['img'] == 'hero':
-            pic = ('<picture>'
-                   '<source media="(max-width:767px)" srcset="assets/banners/hero-mobile@1x.webp 1x, assets/banners/hero-mobile@2x.webp 2x">'
-                   '<img src="assets/banners/hero-desktop@1x.webp" srcset="assets/banners/hero-desktop@1x.webp 1x, assets/banners/hero-desktop@2x.webp 2x"'
-                   ' width="1600" height="600" alt="' + e(sl['title']) + '"' + eager + '></picture>')
-        else:
-            pic = ('<img src="assets/banners/' + sl['img'] + '@1x.webp" srcset="assets/banners/' + sl['img'] + '@1x.webp 1x, assets/banners/' + sl['img'] + '@2x.webp 2x"'
-                   ' width="800" height="800" alt="' + e(sl['title']) + '"' + eager + '>')
+        eager = ' loading="eager" fetchpriority="high"' if i == 0 else ' loading="lazy"'
+        pic = ('<picture>'
+               '<source media="(max-width:767px)" srcset="assets/banners/' + sl['mob'] + ' 1x, assets/banners/' + sl['mob2'] + ' 2x">'
+               '<img src="assets/banners/' + sl['desk'] + '" srcset="assets/banners/' + sl['desk'] + ' 1x, assets/banners/' + sl['desk2'] + ' 2x"'
+               ' width="1600" height="600" alt="' + e(sl['title']) + '"' + eager + '></picture>')
         price = ('<span class="slide-price">' + f"{sl['price']:.0f}" + ' <small>ريال</small></span>') if sl.get('price') else ''
-        out.append(
-            '<article class="slide slide-img">' + pic +
-            '<div class="slide-in"><h2>' + e(sl['title']) + '</h2><p>' + e(sl['sub']) + '</p>'
-            + price + '<a class="btn" href="' + sl['href'] + '">' + e(sl['cta']) + '</a></div></article>')
+        out.append('<article class="slide slide-img">' + pic +
+                   '<div class="slide-in"><h2>' + e(sl['title']) + '</h2><p>' + e(sl['sub']) + '</p>'
+                   + price + '<a class="btn" href="' + sl['href'] + '">' + e(sl['cta']) + '</a></div></article>')
     out.append('</div><button class="s-nav prev" type="button" aria-label="السابق">‹</button>'
                '<button class="s-nav next" type="button" aria-label="التالي">›</button>'
                '<div class="s-dots" data-dots></div></section>')
