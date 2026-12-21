@@ -586,3 +586,31 @@ html,body{max-width:100%;overflow-x:hidden}
   .wrap{padding:0 12px}
 }
 .cart-count[hidden]{display:none!important}
+
+/* ---------- hero slider ---------- */
+.hero-slider{position:relative;margin:16px 0 6px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-2)}
+.hero-slider .slides{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.slide{flex:0 0 100%;min-height:300px;display:flex;align-items:center;position:relative;isolation:isolate}
+.slide::before{content:"";position:absolute;inset:0;z-index:-1}
+.slide.s1::before{background:radial-gradient(900px 380px at 85% 10%,#127A63 0%,#0A5D4D 45%,#08463A 100%)}
+.slide.s2::before{background:radial-gradient(900px 380px at 20% 90%,#0E7C66 0%,#0A5D4D 50%,#073A31 100%)}
+.slide.s3::before{background:radial-gradient(900px 380px at 70% 0%,#8A6A1F 0%,#0E7C66 55%,#08463A 100%)}
+.slide-in{padding:34px 40px;max-width:620px;color:#fff}
+.slide h1{font-size:2rem;margin:0 0 10px;color:#fff;line-height:1.25}
+.slide p{font-size:1rem;color:#DCEDE7;margin:0 0 18px;line-height:1.7}
+.slide .btn{background:#fff;color:var(--green-700);border-color:#fff}
+.s-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.85);color:var(--green-700);font-size:1.5rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.s-nav.prev{inset-inline-start:14px}.s-nav.next{inset-inline-end:14px}
+.s-dots{position:absolute;inset-block-end:14px;inset-inline-start:0;right:0;display:flex;gap:8px;justify-content:center}
+.s-dots button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.45);cursor:pointer;padding:0}
+.s-dots button.on{background:#C8A24A;width:22px;border-radius:99px}
+@media (max-width:720px){
+  .hero-slider{border-radius:14px}
+  .slide{min-height:250px}
+  .slide-in{padding:22px 18px;max-width:none}
+  .slide h1{font-size:1.35rem}
+  .slide p{font-size:.9rem;margin-bottom:14px}
+  .s-nav{display:none}
+  .s-dots{inset-block-end:10px}
+}

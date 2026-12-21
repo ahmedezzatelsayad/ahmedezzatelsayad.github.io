@@ -447,6 +447,46 @@
     if ($("[data-view-content]") || $("[data-cart-list]")) setTimeout(openExit, 45000);
   }
 
+
+  /* ---------- hero slider ---------- */
+  var slider = $("[data-slider]");
+  if (slider) {
+    var track = $(".slides", slider), slides = $$(".slide", slider), dots = $("[data-dots]", slider);
+    var i = 0, timer = null, paused = false;
+    slides.forEach(function (_, n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("aria-label", "الشريحة " + (n + 1));
+      b.addEventListener("click", function () { go(n); });
+      dots.appendChild(b);
+    });
+    function go(n) {
+      i = (n + slides.length) % slides.length;
+      track.style.transform = "translateX(" + (i * 100 * (document.dir === "rtl" ? 1 : -1)) + "%)";
+      $$("button", dots).forEach(function (d, k) { d.classList.toggle("on", k === i); });
+    }
+    function next() { go(i + 1); }
+    function start() { stop(); timer = setInterval(function () { if (!paused) next(); }, 6000); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    var prevBtn = $(".s-nav.prev", slider), nextBtn = $(".s-nav.next", slider);
+    if (prevBtn) prevBtn.addEventListener("click", function () { go(i - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { next(); start(); });
+    ["pointerdown", "touchstart", "mouseenter"].forEach(function (ev) {
+      slider.addEventListener(ev, function () { paused = true; }, { passive: true });
+    });
+    ["pointerup", "touchend", "mouseleave"].forEach(function (ev) {
+      slider.addEventListener(ev, function () { paused = false; }, { passive: true });
+    });
+    var x0 = null;
+    slider.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { dx < 0 ? go(i + 1) : go(i - 1); }
+      x0 = null;
+    }, { passive: true });
+    go(0); start();
+  }
+
   /* ---------- product view event ---------- */
   var pv = document.querySelector("[data-view-content]");
   if (pv) {

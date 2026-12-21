@@ -427,6 +427,8 @@ ICONS = {
 
 LOGO_SVG = open(os.path.join(OUT, 'assets', 'logo.svg'), encoding='utf-8').read()
 LOGO_INLINE = re.sub(r'^<svg[^>]*>', '<svg class="logo-mark" width="150" height="41" viewBox="0 0 236 64" aria-hidden="true">', LOGO_SVG, count=1)
+LOGO_MARK_SVG = open(os.path.join(OUT, 'assets', 'logo-mark-a.svg'), encoding='utf-8').read()
+LOGO_MARK = re.sub(r'^<svg[^>]*>', '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">', LOGO_MARK_SVG, count=1)
 # drop xml decl if any and keep gradient ids unique per page
 LOGO_INLINE = LOGO_INLINE.replace('id="g"', 'id="lg"').replace('url(#g)', 'url(#lg)')
 
@@ -476,7 +478,7 @@ def header(depth=0, active=''):
         cls = ' class="active"' if key == active else ''
         return f'<a href="{pre}{href}"{cls}>{label}</a>'
     return f'''<header class="site"><div class="wrap header-in">
-<a class="logo" href="{pre}index.html" aria-label="وصلها — الصفحة الرئيسية">{LOGO_INLINE}</a>
+<a class="logo" href="{pre}index.html" aria-label="وصلها — الصفحة الرئيسية"><span class="logo-mark-wrap">{LOGO_MARK}</span><span class="logo-word">وصلها</span></a>
 <nav class="main" aria-label="التنقل الرئيسي">
 {a('index.html','الرئيسية','home')}
 {a('index.html#products','المنتجات','products')}
@@ -496,7 +498,7 @@ def footer(depth=0):
     return f'''<footer class="site"><div class="wrap">
 <div class="footer-in">
 <div>
-<a class="logo" href="{pre}index.html" style="color:#fff">{LOGO_INLINE}</a>
+<a class="logo" href="{pre}index.html" style="color:#fff"><span class="logo-mark-wrap">{LOGO_MARK}</span><span class="logo-word">وصلها</span></a>
 <p>متجر سعودي يوصّل منتجات عملية مختارة بعناية، بشحن ١٩ ريال مجاني على الطلبات من ١٤٩ ريال، والدفع عند الاستلام في كل مدن المملكة.</p>
 </div>
 <div><h4>تسوّق</h4><ul>
@@ -622,6 +624,40 @@ def trust_block():
     return '<div class="trust">' + ''.join(
         f'<div class="t">{ICONS[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div>'
 
+def hero_slider():
+    slides = [
+        ('s1', 'عروض اليوم', 'منتجات للبيت والسيارة والإلكترونيات والعطور — نختارها ونفحصها قبل الشحن.',
+         'تسوّق العروض', '#products'),
+        ('s2', 'شحن مجاني من ١٤٩ ريال', 'شحن ١٩ ريال على الطلبات الأقل، وتوصيل ٢–٥ أيام عمل لكل مدن المملكة.',
+         'شوف المنتجات', '#products'),
+        ('s3', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك طلبك، وتقدر ترجّعه خلال ١٤ يوم.',
+         'اطلب بثقة', '#products'),
+    ]
+    out = ['<section class="hero-slider" data-slider aria-label="عروض ومميزات وصلها"><div class="slides">']
+    for cls, h, sub, cta, href in slides:
+        out.append(f'<article class="slide {cls}"><div class="slide-in"><h1>{h}</h1><p>{sub}</p>'
+                   f'<a class="btn" href="{href}">{cta}</a></div></article>')
+    out.append('</div><button class="s-nav prev" type="button" aria-label="السابق">‹</button>'
+               '<button class="s-nav next" type="button" aria-label="التالي">›</button>'
+               '<div class="s-dots" data-dots></div></section>')
+    return ''.join(out)
+
+
+def trend_products(n=4):
+    """الأكثر طلبًا: فئات عليها طلب مؤكد في بحث المنافسين، بأعلى هامش وأفضل صورة."""
+    hot = ['إلكترونيات', 'ساعات', 'عطور', 'صحة وجمال', 'مطبخ']
+    picked, seen = [], set()
+    for cat in hot:
+        cands = [p for p in live if p['cat2'] == cat and p['price'] and p['key'] not in seen]
+        cands.sort(key=lambda p: -(p['price'] - (p.get('C') or 0)))
+        if cands:
+            picked.append(cands[0])
+            seen.add(cands[0]['key'])
+        if len(picked) >= n:
+            break
+    return picked
+
+
 def promo_strip():
     items = [
         ('cash', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك'),
@@ -670,13 +706,18 @@ def build_home():
     chips = '<button class="chip active" data-cat="الكل">الكل</button>' + ''.join(
         f'<button class="chip" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
     deals = [p for p in live if discount(p)] or live
+    trend = trend_products(4)
     best, best_title, best_sub = bestsellers()
     body = f'''
 {catbar(0)}
 
 <section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
-<div class="sec-head"><div><h2>عروض اليوم</h2><p>منتجات للبيت والسيارة والإلكترونيات والعطور — نختارها ونفحصها قبل الشحن. الشحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div>
-<a class="more" href="#products">شوف الكل ←</a></div>
+{hero_slider()}
+
+<div class="sec-head" style="padding-top:26px"><div><h2>الأكثر طلبًا الآن</h2><p>منتجات عليها طلب في السوق السعودي — بنفس السعر أو أقل.</p></div></div>
+{deal_banner(trend)}
+
+<div class="sec-head" style="padding-top:26px"><div><h2>كل منتجات وصلها</h2><p>{len(live)} منتج — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div></div>
 <div class="shop-layout">
 <aside class="filters" aria-label="تصفية النتائج">
 <h3>تصفية</h3>
