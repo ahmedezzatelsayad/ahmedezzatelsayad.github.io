@@ -614,3 +614,20 @@ html,body{max-width:100%;overflow-x:hidden}
   .s-nav{display:none}
   .s-dots{inset-block-end:10px}
 }
+
+/* ---------- header + category strip polish (mobile) ---------- */
+.logo-word{font-weight:700;color:var(--green-900);font-size:1.15rem;line-height:1}
+.logo-mark-wrap{display:inline-flex;align-items:center}
+.logo-mark-wrap svg{display:block;border-radius:9px}
+@media (max-width:720px){
+  .header-in{gap:8px;min-height:58px}
+  .head-actions{gap:6px}
+  .icon-btn{width:40px;height:40px}
+  .icon-btn svg{width:19px;height:19px}
+  .logo{gap:8px}
+  .logo-word{font-size:1.05rem}
+  .logo-mark-wrap svg{width:30px;height:30px;border-radius:8px}
+  .catbar-in{padding:9px 14px;scroll-padding-inline:14px}
+  .catbar-in::after{content:"";flex:0 0 10px}
+  .catbar-link{padding:7px 13px;font-size:.84rem}
+}
