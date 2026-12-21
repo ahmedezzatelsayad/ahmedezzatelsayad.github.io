@@ -33,6 +33,78 @@ const SESSION_DAYS_STAFF = 7;
 const SESSION_DAYS_CUSTOMER = 30;
 const ROLE_RANK = { viewer: 1, orders: 2, manager: 3, owner: 4 };
 
+
+/* ---------- تتبع الشيبمنت للعميل: WSH-xxxxxx -> حالة KSA Drop بالعربي ---------- */
+var TRACK_AR = {
+  processed: 'تم استلام الطلب من المتجر',
+  in_transit: 'في الشحن',
+  shipping: 'في الشحن',
+  out_for_delivery: 'مع المندوب',
+  delivered: 'تم التسليم',
+  returning: 'مرتجع — بنتواصل معك',
+  returned: 'مرتجع — بنتواصل معك',
+  cancelled: 'ملغي',
+  pending: 'قيد المتابعة'
+};
+var STATION_AR = [
+  ['Riyadh Collection Station', 'مركز تجميع الرياض'],
+  ['Riyadh Return Center', 'مركز مرتجعات الرياض'],
+  ['Riyadh Distribution Center', 'مركز توزيع الرياض'],
+  ['Collection Station', 'مركز التجميع'],
+  ['Distribution Center', 'مركز التوزيع'],
+  ['Return Center', 'مركز المرتجعات'],
+  ['Out for delivery', 'خرج مع المندوب'],
+  ['Delivered', 'تم التسليم'],
+  ['Shipment received', 'تم استلام الشيبمنت'],
+  ['Shipment returned to origin', 'تم إرجاع الشيبمنت للمصدر'],
+  ['Shipment returned to', 'تم إرجاع الشيبمنت إلى'],
+  ['Order Closed', 'تم إغلاق الطلب'],
+  ['Back To DS', 'رجع لمحطة التوزيع'],
+  ['Not scheduled successfully', 'تعذر الجدولة'],
+  ['Uncontactable', 'تعذر التواصل مع العميل']
+];
+function trStation(txt) {
+  var out = String(txt || '');
+  for (var i = 0; i < STATION_AR.length; i++) {
+    out = out.split(STATION_AR[i][0]).join(STATION_AR[i][1]);
+  }
+  return out;
+}
+async function trackLookup(request, env, url) {
+  var code = (url.searchParams.get('code') || '').trim().toUpperCase();
+  if (!code) return json({ error: 'أدخل رقم الطلب' }, 400);
+  var row = null;
+  try {
+    row = await env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
+  } catch (e) { row = null; }
+  if (!row) return json({ error: 'ما لقينا طلب بهذا الرقم' }, 404);
+  var ksaId = row.ksa_order_id || row.ksa_order_number || '';
+  if (!ksaId) {
+    return json({ code: code, status: 'pending', status_ar: 'قيد المتابعة',
+      note: 'طلبك مسجل عندنا وبيتجهز للشحن.', updates: [] });
+  }
+  var data = null;
+  try {
+    var r = await fetch('https://portal.ksadrop.com/api/track/' + encodeURIComponent(ksaId), { cf: { cacheTtl: 300 } });
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+  if (!data) return json({ code: code, status: 'pending', status_ar: 'قيد المتابعة',
+    note: 'بنحدّث حالة الشحنة، جرّب بعد شوي.', updates: [] });
+  var hist = (data.tracking_history || []).slice(0, 3).map(function (h) {
+    return { text: trStation(h.description), place: trStation(h.location), at: h.timestamp };
+  });
+  return json({
+    code: code,
+    status: data.status || 'pending',
+    status_ar: TRACK_AR[data.status] || 'قيد المتابعة',
+    courier_ar: (String(data.courier || '').toLowerCase().indexOf('imile') > -1) ? 'iMile' : 'J&T Express',
+    shipped_at: data.shipped_at || null,
+    delivered_at: data.delivered_at || null,
+    eta: data.delivered_at ? null : 'خلال ٢–٥ أيام عمل',
+    updates: hist
+  }, 200);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -220,6 +292,7 @@ async function route(request, env, url) {
   if (p === '/api/account/otp/verify' && m === 'POST') return otpVerify(request, env);
 
   if (p === '/api/track' && m === 'POST') return trackEvent(request, env);
+  if (p === '/api/track' && m === 'GET') return trackLookup(request, env, url);
 
   if (p === '/api/admin/orders' && m === 'GET') return listOrders(request, env, url);
   if (p.startsWith('/api/admin/orders/') && m === 'PATCH') return patchOrder(request, env, p.split('/')[4]);

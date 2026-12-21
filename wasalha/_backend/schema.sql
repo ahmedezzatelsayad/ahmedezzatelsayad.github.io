@@ -152,3 +152,7 @@ CREATE TABLE IF NOT EXISTS addresses (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_addresses_account ON addresses(account_id);
+
+-- ربط طلب المتجر بطلب KSA Drop للتتبع
+ALTER TABLE orders ADD COLUMN ksa_order_id TEXT;
+ALTER TABLE orders ADD COLUMN ksa_order_number TEXT;
