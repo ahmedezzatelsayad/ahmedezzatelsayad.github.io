@@ -437,3 +437,41 @@ footer.site li a:hover{color:#fff}
 .p-info{order:1}
 .p-art{order:2;position:sticky;top:96px}
 @media (max-width:960px){ .p-art{order:1;position:static} .p-info{order:2} }
+
+/* ---------- landing page ---------- */
+.lp-hero{display:grid;grid-template-columns:1.05fr .85fr .95fr;gap:28px;align-items:start;padding:36px 0 20px}
+.lp-copy h1{font-size:clamp(1.6rem,3vw,2.35rem);line-height:1.25;margin:10px 0 12px}
+.lp-copy .lede{color:var(--muted);font-size:1rem}
+.lp-bullets{margin:18px 0 0;display:flex;flex-direction:column;gap:9px}
+.lp-bullets li{display:flex;gap:9px;align-items:flex-start;font-size:.95rem;font-weight:500;color:var(--ink-2)}
+.lp-bullets svg{width:19px;height:19px;color:var(--green);flex:none;margin-top:3px}
+.lp-trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:.83rem;color:var(--muted)}
+.lp-trust span{display:inline-flex;align-items:center;gap:6px}
+.lp-trust svg{width:17px;height:17px;color:var(--green)}
+.lp-media{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--soft);aspect-ratio:1/1}
+.lp-media img{width:100%;height:100%;object-fit:cover}
+.lp-form{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-1);position:sticky;top:90px}
+.lp-form h2{font-size:1.1rem}
+.lp-form-price{margin:10px 0 2px}
+.lp-form-price .price{font-size:1.8rem}
+.lp-form .hint{font-size:.82rem;color:var(--muted);margin-bottom:14px}
+.lp-benefits{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lp-benefit{display:flex;gap:12px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.lp-benefit b{display:block;margin-bottom:4px;font-size:.98rem}
+.lp-benefit span{color:var(--muted);font-size:.9rem}
+.lp-ico{width:34px;height:34px;border-radius:999px;background:var(--green-050);color:var(--green);display:grid;place-items:center;flex:none}
+.lp-ico svg{width:19px;height:19px}
+.lp-who{margin-top:18px;padding:16px 18px;background:var(--soft);border-radius:var(--radius);color:var(--ink-2);font-size:.94rem}
+@media (max-width:1100px){ .lp-hero{grid-template-columns:1fr 1fr} .lp-form{grid-column:1/-1;position:static} }
+@media (max-width:820px){ .lp-hero{grid-template-columns:1fr} .lp-media{order:-1} .lp-benefits{grid-template-columns:1fr} }
+
+/* ---------- trust / contact blocks ---------- */
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.contact-card{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:#fff}
+.contact-card b{display:block;margin-bottom:6px;font-size:.95rem}
+.contact-card span,.contact-card a{color:var(--muted);font-size:.9rem;word-break:break-word}
+.contact-card a:hover{color:var(--green-700)}
+.cod-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green-050);color:var(--green-700);
+  border-radius:999px;padding:8px 16px;font-weight:600;font-size:.88rem}
+.cod-badge svg{width:18px;height:18px}
+@media (max-width:820px){ .contact-grid{grid-template-columns:1fr} }

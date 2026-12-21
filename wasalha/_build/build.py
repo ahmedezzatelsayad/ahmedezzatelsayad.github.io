@@ -69,8 +69,18 @@ def decide(p):
     return 'SELL', 'ok', price
 
 
+CATMAP = {
+    'عطور': 'عطور', 'ساعات': 'ساعات', 'إلكترونيات': 'إلكترونيات', 'صوت وسماعات': 'إلكترونيات',
+    'سيارة': 'سيارة', 'مطبوخ': 'مطبوخ', 'مطبخ': 'مطبخ', 'منزل': 'أدوات', 'منتجات متنوعة': 'أدوات',
+    'عناية شخصية': 'صحة وجمال', 'أطفال ولعب': 'أطفال',
+}
+CATS = [('عطور', 'perfumes'), ('ساعات', 'watches'), ('إلكترونيات', 'electronics'), ('سيارة', 'car'),
+        ('مطبخ', 'kitchen'), ('صحة وجمال', 'beauty'), ('أطفال', 'kids'), ('أدوات', 'tools')]
+CATSLUG = dict(CATS)
+
 products = CAT['products']
 for p in products:
+    p['cat2'] = CATMAP.get(p['cat'], 'أدوات')
     p['decision'], p['reason'], p['price'] = decide(p)
     if p['price'] is None:
         p['price'] = p['old_price']
@@ -178,9 +188,17 @@ LOGO_INLINE = LOGO_INLINE.replace('id="g"', 'id="lg"').replace('url(#g)', 'url(#
 
 def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=None):
     pre = '../' if depth else ''
-    schema_html = ''
-    if schema:
-        schema_html = '<script type="application/ld+json">%s</script>\n' % json.dumps(schema, ensure_ascii=False)
+    org = {
+        "@context": "https://schema.org", "@type": "Organization",
+        "name": "وصلها", "alternateName": "Wassalha Store", "url": SITE,
+        "logo": SITE + "assets/logo.svg", "image": SITE + "assets/og.png",
+        "description": "متجر سعودي للمنتجات العملية بتوصيل مجاني ودفع عند الاستلام.",
+        "areaServed": {"@type": "Country", "name": "SA"},
+        "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support",
+                          "url": SITE + "contact.html", "availableLanguage": ["ar", "en"]}],
+    }
+    blocks = [org] + ([schema] if schema else [])
+    schema_html = ''.join('<script type="application/ld+json">%s</script>\n' % json.dumps(b, ensure_ascii=False) for b in blocks)
     return f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -251,6 +269,10 @@ def footer(depth=0):
 <li><a href="{pre}terms.html">الشروط والأحكام</a></li>
 </ul></div>
 </div>
+<div style="border-top:1px solid rgba(255,255,255,.12);padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<span class="cod-badge" style="background:rgba(255,255,255,.08);color:#DFF0EA">{ICONS['cash']} الدفع عند الاستلام متاح على كل الطلبات</span>
+<span style="font-size:.85rem;color:#A9C6BC">للتواصل: <a href="mailto:ahmedezzatelsayad@gmail.com" style="color:#fff" dir="ltr">ahmedezzatelsayad@gmail.com</a></span>
+</div>
 <div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · توصيل مجاني داخل المملكة العربية السعودية</div>
 </div></footer>
 <script src="{pre}assets/app.js" defer></script>
@@ -265,6 +287,15 @@ def price_row(p, big=True):
     off = f'<span class="off">خصم {d}٪</span>' if d else ''
     return (f'<div class="price-row"><span class="price">{p["price"]:.0f} <small>ريال</small></span>'
             f'{before}{off}</div>')
+
+
+def catbar(depth=0, active=''):
+    pre = '../' * depth
+    links = ''.join(
+        f'<a class="catbar-link{" on" if c == active else ""}" href="{pre}c/{slug}.html">{c}</a>' for c, slug in CATS)
+    return (f'<nav class="catbar" aria-label="الأقسام"><div class="wrap catbar-in">'
+            f'<a class="catbar-link" href="{pre}index.html#products">كل الأقسام</a>{links}'
+            f'<a class="catbar-link gold" href="{pre}index.html#soon">قريبًا</a></div></nav>')
 
 
 def card(p, depth=0):
@@ -315,6 +346,12 @@ FAQ = [
 ]
 
 
+def faq_schema():
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+
+
 def faq_block():
     return ''.join(
         f'<details class="faq"><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>'
@@ -331,6 +368,20 @@ def trust_block():
     return '<div class="trust">' + ''.join(
         f'<div class="t">{ICONS[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div>'
 
+def bestsellers():
+    """Real top sellers once orders exist (written by the dashboard); otherwise a curated row."""
+    path = os.path.join(OUT, 'data', 'top-sellers.json')
+    try:
+        data = json.load(open(path, encoding='utf-8'))
+        keys = [x['sku'] for x in data.get('items', []) if x.get('units', 0) > 0][:8]
+    except Exception:
+        keys = []
+    items = [p for p in products if p['sku'] in keys and p['decision'] == 'SELL']
+    if items:
+        return items, 'الأكثر مبيعًا', 'المنتجات اللي طلبها العملاء أكثر من غيرها.'
+    return live, 'مختارة لك', 'كل منتجات وصلها المتاحة الآن في مكان واحد.'
+
+
 # ================================================================ home
 def build_home():
     hero = live[0] if live else products[0]
@@ -341,12 +392,9 @@ def build_home():
     chips = '<button class="chip active" data-cat="الكل">الكل</button>' + ''.join(
         f'<button class="chip" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
     deals = [p for p in live if discount(p)] or live
-    catbar = ''.join(f'<a class="catbar-link" href="#products" data-jump="{e(c)}">{e(c)}</a>' for c in cats)
+    best, best_title, best_sub = bestsellers()
     body = f'''
-<nav class="catbar" aria-label="الأقسام"><div class="wrap catbar-in">
-<a class="catbar-link" href="#products">كل الأقسام</a>{catbar}
-<a class="catbar-link gold" href="#soon">قريبًا</a>
-</div></nav>
+{catbar(0)}
 
 <section class="hero"><div class="wrap hero-in">
 <div class="hero-copy">
@@ -393,8 +441,8 @@ def build_home():
 </div></section>
 
 <section class="block tight"><div class="wrap">
-<div class="sec-head"><div><h2>مختارة لك</h2><p>كل منتجات وصلها المتاحة الآن في مكان واحد.</p></div></div>
-<div class="grid">{''.join(card(p) for p in live)}</div>
+<div class="sec-head"><div><h2>{best_title}</h2><p>{best_sub}</p></div></div>
+<div class="grid">{''.join(card(p) for p in best)}</div>
 </div></section>
 
 <section class="block tight" id="soon"><div class="wrap">
@@ -425,7 +473,7 @@ def build_home():
     }
     out = head('وصلها — منتجات مختارة بتوصيل مجاني ودفع عند الاستلام',
                'وصلها: منتجات عملية مختارة بتوصيل مجاني لكل مدن المملكة والدفع عند الاستلام. اطلب في دقيقة، وادفع لما يوصلك.',
-               '', 0, schema=schema)
+               '', 0, schema={"@graph": [schema, faq_schema()]})
     out += header(0, 'home') + '<main>' + body + '</main>' + footer(0)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(out)
 
@@ -494,11 +542,7 @@ def build_product(p):
         },
     }
     body = f'''
-<nav class="catbar" aria-label="الأقسام"><div class="wrap catbar-in">
-<a class="catbar-link" href="../index.html#products">كل الأقسام</a>
-<a class="catbar-link" href="../index.html#products">{e(p['cat'])}</a>
-<a class="catbar-link" href="../index.html#soon">قريبًا</a>
-</div></nav>
+{catbar(1, p['cat2'])}
 <div class="wrap">
 <nav class="crumb"><a href="../index.html">الرئيسية</a><span class="sep">›</span><a href="../index.html#products">{e(p['cat'])}</a><span class="sep">›</span><span>{e(p['name'])}</span></nav>
 <div class="p-hero" data-view-content data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}">
@@ -532,7 +576,12 @@ def build_product(p):
     if live_p:
         body += f'<div class="sticky-buy"><div class="price">{p["price"]:.0f} <small>ريال</small></div><a class="btn" href="#order">اطلب الآن</a></div>'
     title = f'{p["name"]} | وصلها' if live_p else f'{p["name"]} — قيد المراجعة | وصلها'
-    out = head(title, (p['sub'] or '')[:150], 'p/' + p['key'] + '.html', 1, og_type='product', schema=schema)
+    crumb_schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": SITE},
+        {"@type": "ListItem", "position": 2, "name": p['cat2'], "item": SITE + 'c/' + CATSLUG.get(p['cat2'], 'tools') + '.html'},
+        {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['key'] + '.html'}]}
+    out = head(title, (p['sub'] or '')[:150], 'p/' + p['key'] + '.html', 1, og_type='product',
+               schema={"@graph": [schema, crumb_schema, faq_schema()]})
     out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
     open(os.path.join(OUT, 'p', p['key'] + '.html'), 'w', encoding='utf-8').write(out)
 
@@ -599,6 +648,31 @@ POLICY = {
 }
 
 
+def build_contact():
+    body = f'''
+<div class="wrap"><div class="prose" style="padding:36px 0 60px;max-width:820px">
+<h1 style="font-size:1.6rem">تواصل معنا</h1>
+<p>يسعدنا خدمتك والإجابة عن أي استفسار عن منتج أو طلب أو استرجاع.</p>
+<div class="contact-grid">
+<div class="contact-card"><b>البريد الإلكتروني</b><a href="mailto:ahmedezzatelsayad@gmail.com" dir="ltr">ahmedezzatelsayad@gmail.com</a><br><span>للاستفسارات والطلبات — نرد خلال يوم عمل.</span></div>
+<div class="contact-card"><b>تتبع طلبك</b><a href="track.html">صفحة تتبع الطلب</a><br><span>راجع حالة طلبك بنفسك في أي وقت.</span></div>
+<div class="contact-card"><b>ساعات الرد</b><span>يوميًا خلال ساعات العمل، ونتصل بكل عميل لتأكيد طلبه قبل الشحن.</span></div>
+</div>
+<h2>قبل ما تتواصل</h2>
+<ul>
+<li>للمتابعة السريعة: راجع حالة طلبك من <a href="track.html">صفحة تتبع الطلب</a>.</li>
+<li>لأسئلة التوصيل: راجع <a href="shipping.html">صفحة الشحن والتوصيل</a>.</li>
+<li>لأسئلة الاسترجاع: راجع <a href="returns.html">صفحة الاسترجاع والاستبدال</a>.</li>
+</ul>
+<h2>الدفع عند الاستلام</h2>
+<p>ما تحتاج تدفع أي مبلغ مقدمًا. تدفع للمندوب عند استلام الطلب، بعد ما تتأكد إن المنتج وصل بحالة سليمة.</p>
+</div></div>
+'''
+    out = head('تواصل معنا | وصلها', 'تواصل مع وصلها لأي استفسار عن منتج أو طلب أو استرجاع.', 'contact.html', 0)
+    out += header(0, 'contact') + '<main>' + body + '</main>' + footer(0)
+    open(os.path.join(OUT, 'contact.html'), 'w', encoding='utf-8').write(out)
+
+
 def build_policy(name):
     old = open('/workspace/old-wasalha/' + name, encoding='utf-8').read()
     m = re.search(r'<main>(.*)</main>', old, re.S)
@@ -610,15 +684,52 @@ def build_policy(name):
     open(os.path.join(OUT, name), 'w', encoding='utf-8').write(out)
 
 
+# ================================================================ category
+def build_category(name, slug):
+    items = [p for p in products if p['cat2'] == name]
+    live_c = [p for p in items if p['decision'] == 'SELL']
+    soon_c = [p for p in items if p['decision'] != 'SELL']
+    deals = [p for p in live_c if discount(p)]
+    body = f'''
+{catbar(1, name)}
+<div class="wrap">
+<div class="sec-head" style="padding-top:28px"><div><h1 style="font-size:1.7rem">{e(name)}</h1>
+<p>{len(live_c)} منتج متوفر الآن{(' · ' + str(len(soon_c)) + ' قيد المراجعة') if soon_c else ''}</p></div></div>
+{'<div class="grid">' + ''.join(card(p, 1) for p in live_c) + '</div>' if live_c else '<p style="color:var(--muted)">ما فيه منتجات متاحة في القسم ده حاليًا — شوف <a href="../index.html#products" style="color:var(--green-700)">كل المنتجات</a>.</p>'}
+{('<section class="block tight"><div class="sec-head"><h2>عروض في ' + e(name) + '</h2></div><div class="grid">' + ''.join(card(p, 1) for p in deals) + '</div></section>') if deals else ''}
+{('<section class="block tight" id="soon"><div class="sec-head"><div><h2>قريبًا</h2><p>قيد التسعير والمراجعة.</p></div></div><div class="soon-grid">' + ''.join(soon_card(p, 1) for p in soon_c) + '</div></section>') if soon_c else ''}
+</div>
+'''
+    title = f'{name} | وصلها'
+    out = head(title, f'تسوّق {name} من وصلها — توصيل مجاني ودفع عند الاستلام في كل مدن المملكة.', 'c/' + slug + '.html', 1)
+    out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
+    open(os.path.join(OUT, 'c', slug + '.html'), 'w', encoding='utf-8').write(out)
+
+
 # ================================================================ extras
 def build_sitemap():
     urls = ['', 'cart.html', 'track.html', 'contact.html', 'privacy.html', 'terms.html', 'returns.html', 'shipping.html']
+    urls += ['c/' + slug + '.html' for _n, slug in CATS]
     urls += ['p/' + p['key'] + '.html' for p in live]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
         body += f'  <url><loc>{SITE}{u}</loc><changefreq>weekly</changefreq></url>\n'
     body += '</urlset>\n'
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(body)
+    llms = ['# وصلها — متجر سعودي', '',
+            '> متجر إلكتروني سعودي للمنتجات العملية، توصيل مجاني لكل مدن المملكة والدفع عند الاستلام.', '',
+            '## الصفحات', '', f'- [الرئيسية]({SITE}) — كل المنتجات المتاحة']
+    for c, slug in CATS:
+        llms.append(f'- [قسم {c}]({SITE}c/{slug}.html)')
+    llms += ['', '## المنتجات المتاحة', '']
+    for p in live:
+        llms.append(f'- [{p["name"]}]({SITE}p/{p["key"]}.html) — {p["price"]:.0f} ريال، توصيل مجاني، دفع عند الاستلام')
+    llms += ['', '## معلومات المتجر', '',
+             '- التوصيل: مجاني لكل مدن المملكة، ٢–٥ أيام عمل.',
+             '- الدفع: عند الاستلام (COD) — لا دفع مقدم.',
+             '- الاسترجاع: ١٤ يومًا من الاستلام للمنتج بحالته الأصلية.',
+             f'- التواصل: {SITE}contact.html', '']
+    open(os.path.join(OUT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(llms))
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
         'User-agent: *\nAllow: /\nDisallow: /p/*.html$ \n' .replace('Disallow: /p/*.html$ \n', '') +
         f'Sitemap: {SITE}sitemap.xml\n')
@@ -626,13 +737,19 @@ def build_sitemap():
 
 def main():
     os.makedirs(os.path.join(OUT, 'p'), exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'c'), exist_ok=True)
     build_home()
     for p in products:
         build_product(p)
     build_cart()
     build_track()
     for name in POLICY:
-        build_policy(name)
+        if name == 'contact.html':
+            build_contact()
+        else:
+            build_policy(name)
+    for name, slug in CATS:
+        build_category(name, slug)
     build_sitemap()
     print('live:', [(p['sku'], p['price'], p['old_price'], p['comp']) for p in live])
     print('soon:', [p['sku'] for p in soon])

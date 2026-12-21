@@ -1,0 +1,30 @@
+# وصلها — متجر سعودي
+
+> متجر إلكتروني سعودي للمنتجات العملية، توصيل مجاني لكل مدن المملكة والدفع عند الاستلام.
+
+## الصفحات
+
+- [الرئيسية](https://ahmedezzatelsayad.github.io/wasalha/) — كل المنتجات المتاحة
+- [قسم عطور](https://ahmedezzatelsayad.github.io/wasalha/c/perfumes.html)
+- [قسم ساعات](https://ahmedezzatelsayad.github.io/wasalha/c/watches.html)
+- [قسم إلكترونيات](https://ahmedezzatelsayad.github.io/wasalha/c/electronics.html)
+- [قسم سيارة](https://ahmedezzatelsayad.github.io/wasalha/c/car.html)
+- [قسم مطبخ](https://ahmedezzatelsayad.github.io/wasalha/c/kitchen.html)
+- [قسم صحة وجمال](https://ahmedezzatelsayad.github.io/wasalha/c/beauty.html)
+- [قسم أطفال](https://ahmedezzatelsayad.github.io/wasalha/c/kids.html)
+- [قسم أدوات](https://ahmedezzatelsayad.github.io/wasalha/c/tools.html)
+
+## المنتجات المتاحة
+
+- [شاشة سيارة لمس 7 بوصة](https://ahmedezzatelsayad.github.io/wasalha/p/ksa4205.html) — 249 ريال، توصيل مجاني، دفع عند الاستلام
+- [ساعة رجالية MTP-V300D-7AUDF](https://ahmedezzatelsayad.github.io/wasalha/p/ksa4455.html) — 179 ريال، توصيل مجاني، دفع عند الاستلام
+- [شاحن لاسلكي MagFlow](https://ahmedezzatelsayad.github.io/wasalha/p/ksa4187.html) — 148 ريال، توصيل مجاني، دفع عند الاستلام
+- [عطر تايرانت لافيرن](https://ahmedezzatelsayad.github.io/wasalha/p/ksa4156.html) — 139 ريال، توصيل مجاني، دفع عند الاستلام
+- [سماعات بلوتوث بشاشة لمس 5.4 — تحكم كامل من العلبة](https://ahmedezzatelsayad.github.io/wasalha/p/ksa4089.html) — 129 ريال، توصيل مجاني، دفع عند الاستلام
+
+## معلومات المتجر
+
+- التوصيل: مجاني لكل مدن المملكة، ٢–٥ أيام عمل.
+- الدفع: عند الاستلام (COD) — لا دفع مقدم.
+- الاسترجاع: ١٤ يومًا من الاستلام للمنتج بحالته الأصلية.
+- التواصل: https://ahmedezzatelsayad.github.io/wasalha/contact.html
