@@ -93,6 +93,7 @@ async function portalLogin(env) {
 
   res = await fetch(PORTAL + '/login', {
     method: 'POST',
+    redirect: 'manual',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
@@ -104,7 +105,7 @@ async function portalLogin(env) {
     body: JSON.stringify({ email: env.KSADROP_EMAIL, password: env.KSADROP_PASSWORD })
   });
   remember(res);
-  if (!res.ok) {
+  if (![200, 204, 302].includes(res.status)) {
     const body = await res.text();
     throw new Error('login failed HTTP ' + res.status + ': ' + body.slice(0, 200));
   }
