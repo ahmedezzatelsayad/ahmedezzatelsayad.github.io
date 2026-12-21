@@ -18,6 +18,18 @@
   }
   window.wasalhaAuth = { api: api, tok: tok, setTok: setTok };
 
+  /* رجوع من جوجل: التوكن في الـhash */
+  var _gm = /[#&]t=([^&]+)/.exec(location.hash || "");
+  if (_gm) {
+    setTok(decodeURIComponent(_gm[1]));
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+  }
+  var _ge = /[?&]g=err(?:&r=([a-z]+))?/.exec(location.search || "");
+  if (_ge) {
+    var _gmEl = document.querySelector(".form-msg");
+    if (_gmEl) msg(_gmEl, "ما قدرنا نكمل الدخول بجوجل — جرّب مرة ثانية أو ادخل برقم الجوال.", true);
+  }
+
   /* ---- تسجيل حساب ---- */
   var reg = document.querySelector("[data-register-form]");
   if (reg) {

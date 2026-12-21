@@ -288,6 +288,8 @@ async function route(request, env, url) {
   if (p === '/api/account/me' && m === 'GET') return customerMe(request, env);
   if (p === '/api/account/address' && m === 'POST') return customerAddressAdd(request, env);
   if (p.startsWith('/api/account/address/') && m === 'DELETE') return customerAddressDelete(request, env, p.split('/')[4]);
+  if (p === '/api/account/google/start') return googleStart(request, env);
+  if (p === '/api/account/google/callback') return googleCallback(request, env);
   if (p === '/api/account/otp/request' && m === 'POST') return otpRequest(request, env);
   if (p === '/api/account/otp/verify' && m === 'POST') return otpVerify(request, env);
 
@@ -455,6 +457,78 @@ async function customerSession(request, env) {
     "SELECT s.account_id, a.name, a.phone, a.email FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ? AND s.kind = 'customer' AND s.expires_at > datetime('now')"
   ).bind(await sha256(token)).first();
   return row || null;
+}
+
+/* ---------------- الدخول بجوجل (OAuth 2.0) ----------------
+   السر GOOGLE_CLIENT_SECRET محفوظ كـ secret على الـworker — مش في الكود ولا في الفرونت. */
+const GOOGLE_CLIENT_ID = '577043825272-9mono4p4ma1sqc1u0147bm4rkn20f901.apps.googleusercontent.com';
+const SITE_URL = 'https://ahmedezzatelsayad.github.io/wasalha/';
+
+async function hmacHex(key, msg) {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', enc.encode(String(key)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, enc.encode(String(msg)));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function googleRedirectUri(request) {
+  return new URL(request.url).origin + '/api/account/google/callback';
+}
+
+async function googleStart(request, env) {
+  if (!env.GOOGLE_CLIENT_SECRET) throw bad('google not configured', 500);
+  const ts = String(Date.now());
+  const state = ts + '.' + (await hmacHex(env.GOOGLE_CLIENT_SECRET, ts));
+  const q = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: googleRedirectUri(request),
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    prompt: 'select_account',
+  });
+  return Response.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q.toString(), 302);
+}
+
+function googleBack(qs) {
+  return Response.redirect(SITE_URL + 'login.html?' + qs, 302);
+}
+
+async function googleCallback(request, env) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code') || '';
+  const state = url.searchParams.get('state') || '';
+  const [ts, sig] = state.split('.');
+  if (!code || !ts || !sig) return googleBack('g=err&r=state');
+  if (Date.now() - Number(ts) > 10 * 60 * 1000) return googleBack('g=err&r=expired');
+  if ((await hmacHex(env.GOOGLE_CLIENT_SECRET, ts)) !== sig) return googleBack('g=err&r=state');
+
+  const form = new URLSearchParams({
+    code, client_id: GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: googleRedirectUri(request), grant_type: 'authorization_code',
+  });
+  const tr = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form,
+  });
+  if (!tr.ok) return googleBack('g=err&r=token');
+  const tok = await tr.json();
+  const ur = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: 'Bearer ' + tok.access_token },
+  });
+  if (!ur.ok) return googleBack('g=err&r=profile');
+  const ui = await ur.json();
+  const email = String(ui.email || '').trim().toLowerCase();
+  if (!email) return googleBack('g=err&r=email');
+
+  let acc = await env.DB.prepare('SELECT id, name, phone FROM accounts WHERE email = ?').bind(email).first();
+  if (!acc) {
+    const id = 'acc_' + crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO accounts (id, kind, name, email) VALUES (?, 'customer', ?, ?)")
+      .bind(id, String(ui.name || '').slice(0, 80), email).run();
+    acc = { id, name: String(ui.name || ''), phone: null };
+  }
+  const token = await createSession(env, acc.id, 'customer', request);
+  return Response.redirect(SITE_URL + 'account.html#t=' + encodeURIComponent(token), 302);
 }
 
 async function customerRegister(request, env) {

@@ -1567,6 +1567,8 @@ AUTH_PAGES = {
 <h1>إنشاء حساب</h1>
 <p class="muted">حسابك يحفظ عنوانك وطلباتك، والشراء كضيف يبقى شغال زي ما هو.</p>
 <form data-register-form novalidate>
+<a class="btn ghost block g-btn" href="https://wasalha-api.awn-chat-eg.workers.dev/api/account/google/start">الدخول بجوجل</a>
+<div class="or-sep"><span>أو</span></div>
 <div class="field"><label for="r-name">الاسم</label><input id="r-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"></div>
 <div class="field"><label for="r-phone">رقم الجوال</label><input id="r-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
 <div class="field"><label for="r-pass">كلمة المرور</label><input id="r-pass" name="password" type="password" autocomplete="new-password" placeholder="٦ أحرف على الأقل"></div>
@@ -1579,6 +1581,8 @@ AUTH_PAGES = {
 <div class="wrap"><div class="auth-card">
 <h1>تسجيل الدخول</h1>
 <form data-login-form novalidate>
+<a class="btn ghost block g-btn" href="https://wasalha-api.awn-chat-eg.workers.dev/api/account/google/start">الدخول بجوجل</a>
+<div class="or-sep"><span>أو</span></div>
 <div class="field"><label for="l-phone">رقم الجوال</label><input id="l-phone" name="phone" inputmode="tel" autocomplete="username" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
 <div class="field"><label for="l-pass">كلمة المرور</label><input id="l-pass" name="password" type="password" autocomplete="current-password"></div>
 <button type="submit" class="btn block">دخول</button>
