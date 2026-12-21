@@ -3,6 +3,8 @@
 | ملف | الوظيفة |
 |---|---|
 | `schema.sql` | جداول D1: حسابات، جلسات، أوردرات، بنود، سجل تغييرات، إعدادات، OTP، سجل المزامنة. |
+| `api-worker.js` | Worker الـAPI: أوردرات، دخول الفريق، الأدوار الأربعة، سجل تغييرات، حسابات عملاء بالـOTP، وتتبع server-side (Meta CAPI / TikTok Events / GA4). |
+| `wrangler-api.toml` | إعداد نشر الـAPI worker. |
 | `sync-worker.js` | Worker المزامنة: cron كل ساعة، يتحقق من ٩ص/٩م القاهرة، يسحب KSA Drop، يحدّث `stock.json` في الريبو عبر GitHub API، يسجّل في D1، ويبعت تيليجرام لو فشل. |
 
 ## النشر
@@ -30,3 +32,28 @@ curl https://wasalha-sync.<account>.workers.dev/runs   # آخر ٢٠ تشغيل 
 - مفيش أي سر في الريبو: كل الكريدنشالز والـtokens على الـWorker كـsecrets.
 - الـcron في Cloudflare بتوقيت UTC، فمكتوب `0 * * * *` والـworker نفسه بيتحقق من ساعة القاهرة قبل التنفيذ — كده التوقيت الصيفي مش بيزحّ المزامنة.
 - لو `stock.json` ما اتغيّرش، مفيش commit ومفيش بناء.
+
+## الـAPI worker
+```bash
+npx wrangler deploy -c wrangler-api.toml
+npx wrangler secret put META_CAPI_TOKEN -c wrangler-api.toml      # اختياري
+npx wrangler secret put TIKTOK_EVENTS_TOKEN -c wrangler-api.toml  # اختياري
+npx wrangler secret put GA4_API_SECRET -c wrangler-api.toml       # اختياري
+npx wrangler secret put SMS_WEBHOOK_URL -c wrangler-api.toml      # اختياري (OTP)
+```
+
+### أول مستخدم (owner)
+```bash
+# بعد النشر، اعمل hash للباسورد محليًا وبعدها:
+npx wrangler d1 execute wasalha --command "INSERT INTO accounts (id,kind,name,email,password_hash,role) VALUES ('acc_owner','staff','أحمد','ahmedezzatelsayad@gmail.com','<HASH>','owner')" --remote
+```
+
+### الأدوار
+| الدور | الأوردرات | الإعدادات | المستخدمين | السجل |
+|---|---|---|---|---|
+| owner | كل حاجة | ✔ | ✔ | ✔ |
+| manager | ✔ | ✔ | قراءة | ✔ |
+| orders | ✔ (تغيير حالة) | ✘ | ✘ | ✘ |
+| viewer | قراءة | ✘ | ✘ | ✘ |
+
+كل تغيير حالة أوردر أو إعداد أو مستخدم بيتسجل في `audit_log` باسم الفاعل والوقت والـIP.
