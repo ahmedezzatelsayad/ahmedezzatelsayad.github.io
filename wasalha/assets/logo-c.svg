@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72" role="img" aria-label="وصلها">
-  <g transform="translate(0,4)"><rect width="64" height="64" rx="16" fill="#0E7C66"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" width="236" height="64" role="img" aria-label="وصلها">
+  <g><rect width="64" height="64" rx="16" fill="#0E7C66"/>
   <path d="M32 15c-7.2 0-13 5.6-13 12.6C19 36.9 32 49 32 49s13-12.1 13-21.4C45 20.6 39.2 15 32 15z" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linejoin="round"/>
   <path d="M26.5 27.5l4 4 7.5-7.5" fill="none" stroke="#C8A24A" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <text x="238" y="47" text-anchor="end" font-family="'IBM Plex Sans Arabic','Segoe UI',sans-serif" font-size="33" font-weight="700" fill="#0A5D4D">وصلها</text>
+  <text x="236" y="43" text-anchor="end" font-family="'IBM Plex Sans Arabic','Segoe UI',sans-serif" font-size="32" font-weight="700" fill="#0A5D4D">وصلها</text>
 </svg>
