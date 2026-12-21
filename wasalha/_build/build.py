@@ -1284,3 +1284,19 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+# snapshot للمنتجات المعروضة فعلًا (بعد فلتر الصور) — بيستخدمه تقرير الجرد اليومي
+try:
+    _seen = set()
+    _dump = []
+    for _p in _keep:
+        if _p['sku'] in _seen:
+            continue
+        _seen.add(_p['sku'])
+        _dump.append({'sku': _p['sku'], 'price': _p['price'], 'stock': _p.get('stock'),
+                      'vendor': _p.get('vendor') or 'ksadrop'})
+    json.dump(_dump, open(os.path.join(ROOT, 'live.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    print('live.json:', len(_dump))
+except Exception as _e:
+    print('live.json dump failed:', _e)

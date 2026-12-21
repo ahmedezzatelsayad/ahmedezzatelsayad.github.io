@@ -1,0 +1,54 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الجرد — وصلها</title>
+<style>
+:root{--g:#0E7C66;--ink:#12211d;--mut:#6b7a76;--bg:#f6f8f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif}
+header{background:var(--g);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;font-size:13px;opacity:.9}
+main{max-width:960px;margin:22px auto;padding:0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.card b{display:block;font-size:26px;line-height:1.2}
+.card span{color:var(--mut);font-size:13px}
+h2{font-size:16px;margin:26px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid #eef2f1;text-align:right}
+th{background:#eaf3f1;color:#0b5a4b;font-weight:600}
+.alert{background:#fdeaea;color:#a33;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:13px}
+.ok{background:#e6f4f0;color:#0b5a4b;padding:10px 12px;border-radius:10px;font-size:13px}
+.mut{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+<header><h1>جرد المتجر</h1><a href="dashboard.html">← لوحة التحكم</a></header>
+<main>
+<div class="cards" id="cards"></div>
+<h2>تنبيهات</h2><div id="alerts"></div>
+<h2>آخر ٣٠ يوم</h2>
+<table><thead><tr><th>التاريخ</th><th>المعروض</th><th>متوفر</th><th>خلص</th><th>جديد</th><th>اتشال</th><th>سعر اتغير</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="mut">الأرقام بتتحسب من مخزون المورد بعد كل مزامنة. التنبيهات بتظهر لما منتج معروض يتشال أو مخزونه ينزل لصفر.</p>
+</main>
+<script>
+fetch('data/inventory.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+  var t = d.today || {};
+  var cards = [['المعروض', t.total], ['متوفر', t.in_stock], ['خلص مخزونه', t.out_of_stock],
+               ['جديد', t.new], ['اتشال', t.removed], ['سعره اتغير', t.repriced]];
+  document.getElementById('cards').innerHTML = cards.map(function (c) {
+    return '<div class="card"><b>' + (c[1] == null ? '—' : c[1]) + '</b><span>' + c[0] + '</span></div>';
+  }).join('');
+  var al = d.alerts || [];
+  document.getElementById('alerts').innerHTML = al.length
+    ? al.map(function (a) { return '<div class="alert">' + a.sku + ' — ' + a.text + '</div>'; }).join('')
+    : '<div class="ok">مفيش حاجة غلط النهاردة.</div>';
+  var rows = (d.days || []).slice().reverse();
+  document.getElementById('rows').innerHTML = rows.map(function (x) {
+    return '<tr><td>' + x.date + '</td><td>' + x.total + '</td><td>' + x.in_stock + '</td><td>' + x.out_of_stock +
+           '</td><td>' + x.new + '</td><td>' + x.removed + '</td><td>' + x.repriced + '</td></tr>';
+  }).join('') || '<tr><td colspan="7">لسه مفيش لقطات محفوظة.</td></tr>';
+}).catch(function () {
+  document.getElementById('alerts').innerHTML = '<div class="alert">تعذر تحميل بيانات الجرد.</div>';
+});
+</script>
+</html>
