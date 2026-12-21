@@ -1,0 +1,576 @@
+/**
+ * وصلها — API worker (أوردرات + لوحة تحكم + صلاحيات + تتبع server-side)
+ * نفس الـworker اللي فيه المزامنة ممكن يشيل ده كمان؛ الملف ده مستقل عشان تقدر تنشره لوحده.
+ *
+ * Routes
+ *   POST /api/order                  إنشاء أوردر (عام — مش محتاج حساب)
+ *   GET  /api/order/:code            حالة أوردر (برقم الطلب + آخر ٤ من الجوال)
+ *   POST /api/auth/login             دخول الفريق (email + password)
+ *   POST /api/auth/logout
+ *   GET  /api/auth/me
+ *   GET  /api/admin/orders           قائمة الأوردرات (فلاتر: status, q, from, to)
+ *   PATCH/api/admin/orders/:id       تغيير حالة/ملاحظة
+ *   GET  /api/admin/stats            أرقام سريعة
+ *   GET  /api/admin/users            قائمة المستخدمين
+ *   POST /api/admin/users            إنشاء مستخدم فريق
+ *   PATCH/api/admin/users/:id        تغيير دور/إيقاف
+ *   GET  /api/admin/audit            سجل التغييرات
+ *   GET  /api/admin/settings         إعدادات التتبع
+ *   PUT  /api/admin/settings         تحديث إعدادات التتبع
+ *   POST /api/account/otp/request    كود تحقق للعميل على الجوال
+ *   POST /api/account/otp/verify     تحقق + جلسة عميل ٣٠ يوم
+ *   POST /api/track                  استقبال حدث من المتجر وإرساله server-side
+ *
+ * الأدوار: owner (كل حاجة) · manager (أوردرات + إعدادات + تقارير) · orders (أوردرات) · viewer (قراءة)
+ * كل كتابة على أوردر/إعداد/مستخدم بتتسجل في audit_log.
+ */
+
+const CORS_ORIGINS = [
+  'https://ahmedezzatelsayad.github.io',
+  'http://localhost:8080'
+];
+const SESSION_DAYS_STAFF = 7;
+const SESSION_DAYS_CUSTOMER = 30;
+const ROLE_RANK = { viewer: 1, orders: 2, manager: 3, owner: 4 };
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('origin') || '';
+    const cors = corsHeaders(origin);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    try {
+      const res = await route(request, env, url);
+      const out = new Response(res.body, res);
+      Object.entries(cors).forEach(([k, v]) => out.headers.set(k, v));
+      return out;
+    } catch (err) {
+      const status = err.status || 500;
+      return json({ error: err.message || 'server error' }, status, cors);
+    }
+  }
+};
+
+function corsHeaders(origin) {
+  const allow = CORS_ORIGINS.includes(origin) ? origin : CORS_ORIGINS[0];
+  return {
+    'access-control-allow-origin': allow,
+    'access-control-allow-headers': 'content-type, authorization, x-store-session',
+    'access-control-allow-methods': 'GET, POST, PATCH, PUT, OPTIONS',
+    'access-control-allow-credentials': 'true',
+    'vary': 'origin'
+  };
+}
+
+function json(obj, status = 200, extra = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', ...extra }
+  });
+}
+
+function bad(msg, status = 400) {
+  const e = new Error(msg);
+  e.status = status;
+  return e;
+}
+
+async function readJson(request) {
+  try { return await request.json(); } catch (e) { throw bad('invalid json'); }
+}
+
+/* ---------------- crypto helpers ---------------- */
+const enc = new TextEncoder();
+
+function b64(bytes) {
+  let s = '';
+  bytes.forEach((b) => { s += String.fromCharCode(b); });
+  return btoa(s);
+}
+
+function hex(buf) {
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function sha256(text) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+}
+
+async function pbkdf2(password, saltB64, iterations = 120000) {
+  const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
+  return b64(new Uint8Array(bits));
+}
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const saltB64 = b64(salt);
+  const hash = await pbkdf2(password, saltB64);
+  return `pbkdf2$sha256$120000$${saltB64}$${hash}`;
+}
+
+async function verifyPassword(password, stored) {
+  const parts = String(stored || '').split('$');
+  if (parts.length !== 5) return false;
+  const [, , iter, saltB64, hash] = parts;
+  const got = await pbkdf2(password, saltB64, Number(iter) || 120000);
+  return timingSafeEqual(got, hash);
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function newToken() {
+  return b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g, '').slice(0, 40);
+}
+
+function orderCode() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000;
+  return 'WSH-' + n;
+}
+
+function isoIn(days) {
+  return new Date(Date.now() + days * 86400000).toISOString();
+}
+
+/* ---------------- sessions ---------------- */
+function bearer(request) {
+  const h = request.headers.get('authorization') || '';
+  if (h.startsWith('Bearer ')) return h.slice(7).trim();
+  return request.headers.get('x-store-session') || '';
+}
+
+async function currentSession(request, env, kinds = ['staff']) {
+  const raw = bearer(request);
+  if (!raw) return null;
+  const tokenHash = await sha256(raw);
+  const row = await env.DB.prepare(
+    `SELECT s.token, s.kind, s.expires_at, a.id, a.name, a.email, a.phone, a.role, a.status, a.kind AS account_kind
+       FROM sessions s JOIN accounts a ON a.id = s.account_id
+      WHERE s.token = ?`).bind(tokenHash).first();
+  if (!row) return null;
+  if (row.status !== 'active') return null;
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(tokenHash).run();
+    return null;
+  }
+  if (!kinds.includes(row.kind)) return null;
+  return row;
+}
+
+async function requireRole(request, env, minRole) {
+  const s = await currentSession(request, env, ['staff']);
+  if (!s) throw bad('unauthorized', 401);
+  if ((ROLE_RANK[s.role] || 0) < ROLE_RANK[minRole]) throw bad('forbidden', 403);
+  return s;
+}
+
+async function createSession(env, accountId, kind, request) {
+  const raw = newToken();
+  const tokenHash = await sha256(raw);
+  const days = kind === 'staff' ? SESSION_DAYS_STAFF : SESSION_DAYS_CUSTOMER;
+  await env.DB.prepare(
+    `INSERT INTO sessions (token, account_id, kind, expires_at, ip, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).bind(tokenHash, accountId, kind, isoIn(days),
+    request.headers.get('cf-connecting-ip') || '',
+    (request.headers.get('user-agent') || '').slice(0, 200)).run();
+  return raw;
+}
+
+async function audit(env, actor, action, target, before, after, request) {
+  await env.DB.prepare(
+    `INSERT INTO audit_log (actor_id, actor_label, action, target, before, after, ip)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).bind(actor ? actor.id : null,
+    actor ? (actor.email || actor.name || actor.id) : 'system',
+    action, target || null,
+    before == null ? null : JSON.stringify(before),
+    after == null ? null : JSON.stringify(after),
+    request.headers.get('cf-connecting-ip') || '').run();
+}
+
+/* ---------------- router ---------------- */
+async function route(request, env, url) {
+  const p = url.pathname.replace(/\/+$/, '') || '/';
+  const m = request.method;
+
+  if (p === '/' && m === 'GET') return json({ ok: true, worker: 'wasalha-api' });
+
+  if (p === '/api/order' && m === 'POST') return createOrder(request, env);
+  if (p.startsWith('/api/order/') && m === 'GET') return orderStatus(request, env, p.split('/')[3]);
+
+  if (p === '/api/auth/login' && m === 'POST') return staffLogin(request, env);
+  if (p === '/api/auth/logout' && m === 'POST') return logout(request, env);
+  if (p === '/api/auth/me' && m === 'GET') return me(request, env);
+
+  if (p === '/api/account/otp/request' && m === 'POST') return otpRequest(request, env);
+  if (p === '/api/account/otp/verify' && m === 'POST') return otpVerify(request, env);
+
+  if (p === '/api/track' && m === 'POST') return trackEvent(request, env);
+
+  if (p === '/api/admin/orders' && m === 'GET') return listOrders(request, env, url);
+  if (p.startsWith('/api/admin/orders/') && m === 'PATCH') return patchOrder(request, env, p.split('/')[4]);
+  if (p === '/api/admin/stats' && m === 'GET') return stats(request, env);
+  if (p === '/api/admin/users' && m === 'GET') return listUsers(request, env);
+  if (p === '/api/admin/users' && m === 'POST') return createUser(request, env);
+  if (p.startsWith('/api/admin/users/') && m === 'PATCH') return patchUser(request, env, p.split('/')[4]);
+  if (p === '/api/admin/audit' && m === 'GET') return listAudit(request, env, url);
+  if (p === '/api/admin/settings' && m === 'GET') return getSettings(request, env);
+  if (p === '/api/admin/settings' && m === 'PUT') return putSettings(request, env);
+
+  throw bad('not found', 404);
+}
+
+/* ---------------- orders (public) ---------------- */
+async function createOrder(request, env) {
+  const body = await readJson(request);
+  const name = String(body.name || '').trim();
+  const phone = String(body.phone || '').replace(/[^\d]/g, '');
+  const address = String(body.address || '').trim();
+  if (name.length < 3) throw bad('name required');
+  if (!/^(966|0)?5\d{8}$/.test(phone)) throw bad('valid Saudi mobile required');
+  if (address.length < 8) throw bad('address required');
+
+  const items = Array.isArray(body.items) && body.items.length ? body.items : [{
+    sku: body.sku, name: body.name_product || body.product || 'منتج', qty: Number(body.qty) || 1, price: Number(body.price) || 0
+  }];
+  const clean = items.map((i) => ({
+    sku: String(i.sku || '').slice(0, 60),
+    name: String(i.name || '').slice(0, 160),
+    qty: Math.max(1, Math.min(20, Number(i.qty) || 1)),
+    price: Math.max(0, Number(i.price) || 0),
+    kind: i.kind === 'bump' ? 'bump' : 'item'
+  })).filter((i) => i.sku);
+
+  const subtotal = clean.reduce((a, i) => a + i.price * i.qty, 0);
+  const discount = Math.max(0, Number(body.discount) || 0);
+  const shipping = Number.isFinite(Number(body.shipping)) ? Number(body.shipping) : (subtotal - discount >= 149 ? 0 : 19);
+  const total = Math.max(0, subtotal - discount) + shipping;
+
+  // حساب العميل: يتعمل تلقائيًا من بيانات الطلب — الطلب ما بيتوقفش على تسجيل دخول أبدًا
+  let account = await env.DB.prepare('SELECT id FROM accounts WHERE phone = ?').bind(phone).first();
+  if (!account) {
+    const id = 'acc_' + crypto.randomUUID();
+    await env.DB.prepare(
+      `INSERT INTO accounts (id, kind, name, phone) VALUES (?, 'customer', ?, ?)`
+    ).bind(id, name, phone).run();
+    account = { id };
+  }
+
+  const id = orderCode();
+  await env.DB.prepare(
+    `INSERT INTO orders (id, account_id, name, phone, city, address, subtotal, discount, shipping, total,
+                         coupon, source, status, note, event_id, ip, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?)`
+  ).bind(id, account.id, name, phone, String(body.city || '').slice(0, 60), address,
+    subtotal, discount, shipping, total,
+    String(body.coupon || '').slice(0, 40), String(body.source || 'store').slice(0, 40),
+    String(body.note || '').slice(0, 400), String(body.event_id || '').slice(0, 80),
+    request.headers.get('cf-connecting-ip') || '',
+    (request.headers.get('user-agent') || '').slice(0, 200)).run();
+
+  for (const i of clean) {
+    await env.DB.prepare(
+      'INSERT INTO order_items (order_id, sku, name, qty, price, kind) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(id, i.sku, i.name, i.qty, i.price, i.kind).run();
+  }
+  await audit(env, null, 'order.create', id, null, { total, items: clean.length }, request);
+
+  const eventId = body.event_id || ('wsh_' + id);
+  await trackEvent(request, env, {
+    event_name: 'Purchase', event_id: eventId, value: total, currency: 'SAR',
+    content_ids: clean.map((i) => i.sku), num_items: clean.reduce((a, i) => a + i.qty, 0),
+    phone, city: body.city || ''
+  }, true).catch(() => {});
+
+  return json({ code: id, total, shipping, status: 'new' }, 201);
+}
+
+async function orderStatus(request, env, code) {
+  const url = new URL(request.url);
+  const tail = (url.searchParams.get('phone') || '').replace(/[^\d]/g, '').slice(-4);
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(code).first();
+  if (!order) throw bad('order not found', 404);
+  if (tail && order.phone.slice(-4) !== tail) throw bad('phone mismatch', 403);
+  const items = await env.DB.prepare('SELECT sku, name, qty, price FROM order_items WHERE order_id = ?').bind(code).all();
+  return json({
+    code: order.id, status: order.status, total: order.total,
+    created_at: order.created_at, items: items.results
+  });
+}
+
+/* ---------------- staff auth ---------------- */
+async function staffLogin(request, env) {
+  const body = await readJson(request);
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  const acc = await env.DB.prepare(
+    "SELECT * FROM accounts WHERE lower(email) = ? AND kind = 'staff'").bind(email).first();
+  if (!acc || acc.status !== 'active' || !acc.password_hash) throw bad('invalid credentials', 401);
+  if (!(await verifyPassword(password, acc.password_hash))) throw bad('invalid credentials', 401);
+  const token = await createSession(env, acc.id, 'staff', request);
+  await env.DB.prepare("UPDATE accounts SET last_login_at = datetime('now') WHERE id = ?").bind(acc.id).run();
+  await audit(env, acc, 'auth.login', acc.id, null, null, request);
+  return json({ token, user: { id: acc.id, name: acc.name, email: acc.email, role: acc.role } });
+}
+
+async function logout(request, env) {
+  const raw = bearer(request);
+  if (raw) await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha256(raw)).run();
+  return json({ ok: true });
+}
+
+async function me(request, env) {
+  const s = await currentSession(request, env, ['staff', 'customer']);
+  if (!s) throw bad('unauthorized', 401);
+  return json({ user: { id: s.id, name: s.name, email: s.email, phone: s.phone, role: s.role, kind: s.kind } });
+}
+
+/* ---------------- customer accounts (OTP, never blocks an order) ---------------- */
+async function otpRequest(request, env) {
+  const body = await readJson(request);
+  const phone = String(body.phone || '').replace(/[^\d]/g, '');
+  if (!/^(966|0)?5\d{8}$/.test(phone)) throw bad('valid Saudi mobile required');
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  await env.DB.prepare(
+    `INSERT INTO otp_codes (phone, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0)
+     ON CONFLICT(phone) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0`
+  ).bind(phone, await sha256(code), new Date(Date.now() + 5 * 60000).toISOString()).run();
+  let sent = false;
+  if (env.SMS_WEBHOOK_URL) {
+    sent = await fetch(env.SMS_WEBHOOK_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ phone, message: `كود وصلها: ${code}` })
+    }).then((r) => r.ok).catch(() => false);
+  }
+  return json({ ok: true, sent, expires_in: 300, dev_code: env.OTP_DEBUG === '1' ? code : undefined });
+}
+
+async function otpVerify(request, env) {
+  const body = await readJson(request);
+  const phone = String(body.phone || '').replace(/[^\d]/g, '');
+  const code = String(body.code || '');
+  const row = await env.DB.prepare('SELECT * FROM otp_codes WHERE phone = ?').bind(phone).first();
+  if (!row) throw bad('request a code first', 400);
+  if (row.attempts >= 5) throw bad('too many attempts', 429);
+  if (new Date(row.expires_at).getTime() < Date.now()) throw bad('code expired', 400);
+  if (!timingSafeEqual(await sha256(code), row.code_hash)) {
+    await env.DB.prepare('UPDATE otp_codes SET attempts = attempts + 1 WHERE phone = ?').bind(phone).run();
+    throw bad('wrong code', 400);
+  }
+  await env.DB.prepare('DELETE FROM otp_codes WHERE phone = ?').bind(phone).run();
+  let acc = await env.DB.prepare('SELECT * FROM accounts WHERE phone = ?').bind(phone).first();
+  if (!acc) {
+    const id = 'acc_' + crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO accounts (id, kind, name, phone) VALUES (?, 'customer', '', ?)").bind(id, phone).run();
+    acc = { id, name: '', phone };
+  }
+  const token = await createSession(env, acc.id, 'customer', request);
+  return json({ token, user: { id: acc.id, name: acc.name, phone: acc.phone } });
+}
+
+/* ---------------- server-side tracking ---------------- */
+async function settingsMap(env) {
+  const { results } = await env.DB.prepare('SELECT key, value FROM settings').all();
+  const out = {};
+  (results || []).forEach((r) => { out[r.key] = r.value; });
+  return out;
+}
+
+async function trackEvent(request, env, payload, internal) {
+  let data = payload;
+  if (!internal) data = await readJson(request);
+  const cfg = await settingsMap(env).catch(() => ({}));
+  if (!internal && cfg.tracking_enabled !== '1') return json({ ok: true, skipped: 'tracking off' });
+  const eventId = data.event_id || ('wsh_' + Date.now().toString(36));
+  const value = Number(data.value) || 0;
+  const ids = Array.isArray(data.content_ids) ? data.content_ids : [];
+  const sent = {};
+
+  if (env.META_CAPI_TOKEN && cfg.meta_pixel_id) {
+    sent.meta = await fetch(`https://graph.facebook.com/v21.0/${cfg.meta_pixel_id}/events`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        data: [{
+          event_name: data.event_name || 'Purchase',
+          event_time: Math.floor(Date.now() / 1000),
+          event_id: eventId,
+          action_source: 'website',
+          user_data: {
+            ph: data.phone ? [await sha256(normalizePhone(data.phone))] : undefined,
+            country: [await sha256('sa')],
+            client_ip_address: request.headers.get('cf-connecting-ip') || undefined,
+            client_user_agent: request.headers.get('user-agent') || undefined
+          },
+          custom_data: { currency: data.currency || 'SAR', value, content_ids: ids, num_items: data.num_items || 1 }
+        }],
+        access_token: env.META_CAPI_TOKEN
+      })
+    }).then((r) => r.ok).catch(() => false);
+  }
+
+  if (env.TIKTOK_EVENTS_TOKEN && cfg.tiktok_pixel_id) {
+    sent.tiktok = await fetch('https://business-api.tiktok.com/open_api/v1.3/event/track/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'Access-Token': env.TIKTOK_EVENTS_TOKEN },
+      body: JSON.stringify({
+        event_source: 'web', event_source_id: cfg.tiktok_pixel_id,
+        data: [{
+          event: (data.event_name || 'Purchase').toLowerCase(),
+          event_time: Math.floor(Date.now() / 1000),
+          event_id: eventId,
+          user: {
+            phone: data.phone ? await sha256(normalizePhone(data.phone)) : undefined,
+            ip: request.headers.get('cf-connecting-ip') || undefined,
+            user_agent: request.headers.get('user-agent') || undefined
+          },
+          properties: { currency: data.currency || 'SAR', value, contents: ids.map((id) => ({ content_id: id, quantity: 1 })) }
+        }]
+      })
+    }).then((r) => r.ok).catch(() => false);
+  }
+
+  if (cfg.ga4_id) {
+    const mp = 'https://www.google-analytics.com/mp/collect?measurement_id=' +
+      encodeURIComponent(cfg.ga4_id) + '&api_secret=' + encodeURIComponent(env.GA4_API_SECRET || '');
+    if (env.GA4_API_SECRET) {
+      sent.ga4 = await fetch(mp, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          client_id: eventId, events: [{ name: data.event_name || 'purchase', params: { value, currency: data.currency || 'SAR', items: ids } }]
+        })
+      }).then((r) => r.ok).catch(() => false);
+    }
+  }
+  return json({ ok: true, event_id: eventId, sent });
+}
+
+function normalizePhone(p) {
+  let d = String(p || '').replace(/[^\d]/g, '');
+  if (d.startsWith('0')) d = '966' + d.slice(1);
+  if (!d.startsWith('966')) d = '966' + d;
+  return d;
+}
+
+/* ---------------- admin ---------------- */
+async function listOrders(request, env, url) {
+  const actor = await requireRole(request, env, 'viewer');
+  const status = url.searchParams.get('status') || '';
+  const q = (url.searchParams.get('q') || '').trim();
+  const limit = Math.min(200, Number(url.searchParams.get('limit')) || 50);
+  let sql = `SELECT o.*, (SELECT count(*) FROM order_items i WHERE i.order_id = o.id) AS items
+               FROM orders o WHERE 1=1`;
+  const args = [];
+  if (status) { sql += ' AND o.status = ?'; args.push(status); }
+  if (q) { sql += ' AND (o.id LIKE ? OR o.phone LIKE ? OR o.name LIKE ?)'; args.push('%' + q + '%', '%' + q + '%', '%' + q + '%'); }
+  sql += ' ORDER BY o.created_at DESC LIMIT ?';
+  args.push(limit);
+  const { results } = await env.DB.prepare(sql).bind(...args).all();
+  return json({ role: actor.role, orders: results });
+}
+
+async function patchOrder(request, env, id) {
+  const actor = await requireRole(request, env, 'orders');
+  const body = await readJson(request);
+  const before = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first();
+  if (!before) throw bad('order not found', 404);
+  const status = body.status || before.status;
+  const allowed = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
+  if (!allowed.includes(status)) throw bad('invalid status');
+  await env.DB.prepare("UPDATE orders SET status = ?, note = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(status, body.note != null ? String(body.note).slice(0, 400) : before.note, id).run();
+  await audit(env, actor, 'order.status', id, { status: before.status }, { status }, request);
+  return json({ ok: true, id, status });
+}
+
+async function stats(request, env) {
+  await requireRole(request, env, 'viewer');
+  const rows = await env.DB.prepare(
+    `SELECT status, count(*) AS n, sum(total) AS revenue FROM orders GROUP BY status`).all();
+  const today = await env.DB.prepare(
+    `SELECT count(*) AS n, coalesce(sum(total),0) AS revenue FROM orders WHERE date(created_at) = date('now')`).first();
+  return json({ by_status: rows.results, today });
+}
+
+async function listUsers(request, env) {
+  await requireRole(request, env, 'manager');
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, email, phone, role, status, created_at, last_login_at
+       FROM accounts WHERE kind = 'staff' ORDER BY created_at`).all();
+  return json({ users: results });
+}
+
+async function createUser(request, env) {
+  const actor = await requireRole(request, env, 'owner');
+  const body = await readJson(request);
+  const email = String(body.email || '').trim().toLowerCase();
+  const role = String(body.role || 'viewer');
+  if (!email || !body.password) throw bad('email and password required');
+  if (!ROLE_RANK[role]) throw bad('invalid role');
+  const id = 'acc_' + crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO accounts (id, kind, name, email, password_hash, role, status)
+     VALUES (?, 'staff', ?, ?, ?, ?, 'active')`
+  ).bind(id, String(body.name || '').slice(0, 80), email, await hashPassword(String(body.password)), role).run();
+  await audit(env, actor, 'user.create', id, null, { email, role }, request);
+  return json({ ok: true, id }, 201);
+}
+
+async function patchUser(request, env, id) {
+  const actor = await requireRole(request, env, 'owner');
+  const body = await readJson(request);
+  const before = await env.DB.prepare("SELECT * FROM accounts WHERE id = ? AND kind = 'staff'").bind(id).first();
+  if (!before) throw bad('user not found', 404);
+  const role = body.role || before.role;
+  const status = body.status || before.status;
+  if (!ROLE_RANK[role]) throw bad('invalid role');
+  if (!['active', 'disabled'].includes(status)) throw bad('invalid status');
+  if (before.id === actor.id && status === 'disabled') throw bad('cannot disable yourself');
+  await env.DB.prepare('UPDATE accounts SET role = ?, status = ? WHERE id = ?').bind(role, status, id).run();
+  await audit(env, actor, 'user.update', id, { role: before.role, status: before.status }, { role, status }, request);
+  return json({ ok: true });
+}
+
+async function listAudit(request, env, url) {
+  await requireRole(request, env, 'manager');
+  const limit = Math.min(500, Number(url.searchParams.get('limit')) || 100);
+  const { results } = await env.DB.prepare(
+    'SELECT * FROM audit_log ORDER BY id DESC LIMIT ?').bind(limit).all();
+  return json({ entries: results });
+}
+
+async function getSettings(request, env) {
+  await requireRole(request, env, 'manager');
+  const cfg = await settingsMap(env);
+  const secrets = {
+    meta_capi_token: !!env.META_CAPI_TOKEN,
+    tiktok_events_token: !!env.TIKTOK_EVENTS_TOKEN,
+    ga4_api_secret: !!env.GA4_API_SECRET
+  };
+  return json({ settings: cfg, secrets });
+}
+
+async function putSettings(request, env) {
+  const actor = await requireRole(request, env, 'manager');
+  const body = await readJson(request);
+  const allowed = ['meta_pixel_id', 'tiktok_pixel_id', 'ga4_id', 'gtm_id', 'tracking_enabled',
+    'free_shipping_at', 'shipping_fee'];
+  const before = await settingsMap(env);
+  for (const [k, v] of Object.entries(body || {})) {
+    if (!allowed.includes(k)) continue;
+    await env.DB.prepare(
+      `INSERT INTO settings (key, value, updated_at, updated_by) VALUES (?, ?, datetime('now'), ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now'), updated_by = excluded.updated_by`
+    ).bind(k, String(v).slice(0, 200), actor.email || actor.id).run();
+  }
+  await audit(env, actor, 'settings.update', 'settings', before, body, request);
+  return json({ ok: true });
+}
