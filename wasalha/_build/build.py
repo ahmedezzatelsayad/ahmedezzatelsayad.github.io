@@ -1264,7 +1264,7 @@ def build_product(p):
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
-{(f'<div class="p-desc">{e(p["desc_ar"])}</div>' if p.get('desc_ar') else '')}
+{(f'<div class="p-desc-wrap"><div class="p-desc" data-desc>{e(p["desc_ar"])}</div>' + ('<button type="button" class="desc-more" data-desc-more>اقرأ المزيد</button>' if len(p.get("desc_ar") or "") > 170 else '') + '</div>' if p.get('desc_ar') else '')}
 {price_html}
 {stock}
 <div class="perks">
@@ -1630,6 +1630,33 @@ for _p in products:
     if not _p.get('slug2'):
         _p['pubid'] = 'WS-' + hashlib.md5(str(_p.get('sku') or _p.get('key')).encode('utf-8')).hexdigest()[:6].upper()
         _p['slug2'] = _p['pubid'].lower()
+
+# دمج الأوصاف الموثّقة الجاية من وكيل الإثراء (CSV مفتاحه المعرّف العام WS-XXXXXX)
+try:
+    import csv as _csv
+    _csvp = os.path.join(ROOT, 'descriptions_supplier.csv')
+    if os.path.exists(_csvp):
+        _by_pub = {}
+        with open(_csvp, encoding='utf-8') as _cf:
+            for _row in _csv.DictReader(_cf):
+                _pid = (_row.get('sku') or '').strip().upper()
+                _tx = (_row.get('description_ar') or '').strip()
+                if _pid and _tx:
+                    _by_pub[_pid] = _tx
+        _added = 0
+        for _p in products:
+            _tx = _by_pub.get(str(_p.get('pubid', '')).upper())
+            if _tx and not _p.get('desc_ar'):
+                _p['desc_ar'] = _tx
+                DESC[_p['key']] = _tx
+                _added += 1
+        print('descriptions merged:', _added, 'of', len(_by_pub))
+        try:
+            json.dump(DESC, open(os.path.join(ROOT, 'descriptions.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+except Exception as _e:
+    print('desc merge failed:', _e)
 
 # snapshot للمنتجات المعروضة فعلًا (بعد فلتر الصور) — بيستخدمه تقرير الجرد اليومي
 try:

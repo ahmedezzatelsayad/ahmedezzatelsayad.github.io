@@ -695,3 +695,13 @@
   paintCartCount();
   paintShipbar(cartSubtotal());
 })();
+
+  /* ---------- وصف المنتج: اقرأ المزيد ---------- */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-desc-more]");
+    if (!b) return;
+    var d = b.parentNode.querySelector("[data-desc]");
+    if (!d) return;
+    var open = d.classList.toggle("open");
+    b.textContent = open ? "أقل" : "اقرأ المزيد";
+  });
