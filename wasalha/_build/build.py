@@ -1466,6 +1466,7 @@ def build_thanks():
 <div class="thanks-mark">✓</div>
 <h1>تم استلام طلبك</h1>
 <p class="thanks-code">رقم الطلب: <b dir="ltr" data-thanks-code>—</b></p>
+<div class="thanks-summary" data-thanks-summary hidden></div>
 <p>بنتصل فيك على نفس الرقم للتأكيد قبل الشحن، والدفع عند الاستلام.</p>
 <div class="thanks-offer" data-thanks-offer hidden>
 <b>هدية لطلبك الجاي</b>

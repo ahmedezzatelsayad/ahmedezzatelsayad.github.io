@@ -487,7 +487,8 @@
         event_id: eventId
       };
       submitOrder(form, payload, {
-        sku: sku, name: name, qty: q, total: t.grand, coupon: t.chk.code || ""
+        sku: sku, name: name, qty: q, total: t.grand, coupon: t.chk.code || "",
+        items: items, address: addr, shipping: t.ship
       }, function (ok) {
         if (ok) track("Purchase", { event_id: eventId, value: t.grand, content_ids: [sku], content_name: name, num_items: q });
       });
@@ -565,7 +566,8 @@
           sku: c.map(function (i) { return i.sku; }).join(","),
           name: "سلة (" + c.length + ")",
           qty: c.reduce(function (a, i) { return a + i.qty; }, 0),
-          total: t.grand, coupon: t.chk.code || ""
+          total: t.grand, coupon: t.chk.code || "",
+          items: citems, address: addr, shipping: t.ship
         }, function (ok) {
           if (ok) { track("Purchase", { event_id: eventId, value: t.grand, content_ids: c.map(function (i) { return i.sku; }), num_items: 1 }); saveCart([]); }
         });
@@ -592,6 +594,21 @@
     thanksBox.textContent = last && last.code ? last.code : "—";
     var offer = $("[data-thanks-offer]");
     if (offer) offer.hidden = false;
+    var sum = $("[data-thanks-summary]");
+    if (sum && last) {
+      var rows = (last.items || []).map(function (i) {
+        return '<div class="ts-row"><span>' + i.name + ' × ' + i.qty + '</span><span>' + fmt(i.price * i.qty) + ' ريال</span></div>';
+      }).join("");
+      var d = new Date();
+      var eta = new Date(d.getTime() + 4 * 864e5);
+      var etaTxt = eta.toLocaleDateString("ar-SA-u-nu-arab", { weekday: "long", day: "numeric", month: "long" });
+      sum.innerHTML =
+        '<div class="ts-head">ملخص الطلب</div>' + rows +
+        '<div class="ts-row ts-total"><span>الإجمالي عند الاستلام</span><span>' + fmt(last.total) + ' ريال</span></div>' +
+        (last.address ? '<div class="ts-addr"><b>عنوان التوصيل</b><span>' + last.address + '</span></div>' : '') +
+        '<div class="ts-eta">متوقع يوصلك خلال ٢–٥ أيام عمل، وتقريبًا قبل ' + etaTxt + '.</div>';
+      sum.hidden = false;
+    }
   }
 
   /* ---------- exit intent (once, real expiry) ---------- */

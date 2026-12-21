@@ -788,3 +788,14 @@ header .brand,header .logo-lockup{flex:0 0 auto;margin-inline-end:auto}
   .specs th{width:42%}
   .specs th,.specs td{padding:11px 12px;font-size:.88rem}
 }
+
+/* thanks page: order summary */
+.thanks-summary{margin:18px 0 6px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;text-align:start;box-shadow:0 6px 18px rgba(15,31,27,.05)}
+.thanks-summary[hidden]{display:none}
+.ts-head{font-weight:700;margin-bottom:10px;color:var(--green-900)}
+.ts-row{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ts-row span:first-child{color:var(--ink-2)}
+.ts-row.ts-total{font-weight:700;border-bottom:0;padding-top:10px}
+.ts-addr{margin-top:10px;font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.ts-addr b{color:var(--ink-2);font-weight:600}
+.ts-eta{margin-top:10px;font-size:.86rem;color:var(--green-700);background:var(--green-050);border-radius:10px;padding:9px 12px}
