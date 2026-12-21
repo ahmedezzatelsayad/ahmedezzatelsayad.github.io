@@ -336,7 +336,7 @@ def card(p, depth=0):
     else:
         action = f'<a class="btn ghost" href="{pre}p/{p["key"]}.html">التفاصيل</a>'
         price_html = '<div class="price-row"><span class="meta" style="font-weight:600;color:var(--muted)">قيد التسعير والمراجعة</span></div>'
-    return f'''<article class="card" data-cat="{e(p['cat'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
+    return f'''<article class="card" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
 <a href="{pre}p/{p['key']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
 <div class="body">
 <span class="cat">{e(p['cat'])}</span>
@@ -406,8 +406,8 @@ def build_home():
     hero = live[0] if live else products[0]
     cats = []
     for p in live + soon:
-        if p['cat'] and p['cat'] not in cats:
-            cats.append(p['cat'])
+        if p.get('cat2') and p['cat2'] not in cats:
+            cats.append(p['cat2'])
     chips = '<button class="chip active" data-cat="الكل">الكل</button>' + ''.join(
         f'<button class="chip" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
     deals = [p for p in live if discount(p)] or live
