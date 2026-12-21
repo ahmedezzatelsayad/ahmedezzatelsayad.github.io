@@ -206,6 +206,7 @@ async function route(request, env, url) {
   if (p === '/api/order' && m === 'POST') return createOrder(request, env);
   if (p.startsWith('/api/order/') && m === 'GET') return orderStatus(request, env, p.split('/')[3]);
 
+  if (p === '/api/setup/owner' && m === 'POST') return setupOwner(request, env);
   if (p === '/api/auth/login' && m === 'POST') return staffLogin(request, env);
   if (p === '/api/auth/logout' && m === 'POST') return logout(request, env);
   if (p === '/api/auth/me' && m === 'GET') return me(request, env);
@@ -304,6 +305,26 @@ async function orderStatus(request, env, code) {
     code: order.id, status: order.status, total: order.total,
     created_at: order.created_at, items: items.results
   });
+}
+
+/* ---------------- first run: create the owner ---------------- */
+async function setupOwner(request, env) {
+  const existing = await env.DB.prepare("SELECT count(*) AS n FROM accounts WHERE kind = 'staff'").first();
+  if (existing && existing.n > 0) throw bad('setup already done', 409);
+  const body = await readJson(request);
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  const name = String(body.name || '').slice(0, 80);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('valid email required');
+  if (password.length < 10) throw bad('password must be at least 10 characters');
+  const id = 'acc_' + crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO accounts (id, kind, name, email, password_hash, role, status)
+     VALUES (?, 'staff', ?, ?, ?, 'owner', 'active')`
+  ).bind(id, name, email, await hashPassword(password)).run();
+  await audit(env, null, 'user.create', id, null, { email, role: 'owner', first_run: true }, request);
+  const token = await createSession(env, id, 'staff', request);
+  return json({ token, user: { id, name, email, role: 'owner' } }, 201);
 }
 
 /* ---------------- staff auth ---------------- */
