@@ -175,6 +175,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
     <option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="shipped">تم الشحن</option>
     <option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option><option value="returned">مرتجع</option>
   </select>
+  <label>رقم طلب KSA Drop (للتتبع)</label><input id="d-ksa" dir="ltr" placeholder="12962" inputmode="numeric">
   <label>ملاحظة</label><textarea id="d-note" rows="2"></textarea>
   <div class="row" style="margin-top:14px">
     <button class="primary" id="d-save">حفظ</button>
@@ -296,13 +297,14 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
       "<div>" + (o.address || "") + "</div><div>الإجمالي: " + Math.round(o.total || 0) + " ريال · الشحن: " + (o.shipping || 0) + " · خصم: " + (o.discount || 0) + "</div>";
     $("#d-status").value = o.status || "new";
     $("#d-note").value = o.note || "";
+    if ($("#d-ksa")) $("#d-ksa").value = o.ksa_order_id || o.ksa_order_number || "";
     $("#d-save").dataset.id = id;
     $("#orderDlg").showModal();
   }
   $("#d-close").addEventListener("click", function () { $("#orderDlg").close(); });
   $("#d-save").addEventListener("click", function () {
     var id = this.dataset.id;
-    api("/api/admin/orders/" + id, { method: "PATCH", body: JSON.stringify({ status: $("#d-status").value, note: $("#d-note").value }) })
+    api("/api/admin/orders/" + id, { method: "PATCH", body: JSON.stringify({ status: $("#d-status").value, note: $("#d-note").value, ksa_order_number: ($("#d-ksa") ? $("#d-ksa").value.trim() : ""), ksa_order_id: ($("#d-ksa") ? $("#d-ksa").value.trim() : "") }) })
       .then(function () { $("#orderDlg").close(); loadOrders(); loadStats(); })
       .catch(function (e) { msg("#d-msg", e.message, false); });
   });

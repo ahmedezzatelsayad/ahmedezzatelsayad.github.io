@@ -706,9 +706,11 @@ async function patchOrder(request, env, id) {
   const status = body.status || before.status;
   const allowed = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
   if (!allowed.includes(status)) throw bad('invalid status');
-  await env.DB.prepare("UPDATE orders SET status = ?, note = ?, updated_at = datetime('now') WHERE id = ?")
-    .bind(status, body.note != null ? String(body.note).slice(0, 400) : before.note, id).run();
-  await audit(env, actor, 'order.status', id, { status: before.status }, { status }, request);
+  const ksaId = body.ksa_order_id != null ? String(body.ksa_order_id).replace(/[^\w-]/g, '').slice(0, 40) : (before.ksa_order_id || '');
+  const ksaNo = body.ksa_order_number != null ? String(body.ksa_order_number).replace(/[^\w-]/g, '').slice(0, 40) : (before.ksa_order_number || '');
+  await env.DB.prepare("UPDATE orders SET status = ?, note = ?, ksa_order_id = ?, ksa_order_number = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(status, body.note != null ? String(body.note).slice(0, 400) : before.note, ksaId || null, ksaNo || null, id).run();
+  await audit(env, actor, 'order.status', id, { status: before.status, ksa: before.ksa_order_id || null }, { status, ksa: ksaId || null }, request);
   return json({ ok: true, id, status });
 }
 
