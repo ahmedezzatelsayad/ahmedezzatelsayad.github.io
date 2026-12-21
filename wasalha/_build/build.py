@@ -518,7 +518,7 @@ for p in products:
         p['decision'], p['reason'] = 'REVIEW', 'junk_name'
 
 # ماركات فاخرة/أصلية بسعر دروبشيبينج = سلع مقلّدة — ممنوعة تتنشر أصلًا
-DROP_BRAND = {'ksa4543', 'ksa4541', 'ksa4450', 'kd0001', 'ksa4455', 'ksa4462', 'ksa4449',
+DROP_BRAND = {'ksa-224', 'ksa4543', 'ksa4541', 'ksa4450', 'kd0001', 'ksa4455', 'ksa4462', 'ksa4449',
               'ksa-090', 'kd0019', 'ksa-317', 'ksa-258', 'ksa-223', 'ksa4093',
               # ماركات حقيقية ظاهرة في اسم المنتج نفسه
               'ksa4187', 'ksa4322', 'kd0041', 'ksa4131', 'ksa4125', 'ksa4474', 'ksa-596', 'ksa-593',
