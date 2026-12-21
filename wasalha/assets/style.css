@@ -685,3 +685,7 @@ html,body{max-width:100%;overflow-x:hidden}
 /* cart button emphasis */
 .cart-btn{background:#eef7f4;border:1px solid #d8e9e4;border-radius:999px;padding:2px 8px 2px 4px;display:inline-flex;align-items:center;gap:6px}
 .cart-btn:hover{background:#e4f2ee}
+
+/* ring label: under the cart icon, never overlapping the header */
+.cart-btn{position:relative}
+.ring-label{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:.6rem;line-height:1;background:#fff;border:1px solid #e2ece9;border-radius:6px;padding:2px 5px;z-index:5}
