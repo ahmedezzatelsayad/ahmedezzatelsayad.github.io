@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmedezzatelsayad.github.io/wasalha/sitemap.xml
