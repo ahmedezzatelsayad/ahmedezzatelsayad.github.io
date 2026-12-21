@@ -1077,6 +1077,8 @@ def build_product(p):
                       e(bump['name']), bump['price'], bump['was']))
     cross = [x for x in live if x['key'] != p['key'] and x['cat2'] == p['cat2']][:3]
     related = [x for x in live if x['key'] != p['key']][:3]
+    _used = {p['key']} | {x['key'] for x in cross} | {x['key'] for x in related}
+    seen = [x for x in live if x['key'] not in _used][:8]
     if len(related) < 3:
         related += [x for x in soon if x['key'] != p['key']][:3 - len(related)]
 
@@ -1184,6 +1186,9 @@ def build_product(p):
 <section class="block tight"><div style="max-width:820px"><div class="sec-head"><h2>أسئلة شائعة</h2></div>{faq_block()}</div></section>
 
 {('<section class="block tight"><div class="sec-head"><div><h2>اشتري معاه</h2><p>منتجات من نفس القسم بتكمّل طلبك.</p></div></div><div class="grid">' + ''.join(card(x, 1) for x in cross) + '</div></section>') if cross else ''}
+
+<section class="block tight"><div class="sec-head"><h2>العملاء شافوا كمان</h2></div>
+<div class="hrow">{''.join(card(x, 1) for x in seen)}</div></section>
 
 <section class="block tight"><div class="sec-head"><h2>قد يعجبك أيضًا</h2></div>
 <div class="grid">{''.join(card(x, 1) for x in related)}</div></section>
