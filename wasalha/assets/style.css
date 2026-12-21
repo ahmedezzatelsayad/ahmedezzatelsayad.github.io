@@ -645,3 +645,13 @@ html,body{max-width:100%;overflow-x:hidden}
   .hrow .card .add-btn{height:38px;padding:0 10px}
   .hrow .card .add-btn::after{content:""}
 }
+
+/* product page: primary add-to-cart + inline free-shipping nudge */
+.cta-stack{margin-top:14px}
+.cta-add{display:flex;align-items:center;justify-content:center;gap:8px}
+.cta-sub{font-weight:500;opacity:.85;font-size:.92em}
+.ship-nudge{margin-top:12px;padding:12px 14px;border:1px solid #e3ece9;border-radius:12px;background:#f7fbfa}
+.ship-nudge[hidden]{display:none}
+.ship-nudge .shipbar{margin:0;box-shadow:none;background:transparent;padding:0}
+.ship-nudge .shipbar-sub{display:none}
+.ship-nudge-link{display:inline-block;margin-top:8px;font-size:.85rem;color:var(--green-700);text-decoration:underline}

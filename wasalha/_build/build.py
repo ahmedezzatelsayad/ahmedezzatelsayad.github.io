@@ -1011,7 +1011,14 @@ def build_product(p):
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
 {bump_ui}
-<button type="submit" class="btn block" data-label="اطلب الآن — الدفع عند الاستلام" style="margin-top:14px">اطلب الآن — الدفع عند الاستلام</button>
+<div class="cta-stack">
+<button type="button" class="btn block cta-add" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button>
+<div class="ship-nudge" data-ship-nudge hidden>
+{ship_progress(0, 1)}
+<a class="ship-nudge-link" href="../cart.html">روح للسلة ←</a>
+</div>
+</div>
+<button type="submit" class="btn ghost block" data-label="اشتري دلوقتي — الدفع عند الاستلام" style="margin-top:10px">اشتري دلوقتي — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
 <div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
 </form>

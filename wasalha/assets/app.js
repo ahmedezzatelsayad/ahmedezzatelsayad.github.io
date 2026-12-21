@@ -77,6 +77,18 @@
     saveCart(c);
     toast("انضاف «" + name + "» للسلة");
     track("AddToCart", { value: +price * n, content_ids: [sku], content_name: name, num_items: n });
+    revealShipNudge();
+  }
+
+  /* على صفحة المنتج: نطلة الشحن المجاني تظهر بعد الإضافة */
+  function revealShipNudge() {
+    var n = $("[data-ship-nudge]");
+    if (!n) return;
+    n.hidden = false;
+    n.classList.add("on");
+    paintShipbar(cartSubtotal());
+    var a = $("[data-ship-nudge] a");
+    if (a) a.focus({ preventScroll: true });
   }
 
   document.addEventListener("click", function (e) {
