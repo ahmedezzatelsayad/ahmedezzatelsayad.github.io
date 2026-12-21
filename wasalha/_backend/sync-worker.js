@@ -29,6 +29,16 @@ export default {
       const res = await runSync(env, 'manual');
       return json(res, res.ok ? 200 : 500);
     }
+    if (url.pathname === '/health') {
+      // فحص قراءة فقط: بيدخل على KSA Drop ويعدّ المنتجات — مش بيكتب ولا بيعمل commit
+      try {
+        const cookie = await portalLogin(env);
+        const rows = await fetchProducts(cookie);
+        return json({ ok: true, products: rows.length, sample: rows.slice(0, 2).map((r) => ({ sku: r.sku, stock: r.stock, price: r.price })) });
+      } catch (err) {
+        return json({ ok: false, error: String(err && err.message ? err.message : err) }, 500);
+      }
+    }
     if (url.pathname === '/runs') {
       const { results } = await env.DB.prepare(
         'SELECT * FROM sync_runs ORDER BY id DESC LIMIT 20').all();
