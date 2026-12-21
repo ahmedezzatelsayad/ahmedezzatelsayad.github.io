@@ -39,6 +39,72 @@ def ad_floor(C, price_guess):
     return C + fixed + AD + RET * R2 + MIN2
 
 
+def floor_price(p):
+    """Lowest retail price that still clears the shipping-aware floor."""
+    P = p.get('price') or 0
+    fixed = SHIP_SMALL if P < FREE_AT else SHIP_LARGE
+    return (p.get('C') or 0) + fixed + RET * R1 + MIN1
+
+
+def headroom(p):
+    return max(0.0, (p.get('price') or 0) - floor_price(p))
+
+
+def bundle_off(p, n):
+    """Biggest whole-percent discount on an n-unit bundle that still nets >= MIN1 at 25% returns."""
+    P, C = p.get('price'), p.get('C')
+    if not P or C is None:
+        return 0
+    best = 0
+    for d in (4, 5, 6, 8, 10, 12):
+        rev = n * P * (1 - d / 100.0)
+        fixed = SHIP_SMALL if rev < FREE_AT else SHIP_LARGE
+        if (1 - R1) * (rev - n * C) - fixed - RET * R1 >= MIN1:
+            best = d
+    return best
+
+
+def commerce(p):
+    out = {'bundles': [], 'maxoff': int(headroom(p))}
+    for n in (2, 3):
+        d = bundle_off(p, n)
+        if d >= 4:
+            out['bundles'].append({'n': n, 'off': d})
+    return out
+
+
+def pick_bump(p, pool, depth=0):
+    """A margin-safe add-on from the same category, offered at a real discount."""
+    cands = [x for x in pool if x['key'] != p['key'] and x['cat2'] == p['cat2'] and headroom(x) >= 20]
+    if not cands:
+        cands = [x for x in pool if x['key'] != p['key'] and headroom(x) >= 20]
+    if not cands:
+        return None
+    for x in sorted(cands, key=lambda q: q['price']):
+        bp = int(max(floor_price(x), x['price'] - 20))
+        if 29 <= bp < x['price']:
+            return {'key': x['key'], 'sku': x['sku'], 'name': x['name'], 'price': bp,
+                    'was': int(x['price']), 'img': img_url(x, depth)}
+    return None
+
+
+AR = {'1': '١', '2': '٢', '3': '٣', '4': '٤'}
+
+
+def ship_progress(total=0, depth=0):
+    left = max(0, int(round(FREE_AT - total)))
+    if left == 0:
+        head = 'توصيلك <b>مجاني</b> — وصلت للحد الأدنى'
+    else:
+        head = 'فاضل لك <b data-left>%d</b> ريال وتوصيلك <b>مجاني</b>' % left
+    pct = min(100, int(round(total / FREE_AT * 100))) if total else 0
+    return ('<div class="shipbar" data-shipbar data-free-at="%d" data-total="%s">'
+            '<div class="shipbar-top" data-shipbar-text>%s</div>'
+            '<div class="shipbar-track"><span data-shipbar-fill style="width:%d%%"></span></div>'
+            '<div class="shipbar-sub">الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div></div>'
+            % (int(FREE_AT), total, head, pct))
+
+
 LADDER = [39,45,49,55,59,65,69,75,79,85,89,95,99,105,109,115,119,125,129,135,139,145,149,159,169,179,189,199,219,239,259,279,299,329,349,379,399,449,499,549,599,699,799]
 
 
@@ -75,7 +141,7 @@ def decide(p):
 
 CATMAP = {
     'عطور': 'عطور', 'ساعات': 'ساعات', 'إلكترونيات': 'إلكترونيات', 'صوت وسماعات': 'إلكترونيات',
-    'سيارة': 'سيارة', 'مطبخ': 'مطبخ', 'منزل': 'أدوات', 'منتجات متنوعة': 'أدوات',
+    'سيارة': 'سيارة', 'مطبخ': 'مطبخ', 'مطبوخ': 'مطبخ', 'منزل': 'أدوات', 'منتجات متنوعة': 'أدوات',
     'عناية شخصية': 'صحة وجمال', 'أطفال ولعب': 'أطفال',
 }
 CATS = [('عطور', 'perfumes'), ('ساعات', 'watches'), ('إلكترونيات', 'electronics'), ('سيارة', 'car'),
@@ -101,6 +167,7 @@ for _e in EXTRA:
         products[i].update({k: _e[k] for k in ('price', 'decision', 'reason', 'comp', 'C', 'imgfile', 'name') if _e.get(k)})
 
 for p in products:
+    p['key'] = (p.get('key') or '').lstrip("'").strip()
     p['cat2'] = CATMAP.get(p['cat']) or (p['cat'] if p['cat'] in CATSLUG else 'أدوات')
     if p.get('price') is None:
         d, r, pr = decide(p)
@@ -197,9 +264,16 @@ def e(s):
 
 
 def img_url(p, depth=0):
-    if not p.get('imgfile'):
+    f = p.get('imgfile')
+    if not f:
+        base = (p.get('img') or p.get('sku') or '').strip().lower()
+        if base:
+            f = base + '.webp'
+    if not f:
         return ''
-    return ('../' if depth else '') + 'assets/img/' + p['imgfile']
+    if not os.path.exists(os.path.join(OUT, 'assets', 'img', f)):
+        return ''
+    return ('../' if depth else '') + 'assets/img/' + f
 
 
 def discount(p):
@@ -231,7 +305,7 @@ def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=No
         "@context": "https://schema.org", "@type": "Organization",
         "name": "وصلها", "alternateName": "Wassalha Store", "url": SITE,
         "logo": SITE + "assets/logo.svg", "image": SITE + "assets/og.png",
-        "description": "متجر سعودي للمنتجات العملية بتوصيل مجاني ودفع عند الاستلام.",
+        "description": "متجر سعودي للمنتجات العملية بشحن ١٩ ريال (مجاني من ١٤٩ ريال) ودفع عند الاستلام.",
         "areaServed": {"@type": "Country", "name": "SA"},
         "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support",
                           "url": SITE + "contact.html", "availableLanguage": ["ar", "en"]}],
@@ -260,7 +334,7 @@ def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=No
 <link rel="stylesheet" href="{pre}assets/style.css?v={CSSV}">
 {schema_html}{extra_head}</head>
 <body class="{'has-sticky' if depth else ''}">
-<div class="topbar">توصيل <b>مجاني</b> لكل مدن المملكة<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</div>
+<div class="topbar">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</div>
 '''
 
 
@@ -291,7 +365,7 @@ def footer(depth=0):
 <div class="footer-in">
 <div>
 <a class="logo" href="{pre}index.html" style="color:#fff">{LOGO_INLINE}</a>
-<p>متجر سعودي يوصّل منتجات عملية مختارة بعناية، بتوصيل مجاني ودفع عند الاستلام في كل مدن المملكة.</p>
+<p>متجر سعودي يوصّل منتجات عملية مختارة بعناية، بشحن ١٩ ريال مجاني على الطلبات من ١٤٩ ريال، والدفع عند الاستلام في كل مدن المملكة.</p>
 </div>
 <div><h4>تسوّق</h4><ul>
 <li><a href="{pre}index.html#products">كل المنتجات</a></li>
@@ -312,8 +386,17 @@ def footer(depth=0):
 <span class="cod-badge" style="background:rgba(255,255,255,.08);color:#DFF0EA">{ICONS['cash']} الدفع عند الاستلام متاح على كل الطلبات</span>
 <span style="font-size:.85rem;color:#A9C6BC">للتواصل: <a href="mailto:ahmedezzatelsayad@gmail.com" style="color:#fff" dir="ltr">ahmedezzatelsayad@gmail.com</a></span>
 </div>
-<div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · توصيل مجاني داخل المملكة العربية السعودية</div>
+<div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال داخل المملكة العربية السعودية</div>
 </div></footer>
+<div class="exit-modal" data-exit-modal hidden>
+<div class="exit-card">
+<button class="exit-x" data-exit-close aria-label="إغلاق">×</button>
+<h3>لحظة — الشحن علينا</h3>
+<p>خد كود <b dir="ltr">SHIP19</b> يشيل عنك الـ١٩ ريال حق الشحن على الطلب ده.</p>
+<button type="button" class="btn" data-copy="SHIP19">انسخ الكود</button>
+<p class="exit-fine">الكود لمرة واحدة، وصالح ٦٠ دقيقة من دلوقتي.</p>
+</div>
+</div>
 <script src="{pre}assets/app.js?v={JSV}" defer></script>
 </body>
 </html>
@@ -359,9 +442,9 @@ def card(p, depth=0):
     return f'''<article class="card" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
 <a href="{pre}p/{p['key']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
 <div class="body">
-<span class="cat">{e(p['cat'])}</span>
+<span class="cat">{e(p['cat2'])}</span>
 <h3><a href="{pre}p/{p['key']}.html">{e(p['name'])}</a></h3>
-<div class="meta"><span>توصيل مجاني</span><span>·</span><span>دفع عند الاستلام</span></div>
+<div class="meta"><span>توصيل مجاني من ١٤٩</span><span>·</span><span>دفع عند الاستلام</span></div>
 <div class="foot">{price_html}<div class="actions">{action}</div></div>
 </div></article>'''
 
@@ -374,8 +457,8 @@ def soon_card(p, depth=0):
 
 
 FAQ = [
-    ('كم مدة التوصيل؟ وهل هو مجاني فعلًا؟',
-     'التوصيل مجاني لكل مدن المملكة بدون حد أدنى. بعد ما نتصل فيك ونأكد الطلب، يوصلك عادة خلال ٢–٥ أيام عمل حسب مدينتك، وبنبلغك بأي تحديث.'),
+    ('كم مدة التوصيل؟ وكم رسوم الشحن؟',
+     'الشحن ١٩ ريال على الطلبات الأقل من ١٤٩ ريال، ومجاني تمامًا على الطلبات من ١٤٩ ريال وأعلى. رسوم الشحن تظهر لك صريحة في صفحة المنتج وفي السلة قبل ما تأكد الطلب، وما فيه أي مبلغ يتضاف بعد كده. بعد ما نتصل فيك ونأكد الطلب، يوصلك عادة خلال ٢–٥ أيام عمل حسب مدينتك.'),
     ('كيف أدفع؟',
      'الدفع عند الاستلام نقدًا أو بالطريقة المتاحة لدى مندوب التوصيل. ما تحتاج تدفع أي مبلغ مقدمًا وقت الطلب.'),
     ('هل أقدر أسترجع المنتج؟',
@@ -399,7 +482,7 @@ def faq_block():
 
 def trust_block():
     items = [
-        ('truck', 'توصيل مجاني', 'لكل مدن المملكة بدون حد أدنى.'),
+        ('truck', 'توصيل مجاني من ١٤٩', '١٩ ريال على الطلبات الأقل — يظهر في السلة قبل الدفع.'),
         ('cash', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك طلبك.'),
         ('back', 'استرجاع ١٤ يوم', 'استرجاع أو استبدال بدون تعقيد.'),
         ('shield', 'فحص قبل الشحن', 'نفحص كل طلب قبل التغليف.'),
@@ -446,7 +529,7 @@ def build_home():
 <a class="btn ghost" href="#products">تصفح المنتجات</a>
 </div>
 <div class="hero-points">
-<span>{ICONS['truck']} توصيل مجاني</span>
+<span>{ICONS['truck']} توصيل مجاني من ١٤٩</span>
 <span>{ICONS['cash']} الدفع عند الاستلام</span>
 <span>{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
@@ -522,8 +605,31 @@ def build_product(p):
     live_p = p['decision'] == 'SELL'
     specs = [(k, v) for k, v in p['specs'] if k != 'السعر']
     specs_html = ''.join(f'<tr><th>{e(k)}</th><td>{e(v)}</td></tr>' for k, v in specs)
-    specs_html += '<tr><th>التوصيل</th><td>مجاني لكل مدن المملكة</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr>'
+    specs_html += '<tr><th>الشحن</th><td>١٩ ريال — مجاني على الطلبات من ١٤٩ ريال</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr>'
     img = img_url(p, 1)
+    com = commerce(p)
+    bundle_attr = ''
+    bundle_ui = ''
+    if live_p and com['bundles']:
+        btns = ['<button type="button" class="bundle on" data-bn="1"><span>قطعة واحدة</span><em>%d ريال</em></button>' % p['price']]
+        for b in com['bundles']:
+            tot = int(p['price'] * b['n'])
+            newtot = int(round(tot * (1 - b['off'] / 100.0)))
+            note = 'شحن مجاني' if newtot >= FREE_AT else 'يوصلك في نفس الشحنة'
+            btns.append('<button type="button" class="bundle" data-bn="%d"><span>%s قطع — وفّر %d٪</span>'
+                        '<em>%d ريال <s>%d</s></em><i>%s</i></button>'
+                        % (b['n'], AR[str(b['n'])], b['off'], newtot, tot, note))
+        bundle_attr = " data-bundles='%s'" % json.dumps(com['bundles'])
+        bundle_ui = ('<div class="bundles" data-bundle-picker><b>اختار الكمية ووفّر</b>%s</div>' % ''.join(btns))
+    bump = pick_bump(p, live, 1) if live_p else None
+    bump_ui = ''
+    if bump:
+        bump_ui = ('<label class="bump"><input type="checkbox" name="bump" data-bump-price="%d" data-bump-sku="%s" data-bump-name="%s">'
+                   '<img src="%s" alt="" width="64" height="64"><span><b>ضيف «%s» بـ %d ريال</b>'
+                   '<em>بدل %d ريال — يوصلك في نفس الطلب</em></span></label>'
+                   % (bump['price'], e(bump['sku']), e(bump['name']), bump['img'],
+                      e(bump['name']), bump['price'], bump['was']))
+    cross = [x for x in live if x['key'] != p['key'] and x['cat2'] == p['cat2']][:3]
     related = [x for x in live if x['key'] != p['key']][:3]
     if len(related) < 3:
         related += [x for x in soon if x['key'] != p['key']][:3 - len(related)]
@@ -533,23 +639,26 @@ def build_product(p):
 <div class="order-box" id="order">
 <h2>اطلب الآن — الدفع عند الاستلام</h2>
 <p class="hint">٣ خانات بس: اسمك، جوالك، وعنوانك. بنتصل فيك للتأكيد قبل الشحن.</p>
-<form data-order-form data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-track-href="../track.html" novalidate>
+{ship_progress(p['price'], 1)}
+{bundle_ui}
+<form data-order-form data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}"{bundle_attr} data-track-href="../track.html" data-thanks-href="../thanks.html" novalidate>
 <div class="f-row">
 <div class="field"><label for="f-name">الاسم الكامل *</label><input id="f-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="f-phone">رقم الجوال *</label><input id="f-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
 </div>
 <div class="f-row">
-<div class="field"><label for="f-city">المدينة *</label><input id="f-city" name="city" placeholder="مثال: الرياض"><span class="err">فضلًا أدخل المدينة.</span></div>
-<div class="field"><label>الكمية</label><div class="qty"><button type="button" data-step="down" aria-label="إنقاص">−</button><input name="qty" value="1" inputmode="numeric" aria-label="الكمية"><button type="button" data-step="up" aria-label="زيادة">+</button></div></div>
+<div class="field"><label for="f-address">المدينة والعنوان *</label><input id="f-address" name="address" autocomplete="street-address" placeholder="الرياض، الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل المدينة والحي والشارع.</span></div>
+<div class="field" style="max-width:120px"><label>الكمية</label><div class="qty"><button type="button" data-step="down" aria-label="إنقاص">−</button><input name="qty" value="1" inputmode="numeric" aria-label="الكمية"><button type="button" data-step="up" aria-label="زيادة">+</button></div></div>
 </div>
-<div class="field"><label for="f-address">العنوان بالتفصيل *</label><input id="f-address" name="address" autocomplete="street-address" placeholder="الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل عنوانًا واضحًا للتوصيل.</span></div>
 <div class="field"><label for="f-coupon">كوبون الخصم (اختياري)</label><input id="f-coupon" name="coupon" placeholder="أدخل كود الخصم إن وجد" dir="ltr" style="text-align:right"><span class="coupon-msg"></span></div>
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
+<div class="row" data-bundle-row style="display:none"><span>خصم الباقة</span><span data-bundle-discount></span></div>
 <div class="row" data-discount-row style="display:none"><span>خصم الكوبون</span><span data-discount></span></div>
 <div class="row"><span>الشحن</span><span class="free" data-shipping>مجاني</span></div>
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
+{bump_ui}
 <button type="submit" class="btn block" data-label="اطلب الآن — الدفع عند الاستلام" style="margin-top:14px">اطلب الآن — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
 <div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
@@ -586,13 +695,13 @@ def build_product(p):
 <nav class="crumb"><a href="../index.html">الرئيسية</a><span class="sep">›</span><a href="../index.html#products">{e(p['cat'])}</a><span class="sep">›</span><span>{e(p['name'])}</span></nav>
 <div class="p-hero" data-view-content data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}">
 <div class="p-info">
-<span class="cat">{e(p['cat'])}</span>
+<span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
 {price_html}
 {stock}
 <div class="perks">
-<span class="perk">{ICONS['truck']} توصيل مجاني</span>
+<span class="perk">{ICONS['truck']} توصيل مجاني من ١٤٩</span>
 <span class="perk">{ICONS['cash']} الدفع عند الاستلام</span>
 <span class="perk">{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
@@ -607,6 +716,8 @@ def build_product(p):
 <section class="block tight"><div class="sec-head"><h2>الضمان والاسترجاع</h2></div>{trust_block()}</section>
 
 <section class="block tight"><div style="max-width:820px"><div class="sec-head"><h2>أسئلة شائعة</h2></div>{faq_block()}</div></section>
+
+{('<section class="block tight"><div class="sec-head"><div><h2>اشتري معاه</h2><p>منتجات من نفس القسم بتكمّل طلبك.</p></div></div><div class="grid">' + ''.join(card(x, 1) for x in cross) + '</div></section>') if cross else ''}
 
 <section class="block tight"><div class="sec-head"><h2>قد يعجبك أيضًا</h2></div>
 <div class="grid">{''.join(card(x, 1) for x in related)}</div></section>
@@ -626,11 +737,21 @@ def build_product(p):
 
 # ================================================================ cart
 def build_cart():
+    cart_bump_ui = ''
+    _c = [x for x in live if headroom(x) >= 20]
+    if _c:
+        _b = pick_bump(_c[0], live, 0)
+        if _b:
+            cart_bump_ui = ('<label class="bump"><input type="checkbox" name="bump" data-bump-price="%d" data-bump-sku="%s" data-bump-name="%s">'
+                            '<img src="%s" alt="" width="64" height="64"><span><b>ضيف «%s» بـ %d ريال</b>'
+                            '<em>بدل %d ريال — يوصلك في نفس الطلب</em></span></label>'
+                            % (_b['price'], e(_b['sku']), e(_b['name']), _b['img'], e(_b['name']), _b['price'], _b['was']))
     body = f'''
 <div class="wrap">
-<div class="sec-head" style="padding-top:28px"><div><h1 style="font-size:1.6rem">سلة التسوق</h1><p>التوصيل مجاني، والدفع عند الاستلام.</p></div></div>
+<div class="sec-head" style="padding-top:28px"><div><h1 style="font-size:1.6rem">سلة التسوق</h1><p>الشحن ١٩ ريال، ومجاني على الطلبات من ١٤٩ ريال. الدفع عند الاستلام.</p></div></div>
 <div class="layout-2">
 <div>
+{ship_progress(0)}
 <div class="cart-list" data-cart-list></div>
 </div>
 <div class="order-box" data-cart-totals>
@@ -639,17 +760,15 @@ def build_cart():
 <form data-cart-form novalidate>
 <div class="field"><label for="c-name">الاسم الكامل *</label><input id="c-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="c-phone">رقم الجوال *</label><input id="c-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
-<div class="f-row">
-<div class="field"><label for="c-city">المدينة *</label><input id="c-city" name="city" placeholder="مثال: الرياض"><span class="err">فضلًا أدخل المدينة.</span></div>
+<div class="field"><label for="c-address">المدينة والعنوان *</label><input id="c-address" name="address" autocomplete="street-address" placeholder="الرياض، الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل المدينة والحي والشارع.</span></div>
 <div class="field"><label for="c-coupon">كوبون الخصم</label><input id="c-coupon" name="coupon" placeholder="اختياري" dir="ltr" style="text-align:right"></div>
-</div>
-<div class="field"><label for="c-address">العنوان بالتفصيل *</label><input id="c-address" name="address" autocomplete="street-address" placeholder="الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل عنوانًا واضحًا للتوصيل.</span></div>
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
 <div class="row" data-discount-row style="display:none"><span>خصم الكوبون</span><span data-discount></span></div>
 <div class="row"><span>الشحن</span><span class="free" data-shipping>مجاني</span></div>
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
+{cart_bump_ui}
 <button type="submit" class="btn block" data-label="تأكيد الطلب — الدفع عند الاستلام" style="margin-top:14px">تأكيد الطلب — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
 <div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
@@ -712,10 +831,19 @@ def build_contact():
     open(os.path.join(OUT, 'contact.html'), 'w', encoding='utf-8').write(out)
 
 
+SHIP_FIX = [
+    ('توصيل مجاني لجميع مدن المملكة العربية السعودية، دون حد أدنى لقيمة الطلب، والسعر اللي تشوفه في صفحة المنتج هو اللي تدفعه عند الاستلام بعد خصم الكوبون إن وجد.',
+     'الشحن ١٩ ريال على الطلبات الأقل من ١٤٩ ريال، ومجاني على الطلبات من ١٤٩ ريال وأعلى. رسوم الشحن تظهر لك صريحة في صفحة المنتج وفي السلة قبل تأكيد الطلب، والإجمالي اللي تشوفه هو اللي تدفعه عند الاستلام بعد خصم الكوبون إن وجد.'),
+    ('توصيل مجاني', 'شحن ١٩ ريال — ومجاني من ١٤٩ ريال'),
+]
+
+
 def build_policy(name):
     old = open('/workspace/old-wasalha/' + name, encoding='utf-8').read()
     m = re.search(r'<main>(.*)</main>', old, re.S)
     inner = m.group(1) if m else ''
+    for a, b in SHIP_FIX:
+        inner = inner.replace(a, b)
     inner = inner.replace('class="block prose"', 'class="block prose"').replace('<div class="wrap">', '<div class="wrap">')
     title, active, doc_title = POLICY[name]
     out = head(doc_title, title + ' — وصلها', name, 0)
@@ -746,8 +874,29 @@ def build_category(name, slug):
 
 
 # ================================================================ extras
+def build_thanks():
+    body = '''
+<div class="wrap"><div class="thanks">
+<div class="thanks-mark">✓</div>
+<h1>تم استلام طلبك</h1>
+<p class="thanks-code">رقم الطلب: <b dir="ltr" data-thanks-code>—</b></p>
+<p>بنتصل فيك على نفس الرقم للتأكيد قبل الشحن، والدفع عند الاستلام.</p>
+<div class="thanks-offer" data-thanks-offer hidden>
+<b>هدية لطلبك الجاي</b>
+<p>كود <b dir="ltr">SHIP19</b> يشيل عنك الشحن على طلبك الجاي، <span data-thanks-left>٤٨</span> ساعة من الآن.</p>
+<button type="button" class="btn ghost" data-copy="SHIP19">انسخ الكود</button>
+</div>
+<div class="thanks-actions"><a class="btn" href="index.html#products">كمّل تسوّق</a>
+<a class="btn ghost" href="track.html">تتبع طلبك</a></div>
+</div></div>
+'''
+    out = head('تم استلام طلبك | وصلها', 'طلبك وصل وصلها وبنكلمك للتأكيد قبل الشحن.', 'thanks.html', 0)
+    out += header(0, '') + '<main>' + body + '</main>' + footer(0)
+    open(os.path.join(OUT, 'thanks.html'), 'w', encoding='utf-8').write(out)
+
+
 def build_sitemap():
-    urls = ['', 'cart.html', 'track.html', 'contact.html', 'privacy.html', 'terms.html', 'returns.html', 'shipping.html']
+    urls = ['', 'cart.html', 'thanks.html', 'track.html', 'contact.html', 'privacy.html', 'terms.html', 'returns.html', 'shipping.html']
     urls += ['c/' + slug + '.html' for _n, slug in CATS]
     urls += ['p/' + p['key'] + '.html' for p in live]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -764,7 +913,7 @@ def build_sitemap():
     for p in live:
         llms.append(f'- [{p["name"]}]({SITE}p/{p["key"]}.html) — {p["price"]:.0f} ريال، توصيل مجاني، دفع عند الاستلام')
     llms += ['', '## معلومات المتجر', '',
-             '- التوصيل: مجاني لكل مدن المملكة، ٢–٥ أيام عمل.',
+             '- الشحن: ١٩ ريال على الطلبات الأقل من ١٤٩ ريال، ومجاني من ١٤٩ ريال وأعلى، ٢–٥ أيام عمل.',
              '- الدفع: عند الاستلام (COD) — لا دفع مقدم.',
              '- الاسترجاع: ١٤ يومًا من الاستلام للمنتج بحالته الأصلية.',
              f'- التواصل: {SITE}contact.html', '']
@@ -782,6 +931,7 @@ def main():
         build_product(p)
     build_cart()
     build_track()
+    build_thanks()
     for name in POLICY:
         if name == 'contact.html':
             build_contact()

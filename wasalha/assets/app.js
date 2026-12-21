@@ -1,18 +1,18 @@
 /* وصلها — storefront app
-   cart · quick order · search · tracking (GA4 / Meta / TikTok, shared event_id) */
+   cart · quick order · bundles · free-shipping nudge · coupons · tracking */
 (function () {
   "use strict";
 
   var ORDER_URL = "https://agency-backend.awn-chat-eg.workers.dev/api/agency/chat-order";
   var TRACK_URL = (window.WASALHA_TRACK_URL || "");
-  var COUPONS = { WASALHA10: 10, WELCOME15: 15 };
   var CURRENCY = "SAR";
+  var FREE_AT = 149, SHIP = 19;
+  /* كوبونات آمنة على الهامش: شحن مجاني بس — مفيش نسب مئوية بتاكل الربح */
+  var COUPONS = { SHIP19: { type: "ship", msg: "تم تطبيق الشحن المجاني — وفّرت ١٩ ريال." } };
 
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
-  function fmt(n) {
-    return (Math.round(n * 100) / 100).toLocaleString("ar-SA-u-nu-latn", { maximumFractionDigits: 2 });
-  }
+  function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("ar-SA-u-nu-latn", { maximumFractionDigits: 2 }); }
   function store(k, v) {
     try {
       if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null");
@@ -28,46 +28,34 @@
 
   /* ---------- tracking ---------- */
   var CFG = window.WASALHA_CONFIG || {};
-  function newEventId() {
-    return "wsh_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
-  }
+  function newEventId() { return "wsh_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10); }
   function track(name, params) {
     params = params || {};
     var payload = {
-      event_name: name,
-      event_id: params.event_id || newEventId(),
-      currency: CURRENCY,
-      value: Number(params.value || 0),
-      content_ids: params.content_ids || [],
-      content_name: params.content_name || "",
-      num_items: params.num_items || 1
+      event_name: name, event_id: params.event_id || newEventId(), currency: CURRENCY,
+      value: Number(params.value || 0), content_ids: params.content_ids || [],
+      content_name: params.content_name || "", num_items: params.num_items || 1
     };
     try { if (window.gtag && CFG.ga4) window.gtag("event", name, payload); } catch (e) {}
     try {
       if (window.fbq && CFG.meta_pixel) {
-        var fbNames = { ViewContent: "ViewContent", AddToCart: "AddToCart", InitiateCheckout: "InitiateCheckout", Purchase: "Purchase" };
-        window.fbq("track", fbNames[name] || name, {
-          value: payload.value, currency: CURRENCY,
-          content_ids: payload.content_ids, content_name: payload.content_name,
-          content_type: "product", num_items: payload.num_items
+        window.fbq("track", name, {
+          value: payload.value, currency: CURRENCY, content_ids: payload.content_ids,
+          content_name: payload.content_name, content_type: "product", num_items: payload.num_items
         }, { eventID: payload.event_id });
       }
     } catch (e) {}
     try {
       if (window.ttq && CFG.tiktok_pixel) {
         window.ttq.track(name, {
-          value: payload.value, currency: CURRENCY,
-          content_id: payload.content_ids[0] || "", content_type: "product",
-          quantity: payload.num_items
+          value: payload.value, currency: CURRENCY, content_id: payload.content_ids[0] || "",
+          content_type: "product", quantity: payload.num_items
         }, { event_id: payload.event_id });
       }
     } catch (e) {}
     if (TRACK_URL) {
       try {
-        fetch(TRACK_URL, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload), keepalive: true
-        }).catch(function () {});
+        fetch(TRACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true }).catch(function () {});
       } catch (e) {}
     }
     return payload.event_id;
@@ -77,33 +65,34 @@
   /* ---------- cart ---------- */
   function cart() { return store("wasalha_cart") || []; }
   function saveCart(c) { store("wasalha_cart", c); paintCartCount(); }
+  function cartSubtotal(c) { return (c || cart()).reduce(function (a, i) { return a + i.price * i.qty; }, 0); }
   function paintCartCount() {
     var n = cart().reduce(function (a, i) { return a + i.qty; }, 0);
     $$(".cart-count").forEach(function (el) { el.textContent = n; el.style.display = n ? "grid" : "none"; });
   }
-  function addToCart(sku, name, price, img, cat) {
-    var c = cart(), f = c.filter(function (i) { return i.sku === sku; })[0];
-    if (f) f.qty++;
-    else c.push({ sku: sku, name: name, price: +price, qty: 1, img: img || "", cat: cat || "" });
+  function addToCart(sku, name, price, img, cat, qty) {
+    var c = cart(), f = c.filter(function (i) { return i.sku === sku; })[0], n = qty || 1;
+    if (f) f.qty += n;
+    else c.push({ sku: sku, name: name, price: +price, qty: n, img: img || "", cat: cat || "" });
     saveCart(c);
     toast("انضاف «" + name + "» للسلة");
-    track("AddToCart", { value: +price, content_ids: [sku], content_name: name, num_items: 1 });
+    track("AddToCart", { value: +price * n, content_ids: [sku], content_name: name, num_items: n });
   }
 
   document.addEventListener("click", function (e) {
     var add = e.target.closest("[data-add]");
-    if (add) {
-      addToCart(add.dataset.sku, add.dataset.name, add.dataset.price, add.dataset.img, add.dataset.cat);
-      return;
-    }
+    if (add) { addToCart(add.dataset.sku, add.dataset.name, add.dataset.price, add.dataset.img, add.dataset.cat); return; }
     var cp = e.target.closest("[data-copy]");
     if (cp) {
       if (navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy);
       toast("اننسخ الكوبون: " + cp.dataset.copy);
+      grantCoupon(cp.dataset.copy, cp.dataset.copy === "SHIP19" ? 60 : 60);
       return;
     }
     var bg = e.target.closest(".burger");
     if (bg) { var nav = $("nav.main"); if (nav) nav.classList.toggle("open"); }
+    var x = e.target.closest("[data-exit-close]");
+    if (x || e.target.classList.contains("exit-modal")) closeExit();
   });
 
   /* ---------- search + filter ---------- */
@@ -130,33 +119,68 @@
     apply();
   }
 
-  /* ---------- coupons ---------- */
+  /* ---------- coupons (margin-safe, real expiry) ---------- */
+  function grants() { return store("wasalha_coupons") || {}; }
+  function grantCoupon(code, minutes) {
+    var g = grants(); g[code] = Date.now() + minutes * 60000; store("wasalha_coupons", g);
+  }
   function couponCheck(code) {
     code = (code || "").trim().toUpperCase();
-    if (!code) return { ok: true, pct: 0, code: "" };
-    if (!COUPONS[code]) return { ok: false, msg: "الكوبون غير صحيح، تأكد من الرمز وحاول مرة ثانية." };
-    if (code === "WELCOME15" && (store("wasalha_orders") || []).length > 0)
-      return { ok: false, msg: "كوبون WELCOME15 لأول طلب فقط، وعندك طلب سابق مسجل على هذا الجهاز." };
-    return { ok: true, pct: COUPONS[code], code: code, msg: "تم تطبيق خصم " + COUPONS[code] + "٪ بنجاح." };
+    if (!code) return { ok: true, type: "none", code: "" };
+    var def = COUPONS[code];
+    if (!def) return { ok: false, msg: "الكوبون غير صحيح، تأكد من الرمز." };
+    var exp = grants()[code];
+    if (!exp) return { ok: false, msg: "الكود ده محتاج تفعيله من العرض اللي ظهر لك، أو انتهت صلاحيته." };
+    if (Date.now() > exp) return { ok: false, msg: "انتهت صلاحية الكود. تقدر تطلبه تاني من صفحة المنتج." };
+    return { ok: true, type: def.type, code: code, msg: def.msg };
   }
-  function paintTotals(box, subtotal, couponCode) {
-    var chk = couponCheck(couponCode),
-        discount = chk.ok ? subtotal * chk.pct / 100 : 0,
-        ship = subtotal >= 149 ? 0 : 19,
-        grand = subtotal - discount + ship;
+
+  /* ---------- totals ---------- */
+  function computeTotals(subtotal, couponCode, bundleOff, bumpTotal) {
+    var sub = subtotal + (bumpTotal || 0);
+    var chk = couponCheck(couponCode);
+    var bdisc = bundleOff ? Math.round(subtotal * bundleOff) / 100 : 0;
+    var ship = sub >= FREE_AT ? 0 : SHIP;
+    var cdisc = 0;
+    if (chk.ok && chk.type === "ship") ship = 0;
+    var grand = Math.max(0, sub - bdisc - cdisc) + ship;
+    return { chk: chk, bdisc: bdisc, cdisc: cdisc, ship: ship, sub: sub, grand: grand };
+  }
+
+  function paintTotals(box, subtotal, couponCode, bundleOff, bumpTotal) {
+    var t = computeTotals(subtotal, couponCode, bundleOff, bumpTotal);
     var set = function (sel, val) { var el = $(sel, box); if (el) el.textContent = val; };
-    set("[data-subtotal]", fmt(subtotal) + " ريال");
-    set("[data-discount]", "− " + fmt(discount) + " ريال");
-    set("[data-grand]", fmt(grand) + " ريال");
+    set("[data-subtotal]", fmt(t.sub) + " ريال");
+    set("[data-bundle-discount]", "− " + fmt(t.bdisc) + " ريال");
+    set("[data-discount]", t.chk.type === "ship" ? "شحن مجاني" : "− " + fmt(t.cdisc) + " ريال");
+    set("[data-grand]", fmt(t.grand) + " ريال");
     var shipEl = $("[data-shipping]", box);
-    if (shipEl) { shipEl.textContent = ship ? fmt(ship) + " ريال" : "مجاني"; shipEl.className = ship ? "" : "free"; }
-    var drow = $("[data-discount-row]", box); if (drow) drow.style.display = discount > 0 ? "flex" : "none";
+    if (shipEl) { shipEl.textContent = t.ship ? fmt(t.ship) + " ريال" : "مجاني"; shipEl.className = t.ship ? "" : "free"; }
+    var brow = $("[data-bundle-row]", box); if (brow) brow.style.display = t.bdisc > 0 ? "flex" : "none";
+    var drow = $("[data-discount-row]", box); if (drow) drow.style.display = (t.chk.ok && t.chk.type !== "none") ? "flex" : "none";
     var msg = $(".coupon-msg", box);
     if (msg) {
-      if (couponCode && couponCode.trim()) { msg.textContent = chk.msg || ""; msg.className = "coupon-msg " + (chk.ok ? "ok" : "bad"); }
+      if (couponCode && couponCode.trim()) { msg.textContent = t.chk.msg || ""; msg.className = "coupon-msg " + (t.chk.ok ? "ok" : "bad"); }
       else { msg.className = "coupon-msg"; msg.textContent = ""; }
     }
-    return { chk: chk, discount: discount, grand: grand };
+    paintShipbar(t.sub, box);
+    return t;
+  }
+
+  /* ---------- free-shipping progress ---------- */
+  function paintShipbar(total, scope) {
+    $$("[data-shipbar]", scope || document).forEach(function (bar) {
+      var left = Math.max(0, Math.round(FREE_AT - total));
+      var pct = Math.max(0, Math.min(100, Math.round(total / FREE_AT * 100)));
+      var txt = $("[data-shipbar-text]", bar), fill = $("[data-shipbar-fill]", bar);
+      if (txt) {
+        txt.innerHTML = left === 0
+          ? 'توصيلك <b>مجاني</b> — وصلت للحد الأدنى ✓'
+          : 'فاضل لك <b>' + fmt(left) + '</b> ريال وتوصيلك <b>مجاني</b>';
+      }
+      if (fill) fill.style.width = pct + "%";
+      bar.classList.toggle("done", left === 0);
+    });
   }
 
   /* ---------- qty steppers ---------- */
@@ -191,11 +215,11 @@
     }
     check("name", function (v) { return v.length >= 3; });
     check("phone", function (v) { return /^05\d{8}$/.test(normPhone(v)); });
-    check("city", function (v) { return v.length >= 2; });
-    check("address", function (v) { return v.length >= 5; });
+    check("address", function (v) { return v.length >= 8; });
     return ok;
   }
   function saveOrder(o) { var all = store("wasalha_orders") || []; all.unshift(o); store("wasalha_orders", all); }
+  function cityOf(addr) { return (addr || "").split(/[،,]/)[0].trim().slice(0, 40); }
 
   function submitOrder(form, payload, orderRecord, onDone) {
     var btn = $("[type=submit]", form), msg = $(".form-msg", form);
@@ -210,17 +234,14 @@
           orderRecord.status = "تم استلام الطلب";
           orderRecord.date = new Date().toISOString();
           saveOrder(orderRecord);
-          msg.className = "form-msg ok";
-          msg.innerHTML = "تم استلام طلبك. رقم الطلب: <b dir=\"ltr\">" + res.body.code + "</b><br>" +
-            "بنتصل فيك للتأكيد قبل الشحن، والدفع عند الاستلام. " +
-            "<a href=\"" + (form.dataset.trackHref || "track.html") + "\" style=\"text-decoration:underline\">تتبع طلبك</a>";
-          btn.textContent = "تم إرسال الطلب";
+          grantCoupon("SHIP19", 48 * 60);           /* العرض التالي: شحن مجاني ٤٨ ساعة */
           if (onDone) onDone(true, orderRecord);
+          setTimeout(function () { window.location.href = (form.dataset.thanksHref || "thanks.html"); }, 500);
         } else { throw new Error("bad response"); }
       })
       .catch(function () {
         msg.className = "form-msg bad";
-        msg.textContent = "ما قدرنا نرسل الطلب الحين. تأكد من اتصالك بالإنترنت وحاول مرة ثانية، أو راسلنا من صفحة وصلها على فيسبوك.";
+        msg.textContent = "ما قدرنا نرسل الطلب الحين. تأكد من اتصالك بالإنترنت وحاول مرة ثانية، أو راسلنا على البريد من صفحة تواصل معنا.";
         btn.disabled = false;
         btn.textContent = btn.dataset.label || "تأكيد الطلب — الدفع عند الاستلام";
         if (onDone) onDone(false);
@@ -231,12 +252,41 @@
   $$("form[data-order-form]").forEach(function (form) {
     var price = +form.dataset.price, qty = form.elements.qty, coupon = form.elements.coupon;
     var sku = form.dataset.sku, name = form.dataset.name;
+    var bundles = [];
+    try { bundles = JSON.parse(form.dataset.bundles || "[]"); } catch (e) { bundles = []; }
+    var activeBundle = 0;
+
+    function bumpTotal() {
+      var b = form.elements.bump;
+      return (b && b.checked) ? +b.dataset.bumpPrice : 0;
+    }
+    function bundleOff() {
+      if (!activeBundle) return 0;
+      var b = bundles.filter(function (x) { return x.n === activeBundle; })[0];
+      return b ? b.off : 0;
+    }
     function refresh() {
-      return paintTotals(form, price * (parseInt(qty && qty.value, 10) || 1), coupon ? coupon.value : "");
+      var q = parseInt(qty && qty.value, 10) || 1;
+      if (activeBundle && q !== activeBundle) activeBundle = 0;
+      $$("[data-bundle-picker] .bundle", form.parentNode).forEach(function (el) {
+        el.classList.toggle("on", +el.dataset.bn === (activeBundle || q === 1 ? 1 : 0));
+      });
+      return paintTotals(form, price * q, coupon ? coupon.value : "", bundleOff(), bumpTotal());
     }
     if (qty) qty.addEventListener("input", refresh);
     if (coupon) coupon.addEventListener("input", refresh);
+    var bumpInput = form.elements.bump;
+    if (bumpInput) bumpInput.addEventListener("change", refresh);
     refresh();
+
+    $$("[data-bundle-picker] .bundle").forEach(function (el) {
+      el.addEventListener("click", function () {
+        activeBundle = +el.dataset.bn;
+        if (qty) qty.value = activeBundle;
+        $$("[data-bundle-picker] .bundle").forEach(function (x) { x.classList.toggle("on", x === el); });
+        refresh();
+      });
+    });
 
     var started = false;
     form.addEventListener("input", function () {
@@ -252,6 +302,8 @@
       var t = refresh();
       if (!t.chk.ok) { toast("الكوبون غير صالح — عدّله أو اتركه فارغًا"); return; }
       var q = parseInt(qty.value, 10) || 1;
+      var bump = form.elements.bump, bumpOn = bump && bump.checked;
+      var addr = form.elements.address.value.trim();
       var eventId = newEventId();
       var payload = {
         name: form.elements.name.value.trim(),
@@ -259,21 +311,18 @@
         email: "",
         activity: "طلب وصلها — " + sku + " " + name,
         interest: sku,
-        addons: ["الكمية: " + q, "الكوبون: " + (t.chk.code || "بدون"), "الإجمالي: " + fmt(t.grand) + " ريال"],
-        special_requests: "المدينة: " + form.elements.city.value.trim() +
-          " | العنوان: " + form.elements.address.value.trim() +
-          " | المنتج: " + name + " | السعر: " + fmt(price) + " ريال",
+        addons: ["الكمية: " + q, "الكوبون: " + (t.chk.code || "بدون"), "الإجمالي: " + fmt(t.grand) + " ريال"]
+          .concat(bumpOn ? ["إضافة: " + bump.dataset.bumpName + " × 1"] : []),
+        special_requests: "المدينة: " + cityOf(addr) + " | العنوان: " + addr +
+          " | المنتج: " + name + " | السعر: " + fmt(price) + " ريال" +
+          (bumpOn ? " | إضافة: " + bump.dataset.bumpSku : ""),
         source: "wasalha-store",
         sku: sku, qty: q, value: t.grand, currency: CURRENCY, event_id: eventId
       };
       submitOrder(form, payload, {
         sku: sku, name: name, qty: q, total: t.grand, coupon: t.chk.code || ""
-      }, function (ok, rec) {
-        if (ok) {
-          track("Purchase", {
-            event_id: eventId, value: t.grand, content_ids: [sku], content_name: name, num_items: q
-          });
-        }
+      }, function (ok) {
+        if (ok) track("Purchase", { event_id: eventId, value: t.grand, content_ids: [sku], content_name: name, num_items: q });
       });
     });
   });
@@ -281,37 +330,53 @@
   /* ---------- cart page ---------- */
   var cartList = $("[data-cart-list]");
   if (cartList) {
+    var cForm = $("form[data-cart-form]");
     var render = function () {
       var c = cart();
       if (!c.length) {
         cartList.innerHTML = '<div class="cart-empty"><p>سلتك فاضية.</p><p style="margin-top:10px"><a class="btn" href="index.html#products">تصفح المنتجات</a></p></div>';
+        paintShipbar(0);
         return;
       }
       cartList.innerHTML = c.map(function (i) {
         return '<div class="cart-item">' +
           (i.img ? '<img src="' + i.img + '" alt="" loading="lazy">' : '') +
-          '<div class="ci-body"><b>' + i.name + '</b><span>' + fmt(i.price) + ' ريال × ' + i.qty + '</span></div>' +
+          '<div class="ci-body"><b>' + i.name + '</b><span>' + fmt(i.price) + ' ريال</span></div>' +
+          '<div class="ci-qty"><button type="button" data-cq="down" data-sku="' + i.sku + '" aria-label="إنقاص">−</button>' +
+          '<span>' + i.qty + '</span>' +
+          '<button type="button" data-cq="up" data-sku="' + i.sku + '" aria-label="زيادة">+</button></div>' +
           '<button class="icon-btn" data-remove="' + i.sku + '" aria-label="احذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
           '</div>';
       }).join("");
-      var sub = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
-      paintTotals($("[data-cart-totals]") || document, sub, ($("[name=coupon]") || {}).value || "");
+      var sub = cartSubtotal(c);
+      var b = cForm && cForm.elements.bump, bt = (b && b.checked) ? +b.dataset.bumpPrice : 0;
+      paintTotals($("[data-cart-totals]") || document, sub, ($("[name=coupon]") || {}).value || "", 0, bt);
     };
     cartList.addEventListener("click", function (e) {
       var rm = e.target.closest("[data-remove]");
-      if (rm) { saveCart(cart().filter(function (i) { return i.sku !== rm.dataset.remove; })); render(); }
+      if (rm) { saveCart(cart().filter(function (i) { return i.sku !== rm.dataset.remove; })); render(); return; }
+      var qb = e.target.closest("[data-cq]");
+      if (qb) {
+        var c = cart();
+        c.forEach(function (i) {
+          if (i.sku === qb.dataset.sku) i.qty = Math.max(1, i.qty + (qb.dataset.cq === "up" ? 1 : -1));
+        });
+        saveCart(c); render();
+      }
     });
-    var cForm = $("form[data-cart-form]");
     if (cForm) {
       var cCoupon = cForm.elements.coupon;
       if (cCoupon) cCoupon.addEventListener("input", render);
+      if (cForm.elements.bump) cForm.elements.bump.addEventListener("change", render);
       cForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!validate(cForm)) { toast("فضلًا أكمل الحقول المطلوبة"); return; }
         var c = cart(); if (!c.length) { toast("السلة فاضية"); return; }
-        var sub = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
-        var t = paintTotals(cForm, sub, cCoupon ? cCoupon.value : "");
+        var sub = cartSubtotal(c);
+        var bump = cForm.elements.bump, bumpOn = bump && bump.checked;
+        var t = paintTotals(cForm, sub, cCoupon ? cCoupon.value : "", 0, bumpOn ? +bump.dataset.bumpPrice : 0);
         if (!t.chk.ok) { toast("الكوبون غير صالح"); return; }
+        var addr = cForm.elements.address.value.trim();
         var eventId = newEventId();
         var payload = {
           name: cForm.elements.name.value.trim(),
@@ -319,9 +384,8 @@
           email: "",
           activity: "طلب وصلها (سلة) — " + c.map(function (i) { return i.sku; }).join(", "),
           interest: c.map(function (i) { return i.sku; }).join(","),
-          addons: c.map(function (i) { return i.name + " × " + i.qty; }),
-          special_requests: "المدينة: " + cForm.elements.city.value.trim() +
-            " | العنوان: " + cForm.elements.address.value.trim() + " | الكوبون: " + (t.chk.code || "بدون"),
+          addons: c.map(function (i) { return i.name + " × " + i.qty; }).concat(bumpOn ? ["إضافة: " + bump.dataset.bumpName] : []),
+          special_requests: "المدينة: " + cityOf(addr) + " | العنوان: " + addr + " | الكوبون: " + (t.chk.code || "بدون"),
           source: "wasalha-cart",
           value: t.grand, currency: CURRENCY, event_id: eventId,
           items: c.map(function (i) { return { sku: i.sku, qty: i.qty, price: i.price }; })
@@ -332,10 +396,7 @@
           qty: c.reduce(function (a, i) { return a + i.qty; }, 0),
           total: t.grand, coupon: t.chk.code || ""
         }, function (ok) {
-          if (ok) {
-            track("Purchase", { event_id: eventId, value: t.grand, content_ids: c.map(function (i) { return i.sku; }), num_items: 1 });
-            saveCart([]); render();
-          }
+          if (ok) { track("Purchase", { event_id: eventId, value: t.grand, content_ids: c.map(function (i) { return i.sku; }), num_items: 1 }); saveCart([]); }
         });
       });
     }
@@ -353,13 +414,41 @@
       : '<p style="color:var(--muted)">ما فيه طلبات مسجلة على هذا الجهاز لحد الآن.</p>';
   }
 
+  /* ---------- thanks page ---------- */
+  var thanksBox = $("[data-thanks-code]");
+  if (thanksBox) {
+    var last = (store("wasalha_orders") || [])[0];
+    thanksBox.textContent = last && last.code ? last.code : "—";
+    var offer = $("[data-thanks-offer]");
+    if (offer) offer.hidden = false;
+  }
+
+  /* ---------- exit intent (once, real expiry) ---------- */
+  var exitModal = $("[data-exit-modal]"), exitShown = false;
+  function openExit() {
+    if (!exitModal || exitShown) return;
+    if (store("wasalha_exit_shown")) return;
+    exitShown = true;
+    exitModal.hidden = false;
+    document.body.classList.add("no-scroll");
+    store("wasalha_exit_shown", Date.now());
+    grantCoupon("SHIP19", 60);
+    track("ExitIntentCoupon", { value: SHIP, content_name: "SHIP19" });
+  }
+  function closeExit() { if (exitModal) { exitModal.hidden = true; document.body.classList.remove("no-scroll"); } }
+  if (exitModal) {
+    document.addEventListener("mouseout", function (e) {
+      if (!e.relatedTarget && e.clientY < 10) openExit();
+    });
+    if ($("[data-view-content]") || $("[data-cart-list]")) setTimeout(openExit, 45000);
+  }
+
   /* ---------- product view event ---------- */
   var pv = document.querySelector("[data-view-content]");
   if (pv) {
-    track("ViewContent", {
-      value: +pv.dataset.price || 0, content_ids: [pv.dataset.sku], content_name: pv.dataset.name, num_items: 1
-    });
+    track("ViewContent", { value: +pv.dataset.price || 0, content_ids: [pv.dataset.sku], content_name: pv.dataset.name, num_items: 1 });
   }
 
   paintCartCount();
+  paintShipbar(cartSubtotal());
 })();
