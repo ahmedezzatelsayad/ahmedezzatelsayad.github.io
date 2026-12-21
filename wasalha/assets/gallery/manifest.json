@@ -7,11 +7,15 @@
    "100111009-03.jpg",
    "100111009-04.jpg"
   ],
-  "primary": "100111009-01.jpg",
+  "primary": null,
   "gallery": [
    "100111009-02.jpg",
    "100111009-03.jpg",
    "100111009-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "100111009-01.jpg"
   ]
  },
  "26753": {
@@ -22,11 +26,15 @@
    "26753-03.jpg",
    "26753-04.jpg"
   ],
-  "primary": "26753-01.jpg",
+  "primary": null,
   "gallery": [
    "26753-02.jpg",
    "26753-03.jpg",
    "26753-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "26753-01.jpg"
   ]
  },
  "54328": {
@@ -42,7 +50,8 @@
    "54328-02.jpg",
    "54328-03.jpg",
    "54328-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "550": {
   "sku": "'550",
@@ -57,7 +66,8 @@
    "550-02.jpg",
    "550-03.jpg",
    "550-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "6310": {
   "sku": "'6310",
@@ -72,7 +82,8 @@
    "6310-02.jpg",
    "6310-03.jpg",
    "6310-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "75480": {
   "sku": "'75480",
@@ -87,7 +98,8 @@
    "75480-02.jpg",
    "75480-03.jpg",
    "75480-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "9090500": {
   "sku": "'9090500",
@@ -102,23 +114,32 @@
    "9090500-02.jpg",
    "9090500-03.jpg",
    "9090500-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "940035": {
   "sku": "'940035",
   "files": [
    "940035-01.jpg"
   ],
-  "primary": "940035-01.jpg",
-  "gallery": []
+  "primary": null,
+  "gallery": [],
+  "primary_source": "supplier",
+  "rejected": [
+   "940035-01.jpg"
+  ]
  },
  "940054": {
   "sku": "'940054",
   "files": [
    "940054-01.jpg"
   ],
-  "primary": "940054-01.jpg",
-  "gallery": []
+  "primary": null,
+  "gallery": [],
+  "primary_source": "supplier",
+  "rejected": [
+   "940054-01.jpg"
+  ]
  },
  "002365": {
   "sku": "0023-65",
@@ -133,7 +154,8 @@
    "0023-65-02.jpg",
    "0023-65-03.jpg",
    "0023-65-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "002371": {
   "sku": "0023-71",
@@ -148,7 +170,8 @@
    "0023-71-02.jpg",
    "0023-71-03.jpg",
    "0023-71-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "002374": {
   "sku": "0023-74",
@@ -163,7 +186,8 @@
    "0023-74-02.jpg",
    "0023-74-03.jpg",
    "0023-74-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "E06114": {
   "sku": "E06114",
@@ -173,11 +197,15 @@
    "E06114-03.jpg",
    "E06114-04.jpg"
   ],
-  "primary": "E06114-01.jpg",
+  "primary": null,
   "gallery": [
    "E06114-02.jpg",
    "E06114-03.jpg",
    "E06114-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "E06114-01.jpg"
   ]
  },
  "FJY3406152": {
@@ -188,11 +216,15 @@
    "FJY-3406152-03.jpg",
    "FJY-3406152-04.jpg"
   ],
-  "primary": "FJY-3406152-01.jpg",
+  "primary": null,
   "gallery": [
    "FJY-3406152-02.jpg",
    "FJY-3406152-03.jpg",
    "FJY-3406152-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "FJY3406152-01.jpg"
   ]
  },
  "FMLYCNTR945": {
@@ -203,11 +235,15 @@
    "FMLYCNTR945-03.jpg",
    "FMLYCNTR945-04.jpg"
   ],
-  "primary": "FMLYCNTR945-01.jpg",
+  "primary": null,
   "gallery": [
    "FMLYCNTR945-02.jpg",
    "FMLYCNTR945-03.jpg",
    "FMLYCNTR945-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "FMLYCNTR945-01.jpg"
   ]
  },
  "KSA006": {
@@ -218,11 +254,15 @@
    "KSA-006-03.jpg",
    "KSA-006-04.jpg"
   ],
-  "primary": "KSA-006-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-006-02.jpg",
    "KSA-006-03.jpg",
    "KSA-006-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA006-01.jpg"
   ]
  },
  "KSA011": {
@@ -238,7 +278,8 @@
    "KSA-011-02.jpg",
    "KSA-011-03.jpg",
    "KSA-011-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA027": {
   "sku": "KSA-027",
@@ -248,11 +289,15 @@
    "KSA-027-03.jpg",
    "KSA-027-04.jpg"
   ],
-  "primary": "KSA-027-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-027-02.jpg",
    "KSA-027-03.jpg",
    "KSA-027-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA027-01.jpg"
   ]
  },
  "KSA042": {
@@ -263,11 +308,15 @@
    "KSA-042-03.jpg",
    "KSA-042-04.jpg"
   ],
-  "primary": "KSA-042-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-042-02.jpg",
    "KSA-042-03.jpg",
    "KSA-042-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA042-01.jpg"
   ]
  },
  "KSA077": {
@@ -283,7 +332,8 @@
    "KSA-077-02.jpg",
    "KSA-077-03.jpg",
    "KSA-077-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA079": {
   "sku": "KSA-079",
@@ -293,11 +343,15 @@
    "KSA-079-03.jpg",
    "KSA-079-04.jpg"
   ],
-  "primary": "KSA-079-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-079-02.jpg",
    "KSA-079-03.jpg",
    "KSA-079-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA079-01.jpg"
   ]
  },
  "KSA094": {
@@ -313,7 +367,8 @@
    "KSA-094-02.jpg",
    "KSA-094-03.jpg",
    "KSA-094-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA108": {
   "sku": "KSA-108",
@@ -328,7 +383,8 @@
    "KSA-108-02.jpg",
    "KSA-108-03.jpg",
    "KSA-108-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA110": {
   "sku": "KSA-110",
@@ -338,11 +394,15 @@
    "KSA-110-03.jpg",
    "KSA-110-04.jpg"
   ],
-  "primary": "KSA-110-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-110-02.jpg",
    "KSA-110-03.jpg",
    "KSA-110-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA110-01.jpg"
   ]
  },
  "KSA133": {
@@ -353,11 +413,15 @@
    "KSA-133-03.jpg",
    "KSA-133-04.jpg"
   ],
-  "primary": "KSA-133-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-133-02.jpg",
    "KSA-133-03.jpg",
    "KSA-133-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA133-01.jpg"
   ]
  },
  "KSA157": {
@@ -368,11 +432,15 @@
    "KSA-157-03.jpg",
    "KSA-157-04.jpg"
   ],
-  "primary": "KSA-157-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-157-02.jpg",
    "KSA-157-03.jpg",
    "KSA-157-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA157-01.jpg"
   ]
  },
  "KSA163": {
@@ -388,7 +456,8 @@
    "KSA-163-02.jpg",
    "KSA-163-03.jpg",
    "KSA-163-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA166": {
   "sku": "KSA-166",
@@ -398,11 +467,15 @@
    "KSA-166-03.jpg",
    "KSA-166-04.jpg"
   ],
-  "primary": "KSA-166-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-166-02.jpg",
    "KSA-166-03.jpg",
    "KSA-166-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA166-01.jpg"
   ]
  },
  "KSA180": {
@@ -418,7 +491,8 @@
    "KSA-180-02.jpg",
    "KSA-180-03.jpg",
    "KSA-180-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA182": {
   "sku": "KSA-182",
@@ -433,7 +507,8 @@
    "KSA-182-02.jpg",
    "KSA-182-03.jpg",
    "KSA-182-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA194": {
   "sku": "KSA-194",
@@ -448,7 +523,8 @@
    "KSA-194-02.jpg",
    "KSA-194-03.jpg",
    "KSA-194-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA203": {
   "sku": "KSA-203",
@@ -458,11 +534,15 @@
    "KSA-203-03.jpg",
    "KSA-203-04.jpg"
   ],
-  "primary": "KSA-203-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-203-02.jpg",
    "KSA-203-03.jpg",
    "KSA-203-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA203-01.jpg"
   ]
  },
  "KSA205": {
@@ -478,7 +558,8 @@
    "KSA-205-02.jpg",
    "KSA-205-03.jpg",
    "KSA-205-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA216": {
   "sku": "KSA-216",
@@ -488,11 +569,15 @@
    "KSA-216-03.jpg",
    "KSA-216-04.jpg"
   ],
-  "primary": "KSA-216-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-216-02.jpg",
    "KSA-216-03.jpg",
    "KSA-216-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA216-01.jpg"
   ]
  },
  "KSA220": {
@@ -508,7 +593,8 @@
    "KSA-220-02.jpg",
    "KSA-220-03.jpg",
    "KSA-220-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA221": {
   "sku": "KSA-221",
@@ -518,11 +604,15 @@
    "KSA-221-03.jpg",
    "KSA-221-04.jpg"
   ],
-  "primary": "KSA-221-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-221-02.jpg",
    "KSA-221-03.jpg",
    "KSA-221-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA221-01.jpg"
   ]
  },
  "KSA231": {
@@ -538,7 +628,8 @@
    "KSA-231-02.jpg",
    "KSA-231-03.jpg",
    "KSA-231-04.jpg"
-  ]
+  ],
+  "primary_source": "gallery"
  },
  "KSA236": {
   "sku": "KSA-236",
@@ -548,11 +639,15 @@
    "KSA-236-03.jpg",
    "KSA-236-04.jpg"
   ],
-  "primary": "KSA-236-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-236-02.jpg",
    "KSA-236-03.jpg",
    "KSA-236-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA236-01.jpg"
   ]
  },
  "KSA249": {
@@ -563,11 +658,15 @@
    "KSA-249-03.jpg",
    "KSA-249-04.jpg"
   ],
-  "primary": "KSA-249-01.jpg",
+  "primary": null,
   "gallery": [
    "KSA-249-02.jpg",
    "KSA-249-03.jpg",
    "KSA-249-04.jpg"
+  ],
+  "primary_source": "supplier",
+  "rejected": [
+   "KSA249-01.jpg"
   ]
  }
 }
