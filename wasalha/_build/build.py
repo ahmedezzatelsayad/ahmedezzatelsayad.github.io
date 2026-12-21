@@ -150,6 +150,18 @@ if '@font-face' not in css:
     open(css_path, 'w', encoding='utf-8').write(FACE + css)
 
 # ---------------------------------------------------------------- helpers
+def _ver(path):
+    import hashlib
+    try:
+        return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+CSSV = _ver(os.path.join(OUT, 'assets', 'style.css'))
+JSV = _ver(os.path.join(OUT, 'assets', 'app.js'))
+
+
 def e(s):
     return html.escape(s or '', quote=True)
 
@@ -218,7 +230,7 @@ def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=No
 <meta property="og:image" content="{SITE}assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{pre}assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{pre}assets/style.css">
+<link rel="stylesheet" href="{pre}assets/style.css?v={CSSV}">
 {schema_html}{extra_head}</head>
 <body class="{'has-sticky' if depth else ''}">
 <div class="topbar">توصيل <b>مجاني</b> لكل مدن المملكة<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</div>
@@ -275,7 +287,7 @@ def footer(depth=0):
 </div>
 <div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · توصيل مجاني داخل المملكة العربية السعودية</div>
 </div></footer>
-<script src="{pre}assets/app.js" defer></script>
+<script src="{pre}assets/app.js?v={JSV}" defer></script>
 </body>
 </html>
 '''
