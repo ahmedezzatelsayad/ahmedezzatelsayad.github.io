@@ -34,7 +34,7 @@ export default {
       try {
         const cookie = await portalLogin(env);
         const rows = await fetchProducts(cookie);
-        return json({ ok: true, products: rows.length, sample: rows.slice(0, 2).map((r) => ({ sku: r.sku, stock: r.stock, price: r.price })) });
+        return json({ ok: true, products: rows.length, sample: rows.slice(0, 2).map((r) => ({ sku: r.variant_sku || r.sku, stock: r.variant_inventory_qty, cost: r.cost_per_item || r.variant_price })) });
       } catch (err) {
         return json({ ok: false, error: String(err && err.message ? err.message : err) }, 500);
       }
@@ -138,18 +138,28 @@ function num(v) {
   return Number.isFinite(n) ? n : null;
 }
 
+function firstImage(v) {
+  if (!v) return '';
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return firstImage(v[0]);
+  return v.url || v.src || v.image || '';
+}
+
+// بوابة KSA Drop بترجّع الحقول بأسماء Shopify: variant_sku / variant_inventory_qty / variant_price
 function toStockMap(rows) {
   const out = {};
   for (const r of rows) {
-    const sku = r.sku || r.code || r.reference;
+    const sku = r.variant_sku || r.sku || r.code || r.reference;
     if (!sku) continue;
+    const cost = num(r.cost_per_item ?? r.variant_price ?? r.price ?? r.cost ?? r.unit_price);
     out[String(sku)] = {
-      stock: num(r.stock ?? r.quantity ?? r.qty ?? r.inventory),
-      cost: num(r.price ?? r.cost ?? r.wholesale_price ?? r.unit_price),
+      stock: num(r.variant_inventory_qty ?? r.stock ?? r.quantity ?? r.qty ?? r.inventory),
+      cost: cost,
+      price_sa: num(r.price_saudi_arabia),
       vendor: 'ksadrop',
       title: r.title || r.name || '',
-      category: r.category || '',
-      image: r.image || r.image_url || ''
+      category: r.product_category || r.category || '',
+      image: firstImage(r.primary_image) || r.image || r.image_url || ''
     };
   }
   return out;
