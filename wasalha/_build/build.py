@@ -373,6 +373,21 @@ except Exception:
     pass
 print('category re-file:', len(CAT_MOVED))
 
+# منتجات أطفال متصنّفة في قسم تاني — نقلها لقسم أطفال (قرار المستخدم ٢٢ ديسمبر)
+CAT_FORCE = {
+    'KSA4469': 'أطفال', 'KSA-166': 'أطفال',            # سلم تدريب أطفال
+    'L1 5-4-7': 'أطفال', "'1837351": 'أطفال', 'FMLY CNTR 945': 'أطفال',  # سيارة لعب
+    'KSA-027': 'أطفال',   # لوح رسم LCD
+    'KSA-180': 'أطفال',   # جهاز رسم بالبروجكتر
+    'FJY-3406152': 'أطفال',  # لعبة كرة قدم خشبية
+    'KSA-092': 'أطفال',   # مسبح أطفال
+}
+for _p in products:
+    _f = CAT_FORCE.get(_p.get('sku'))
+    if _f:
+        _p['cat2'] = _f
+
+
 # market-anchored pricing where a live competitor price was verified
 try:
     COMPV = json.load(open(os.path.join(ROOT, 'comp_verified.json'), encoding='utf-8'))

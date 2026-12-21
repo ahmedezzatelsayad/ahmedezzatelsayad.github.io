@@ -917,3 +917,28 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .ord-st{background:var(--green-700);color:#fff;border-radius:99px;padding:4px 10px;font-size:.76rem;white-space:nowrap}
 .track-timeline .tu-date{display:block;text-align:right}
 .track-timeline .tu-time{display:block;direction:ltr;text-align:right;color:#7b8a85;font-size:.74rem}
+
+/* حسابي — تبويبات + كروت الطلبات */
+.acc-tabs{display:flex;gap:8px;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.acc-tab{border:0;background:#eef3f1;color:#31433d;font:inherit;font-size:.9rem;padding:9px 16px;border-radius:99px;cursor:pointer}
+.acc-tab.is-on{background:var(--green-700);color:#fff;font-weight:600}
+.acc-pane{display:none}
+.acc-pane.is-on{display:block}
+.ord-card{display:block;border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;text-decoration:none;color:inherit;background:#fff}
+.ord-card:hover{border-color:var(--green-700)}
+.ord-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ord-when{margin:6px 0 2px}
+.ord-date{display:block;color:#5b6b66;font-size:.82rem}
+.ord-time{display:block;color:#8a9793;font-size:.74rem}
+.ord-items{font-size:.9rem;margin:4px 0 10px;color:#22312c}
+.ord-qty{color:#7b8a85;font-size:.8rem}
+.ord-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:10px}
+.ord-total{font-size:.9rem;color:#41524c}
+.ord-link{color:var(--green-700);font-size:.85rem;font-weight:600}
+.ord-st.st-new{background:#8a6d1f}.ord-st.st-confirmed{background:#1f6d8a}
+.ord-st.st-packed{background:#2f6d3f}.ord-st.st-shipped{background:#1f8a6d}
+.ord-st.st-delivered{background:var(--green-700)}.ord-st.st-cancelled{background:#8a2f2f}
+.ord-st.st-returned{background:#6d4a8a}
+.acc-empty{text-align:center;padding:24px 0}
+.acc-empty .btn{margin-top:10px;display:inline-block}
+.acc-note{color:#6b7a75;font-size:.82rem;margin-top:14px}

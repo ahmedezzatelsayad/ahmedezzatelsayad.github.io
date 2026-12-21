@@ -498,15 +498,33 @@ async function customerMe(request, env) {
   const sess = await customerSession(request, env);
   if (!sess) throw bad('unauthorized', 401);
   const orders = await env.DB.prepare(
-    'SELECT id, status, total, created_at, address FROM orders WHERE account_id = ? ORDER BY created_at DESC LIMIT 50'
+    'SELECT id, status, total, created_at, city, address FROM orders WHERE account_id = ? ORDER BY created_at DESC LIMIT 50'
   ).bind(sess.account_id).all();
+  const list = orders.results || [];
+  let lines = [];
+  try {
+    if (list.length) {
+      const ids = list.map((o) => o.id);
+      const ph = ids.map(() => '?').join(',');
+      const r = await env.DB.prepare('SELECT order_id, name, qty FROM order_items WHERE order_id IN (' + ph + ')')
+        .bind(...ids).all();
+      lines = r.results || [];
+    }
+  } catch (e) { lines = []; }
+  const byOrder = {};
+  for (const it of lines) { (byOrder[it.order_id] = byOrder[it.order_id] || []).push(it); }
+  for (const o of list) {
+    const its = byOrder[o.id] || [];
+    o.items = its.map((i) => ({ name: i.name, qty: Number(i.qty) || 1 }));
+    o.qty = its.reduce((n, i) => n + (Number(i.qty) || 1), 0);
+  }
   let addresses = { results: [] };
   try {
     addresses = await env.DB.prepare('SELECT * FROM addresses WHERE account_id = ? ORDER BY is_default DESC, created_at DESC')
       .bind(sess.account_id).all();
   } catch (e) { addresses = { results: [] }; }
   return json({ user: { id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email },
-    orders: orders.results || [], addresses: addresses.results || [] });
+    orders: list, addresses: addresses.results || [] });
 }
 
 async function customerAddressAdd(request, env) {
