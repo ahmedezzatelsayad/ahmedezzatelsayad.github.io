@@ -1,0 +1,120 @@
+-- وصلها — D1 schema (Cloudflare D1 / SQLite)
+-- يُنفَّذ مرة واحدة:  wrangler d1 execute wasalha --file=./schema.sql --remote
+
+PRAGMA foreign_keys = ON;
+
+-- الحسابات: عملاء + فريق المتجر. كلمة السر للفريق بس (PBKDF2 عبر WebCrypto).
+CREATE TABLE IF NOT EXISTS accounts (
+  id            TEXT PRIMARY KEY,
+  kind          TEXT NOT NULL DEFAULT 'customer',   -- customer | staff
+  name          TEXT NOT NULL DEFAULT '',
+  phone         TEXT UNIQUE,                        -- E.164 بدون + (مثال 201033514479)
+  email         TEXT UNIQUE,
+  password_hash TEXT,                               -- staff فقط: pbkdf2$sha256$iter$salt$hash
+  role          TEXT NOT NULL DEFAULT 'viewer',     -- owner | manager | orders | viewer
+  status        TEXT NOT NULL DEFAULT 'active',     -- active | disabled
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token       TEXT PRIMARY KEY,                     -- sha256(raw token)
+  account_id  TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL DEFAULT 'staff',        -- staff | customer
+  expires_at  TEXT NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  ip          TEXT,
+  user_agent  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_account ON sessions(account_id);
+
+CREATE TABLE IF NOT EXISTS otp_codes (
+  phone      TEXT PRIMARY KEY,
+  code_hash  TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id             TEXT PRIMARY KEY,                  -- WSH-XXXXXX
+  account_id     TEXT REFERENCES accounts(id),
+  name           TEXT NOT NULL,
+  phone          TEXT NOT NULL,
+  city           TEXT,
+  address        TEXT NOT NULL,
+  subtotal       REAL NOT NULL DEFAULT 0,
+  discount       REAL NOT NULL DEFAULT 0,
+  shipping       REAL NOT NULL DEFAULT 0,
+  total          REAL NOT NULL DEFAULT 0,
+  coupon         TEXT,
+  source         TEXT,                              -- wasalha-store | wasalha-cart | landing
+  status         TEXT NOT NULL DEFAULT 'new',       -- new | confirmed | shipped | delivered | cancelled | returned
+  note           TEXT,
+  event_id       TEXT,
+  ip             TEXT,
+  user_agent     TEXT,
+  created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(phone);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  sku      TEXT NOT NULL,
+  name     TEXT NOT NULL,
+  qty      INTEGER NOT NULL DEFAULT 1,
+  price    REAL NOT NULL DEFAULT 0,
+  cost     REAL,
+  kind     TEXT NOT NULL DEFAULT 'item'             -- item | bump
+);
+CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
+
+-- سجل التغييرات: كل كتابة على الأوردرات أو الإعدادات أو المستخدمين
+CREATE TABLE IF NOT EXISTS audit_log (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id    TEXT,
+  actor_label TEXT,
+  action      TEXT NOT NULL,                        -- order.status | settings.update | user.create | user.role | auth.login ...
+  target      TEXT,
+  before      TEXT,
+  after       TEXT,
+  ip          TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at DESC);
+
+-- إعدادات التتبع (المعرّفات غير السرية). التوكنات السرية تتخزن كـWorker secrets.
+CREATE TABLE IF NOT EXISTS settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_by TEXT
+);
+
+INSERT OR IGNORE INTO settings(key, value) VALUES
+  ('meta_pixel_id', ''),
+  ('tiktok_pixel_id', ''),
+  ('ga4_id', ''),
+  ('gtm_id', ''),
+  ('tracking_enabled', '0'),
+  ('store_currency', 'SAR'),
+  ('free_shipping_at', '149'),
+  ('shipping_fee', '19');
+
+-- سجل تشغيل المزامنة (يكتبه sync-worker)
+CREATE TABLE IF NOT EXISTS sync_runs (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  trigger      TEXT NOT NULL DEFAULT 'cron',
+  ok           INTEGER NOT NULL DEFAULT 0,
+  total        INTEGER NOT NULL DEFAULT 0,
+  changed      INTEGER NOT NULL DEFAULT 0,
+  out_of_stock INTEGER NOT NULL DEFAULT 0,
+  created      INTEGER NOT NULL DEFAULT 0,
+  committed    INTEGER NOT NULL DEFAULT 0,
+  ms           INTEGER NOT NULL DEFAULT 0,
+  error        TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
