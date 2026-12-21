@@ -68,7 +68,8 @@ CREATE TABLE IF NOT EXISTS order_items (
   qty      INTEGER NOT NULL DEFAULT 1,
   price    REAL NOT NULL DEFAULT 0,
   cost     REAL,
-  kind     TEXT NOT NULL DEFAULT 'item'             -- item | bump
+  kind     TEXT NOT NULL DEFAULT 'item',            -- item | bump
+  vendor   TEXT NOT NULL DEFAULT 'ksadrop'           -- ksadrop | gulfcod | other
 );
 CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
 
@@ -118,3 +119,19 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   error        TEXT,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- جدول منتجات موحّد لكل المصادر (يكتبه الـsync من أي vendor)
+CREATE TABLE IF NOT EXISTS products (
+  sku        TEXT NOT NULL,
+  vendor     TEXT NOT NULL DEFAULT 'ksadrop',
+  name       TEXT NOT NULL DEFAULT '',
+  category   TEXT NOT NULL DEFAULT '',
+  cost       REAL,
+  stock      INTEGER,
+  image      TEXT,
+  price      REAL,
+  status     TEXT NOT NULL DEFAULT 'live',   -- live | review | hidden
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (sku, vendor)
+);
+CREATE INDEX IF NOT EXISTS idx_products_vendor ON products(vendor, status);

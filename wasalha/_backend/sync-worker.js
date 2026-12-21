@@ -145,7 +145,11 @@ function toStockMap(rows) {
     if (!sku) continue;
     out[String(sku)] = {
       stock: num(r.stock ?? r.quantity ?? r.qty ?? r.inventory),
-      cost: num(r.price ?? r.cost ?? r.wholesale_price ?? r.unit_price)
+      cost: num(r.price ?? r.cost ?? r.wholesale_price ?? r.unit_price),
+      vendor: 'ksadrop',
+      title: r.title || r.name || '',
+      category: r.category || '',
+      image: r.image || r.image_url || ''
     };
   }
   return out;
@@ -228,6 +232,24 @@ async function runSync(env, trigger) {
       if (prev.stock !== map[sku].stock || prev.cost !== map[sku].cost) result.changed++;
       if (map[sku].stock === 0 && prev.stock !== 0) result.out_of_stock++;
     }
+
+    // upsert into the unified products table (multi-vendor ready)
+    const stmts = [];
+    for (const [sku, row] of Object.entries(map)) {
+      stmts.push(env.DB.prepare(
+        `INSERT INTO products (sku, vendor, name, category, cost, stock, image, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(sku, vendor) DO UPDATE SET cost = excluded.cost, stock = excluded.stock,
+           name = CASE WHEN excluded.name <> '' THEN excluded.name ELSE products.name END,
+           category = CASE WHEN excluded.category <> '' THEN excluded.category ELSE products.category END,
+           image = CASE WHEN excluded.image <> '' THEN excluded.image ELSE products.image END,
+           updated_at = datetime('now')`
+      ).bind(sku, row.vendor || 'ksadrop', row.title || '', row.category || '', row.cost, row.stock, row.image || ''));
+    }
+    for (let i = 0; i < stmts.length; i += 50) {
+      await env.DB.batch(stmts.slice(i, i + 50));
+    }
+    result.products_upserted = stmts.length;
 
     const jsonText = JSON.stringify(map, null, 1);
     const b64 = btoa(unescape(encodeURIComponent(jsonText)));

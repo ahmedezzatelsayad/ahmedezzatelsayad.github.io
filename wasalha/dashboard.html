@@ -81,6 +81,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
     <div class="tabs" id="tabs">
       <button data-tab="orders" class="on">الأوردرات</button>
       <button data-tab="settings">إعدادات التتبع</button>
+      <button data-tab="products">المنتجات</button>
       <button data-tab="users">المستخدمون</button>
       <button data-tab="audit">سجل التغييرات</button>
     </div>
@@ -118,6 +119,24 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
         <div style="margin-top:16px"><button class="primary" id="s-save">حفظ</button></div>
         <div class="msg" id="s-msg"></div>
         <p class="muted" id="s-secrets" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <div id="tab-products" class="hide">
+      <div class="card">
+        <div class="row">
+          <div><label>بحث (SKU أو الاسم)</label><input id="p-q" placeholder="KSA4196"></div>
+          <div><label>المصدر</label><select id="p-vendor"><option value="">كل المصادر</option>
+            <option value="ksadrop">KSA Drop</option><option value="gulfcod">GulfCOD</option><option value="other">أخرى</option>
+          </select></div>
+          <div style="flex:0 0 auto"><button class="primary" id="p-go">تحديث</button></div>
+        </div>
+      </div>
+      <div class="card"><table><thead><tr>
+        <th>SKU</th><th>المنتج</th><th>المصدر</th><th>الجملة</th><th>المخزون</th><th>السعر</th>
+      </tr></thead><tbody id="products"></tbody></table>
+        <p class="muted" id="productsEmpty">ما فيه منتجات بالفلتر ده.</p>
+        <p class="muted" id="productsVendors"></p>
       </div>
     </div>
 
@@ -225,6 +244,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
       ["orders", "settings", "users", "audit"].forEach(function (t) {
         $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab);
       });
+      if (b.dataset.tab === "products") loadProducts();
       if (b.dataset.tab === "settings") loadSettings();
       if (b.dataset.tab === "users") loadUsers();
       if (b.dataset.tab === "audit") loadAudit();
@@ -264,8 +284,15 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
   }
   function openOrder(id, list) {
     var o = (list || []).filter(function (x) { return x.id === id; })[0] || {};
+    api("/api/admin/orders/" + id).then(function (j) {
+      var rows = (j.items || []).map(function (i) {
+        return "<div class='muted'>" + i.name + " × " + i.qty + " — <b>" + (VENDOR_AR[i.vendor] || i.vendor) + "</b></div>";
+      }).join("");
+      var box = document.getElementById("d-items");
+      if (box) box.innerHTML = rows;
+    }).catch(function () {});
     $("#d-title").textContent = "الطلب " + id;
-    $("#d-body").innerHTML = "<div><b>" + (o.name || "") + "</b> · <span dir='ltr'>" + (o.phone || "") + "</span></div>" +
+    $("#d-body").innerHTML = "<div id='d-items'></div><div><b>" + (o.name || "") + "</b> · <span dir='ltr'>" + (o.phone || "") + "</span></div>" +
       "<div>" + (o.address || "") + "</div><div>الإجمالي: " + Math.round(o.total || 0) + " ريال · الشحن: " + (o.shipping || 0) + " · خصم: " + (o.discount || 0) + "</div>";
     $("#d-status").value = o.status || "new";
     $("#d-note").value = o.note || "";
@@ -281,6 +308,27 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
   });
   $("#f-go").addEventListener("click", loadOrders);
   $("#f-status").addEventListener("change", loadOrders);
+
+  /* ---------- products ---------- */
+  var VENDOR_AR = { ksadrop: "KSA Drop", gulfcod: "GulfCOD", other: "أخرى" };
+  function loadProducts() {
+    var q = $("#p-q").value.trim(), v = $("#p-vendor").value;
+    api("/api/admin/products?q=" + encodeURIComponent(q) + "&vendor=" + encodeURIComponent(v) + "&limit=300")
+      .then(function (j) {
+        $("#products").innerHTML = j.products.map(function (p) {
+          return "<tr><td dir='ltr'>" + p.sku + "</td><td>" + (p.name || "-") + "</td>" +
+            "<td><span class='pill'>" + (VENDOR_AR[p.vendor] || p.vendor) + "</span></td>" +
+            "<td>" + (p.cost != null ? Math.round(p.cost) + " ريال" : "-") + "</td>" +
+            "<td>" + (p.stock != null ? p.stock : "-") + "</td>" +
+            "<td>" + (p.price != null ? Math.round(p.price) + " ريال" : "-") + "</td></tr>";
+        }).join("");
+        $("#productsEmpty").style.display = j.products.length ? "none" : "block";
+        $("#productsVendors").textContent = "إجمالي بالمصدر: " +
+          (j.vendors || []).map(function (x) { return (VENDOR_AR[x.vendor] || x.vendor) + " " + x.n; }).join(" · ");
+      }).catch(function (e) { msg("#p-go", e.message, false); });
+  }
+  $("#p-go").addEventListener("click", loadProducts);
+  $("#p-vendor").addEventListener("change", loadProducts);
 
   /* ---------- settings ---------- */
   function loadSettings() {

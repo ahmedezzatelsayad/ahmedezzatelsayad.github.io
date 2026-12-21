@@ -219,6 +219,8 @@ async function route(request, env, url) {
   if (p === '/api/admin/orders' && m === 'GET') return listOrders(request, env, url);
   if (p.startsWith('/api/admin/orders/') && m === 'PATCH') return patchOrder(request, env, p.split('/')[4]);
   if (p === '/api/admin/stats' && m === 'GET') return stats(request, env);
+  if (p === '/api/admin/products' && m === 'GET') return listProducts(request, env, url);
+  if (p.startsWith('/api/admin/orders/') && m === 'GET') return orderDetail(request, env, p.split('/')[4]);
   if (p === '/api/admin/users' && m === 'GET') return listUsers(request, env);
   if (p === '/api/admin/users' && m === 'POST') return createUser(request, env);
   if (p.startsWith('/api/admin/users/') && m === 'PATCH') return patchUser(request, env, p.split('/')[4]);
@@ -247,7 +249,8 @@ async function createOrder(request, env) {
     name: String(i.name || '').slice(0, 160),
     qty: Math.max(1, Math.min(20, Number(i.qty) || 1)),
     price: Math.max(0, Number(i.price) || 0),
-    kind: i.kind === 'bump' ? 'bump' : 'item'
+    kind: i.kind === 'bump' ? 'bump' : 'item',
+    vendor: String(i.vendor || body.vendor || 'ksadrop').slice(0, 20)
   })).filter((i) => i.sku);
 
   const subtotal = clean.reduce((a, i) => a + i.price * i.qty, 0);
@@ -282,8 +285,8 @@ async function createOrder(request, env) {
 
   for (const i of clean) {
     await env.DB.prepare(
-      'INSERT INTO order_items (order_id, sku, name, qty, price, kind) VALUES (?, ?, ?, ?, ?, ?)'
-    ).bind(id, i.sku, i.name, i.qty, i.price, i.kind).run();
+      'INSERT INTO order_items (order_id, sku, name, qty, price, kind, vendor) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(id, i.sku, i.name, i.qty, i.price, i.kind, i.vendor).run();
   }
   await audit(env, null, 'order.create', id, null, { total, items: clean.length }, request);
 
@@ -485,6 +488,30 @@ function normalizePhone(p) {
 }
 
 /* ---------------- admin ---------------- */
+async function listProducts(request, env, url) {
+  const actor = await requireRole(request, env, 'viewer');
+  const vendor = url.searchParams.get('vendor') || '';
+  const q = (url.searchParams.get('q') || '').trim();
+  const limit = Math.min(500, Number(url.searchParams.get('limit')) || 100);
+  let sql = 'SELECT * FROM products WHERE 1=1';
+  const args = [];
+  if (vendor) { sql += ' AND vendor = ?'; args.push(vendor); }
+  if (q) { sql += ' AND (sku LIKE ? OR name LIKE ?)'; args.push('%' + q + '%', '%' + q + '%'); }
+  sql += ' ORDER BY vendor, sku LIMIT ?';
+  args.push(limit);
+  const { results } = await env.DB.prepare(sql).bind(...args).all();
+  const vendors = await env.DB.prepare('SELECT vendor, count(*) AS n FROM products GROUP BY vendor').all();
+  return json({ role: actor.role, products: results, vendors: vendors.results });
+}
+
+async function orderDetail(request, env, id) {
+  await requireRole(request, env, 'viewer');
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first();
+  if (!order) throw bad('order not found', 404);
+  const items = await env.DB.prepare('SELECT sku, name, qty, price, kind, vendor FROM order_items WHERE order_id = ?').bind(id).all();
+  return json({ order, items: items.results });
+}
+
 async function listOrders(request, env, url) {
   const actor = await requireRole(request, env, 'viewer');
   const status = url.searchParams.get('status') || '';
