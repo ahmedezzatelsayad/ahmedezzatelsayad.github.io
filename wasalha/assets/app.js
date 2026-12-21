@@ -246,7 +246,7 @@
           orderRecord.status = "تم استلام الطلب";
           orderRecord.date = new Date().toISOString();
           saveOrder(orderRecord);
-          grantCoupon("SHIP19", 48 * 60);           /* العرض التالي: شحن مجاني ٤٨ ساعة */
+          grantCoupon("SHIP19", 60);                 /* كوبون واحد بمدة واحدة: ٦٠ دقيقة */
           if (onDone) onDone(true, orderRecord);
           setTimeout(function () { window.location.href = (form.dataset.thanksHref || "thanks.html"); }, 500);
         } else { throw new Error("bad response"); }

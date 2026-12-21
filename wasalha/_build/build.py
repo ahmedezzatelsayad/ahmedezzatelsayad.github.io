@@ -1267,7 +1267,7 @@ def build_thanks():
 <p>بنتصل فيك على نفس الرقم للتأكيد قبل الشحن، والدفع عند الاستلام.</p>
 <div class="thanks-offer" data-thanks-offer hidden>
 <b>هدية لطلبك الجاي</b>
-<p>كود <b dir="ltr">SHIP19</b> يشيل عنك الشحن على طلبك الجاي، <span data-thanks-left>٤٨</span> ساعة من الآن.</p>
+<p>كود <b dir="ltr">SHIP19</b> يشيل عنك الشحن على طلبك الجاي، <span data-thanks-left>٦٠</span> دقيقة من الآن.</p>
 <button type="button" class="btn ghost" data-copy="SHIP19">انسخ الكود</button>
 </div>
 <div class="thanks-actions"><a class="btn" href="index.html#products">كمّل تسوّق</a>
