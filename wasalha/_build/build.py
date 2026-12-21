@@ -757,8 +757,8 @@ def header(depth=0, active=''):
 <h2 id="free-title">طلبك الآن مع توصيل مجاني</h2>
 <p>بلغ إجمالي سلتك ١٤٩ ريالًا أو أكثر، فأصبح الشحن مجانيًا.</p>
 <div class="free-actions">
-<button type="button" class="btn" data-free-continue>أكمل التسوق</button>
-<a class="btn ghost" href="{pre}cart.html" data-free-checkout>إتمام الشراء</a>
+<button type="button" class="btn ghost" data-free-continue>أكمل التسوق</button>
+<a class="btn" href="{pre}cart.html" data-free-checkout>إتمام الشراء</a>
 </div>
 </div>
 </div>
