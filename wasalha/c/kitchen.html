@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://ahmedezzatelsayad.github.io/wasalha/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=552580ec">
+<link rel="stylesheet" href="../assets/style.css?v=b1a47c46">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "وصلها", "alternateName": "Wassalha Store", "url": "https://ahmedezzatelsayad.github.io/wasalha/", "logo": "https://ahmedezzatelsayad.github.io/wasalha/assets/logo.svg", "image": "https://ahmedezzatelsayad.github.io/wasalha/assets/og.png", "description": "متجر سعودي للمنتجات العملية بشحن ١٩ ريال (مجاني من ١٤٩ ريال) ودفع عند الاستلام.", "areaServed": {"@type": "Country", "name": "SA"}, "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "url": "https://ahmedezzatelsayad.github.io/wasalha/contact.html", "availableLanguage": ["ar", "en"]}]}</script>
 </head>
 <body class="has-sticky">
@@ -37,10 +37,26 @@
 <a href="../contact.html">تواصل معنا</a>
 </nav>
 <div class="head-actions">
-<a class="icon-btn" href="../cart.html" aria-label="سلة التسوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.5 12h10L20 7H6"/></svg><span class="cart-count" hidden>0</span></a>
+<a class="icon-btn cart-btn" href="../cart.html" aria-label="سلة التسوق">
+<span class="cart-ring-wrap">
+<svg class="ship-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"></circle><circle class="ring-fill" data-ring-fill cx="22" cy="22" r="19"></circle></svg>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.5 12h10L20 7H6"/></svg><span class="cart-count" hidden>0</span>
+</span>
+<span class="ring-label" data-ring-label hidden></span>
+</a>
 <button class="icon-btn burger" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 </div></header>
+<div class="free-modal" data-free-modal hidden>
+<div class="free-card" role="dialog" aria-modal="true" aria-labelledby="free-title">
+<h2 id="free-title">طلبك الآن مع توصيل مجاني</h2>
+<p>بلغ إجمالي سلتك ١٤٩ ريالًا أو أكثر، فأصبح الشحن مجانيًا.</p>
+<div class="free-actions">
+<button type="button" class="btn" data-free-continue>أكمل التسوق</button>
+<a class="btn ghost" href="../cart.html" data-free-checkout>إتمام الشراء</a>
+</div>
+</div>
+</div>
 <main>
 <nav class="catbar" aria-label="الأقسام"><div class="wrap catbar-in"><a class="catbar-link" href="../index.html#products">كل الأقسام</a><a class="catbar-link" href="../c/perfumes.html">عطور</a><a class="catbar-link" href="../c/watches.html">ساعات</a><a class="catbar-link" href="../c/electronics.html">إلكترونيات</a><a class="catbar-link" href="../c/car.html">سيارة</a><a class="catbar-link on" href="../c/kitchen.html">مطبخ</a><a class="catbar-link" href="../c/beauty.html">صحة وجمال</a><a class="catbar-link" href="../c/kids.html">أطفال</a><a class="catbar-link" href="../c/tools.html">أدوات</a></div></nav>
 <div class="wrap">
@@ -217,6 +233,6 @@
 <p class="exit-fine">الكود لمرة واحدة، وصالح ٦٠ دقيقة من الحين.</p>
 </div>
 </div>
-<script src="../assets/app.js?v=1ded509f" defer></script>
+<script src="../assets/app.js?v=7d2c75d6" defer></script>
 </body>
 </html>

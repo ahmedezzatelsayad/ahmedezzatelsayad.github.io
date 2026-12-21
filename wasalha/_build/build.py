@@ -667,10 +667,26 @@ def header(depth=0, active=''):
 {a('contact.html','تواصل معنا','contact')}
 </nav>
 <div class="head-actions">
-<a class="icon-btn" href="{pre}cart.html" aria-label="سلة التسوق">{ICONS['cart']}<span class="cart-count" hidden>0</span></a>
+<a class="icon-btn cart-btn" href="{pre}cart.html" aria-label="سلة التسوق">
+<span class="cart-ring-wrap">
+<svg class="ship-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="19"></circle><circle class="ring-fill" data-ring-fill cx="22" cy="22" r="19"></circle></svg>
+{ICONS['cart']}<span class="cart-count" hidden>0</span>
+</span>
+<span class="ring-label" data-ring-label hidden></span>
+</a>
 <button class="icon-btn burger" aria-label="القائمة">{ICONS['burger']}</button>
 </div>
 </div></header>
+<div class="free-modal" data-free-modal hidden>
+<div class="free-card" role="dialog" aria-modal="true" aria-labelledby="free-title">
+<h2 id="free-title">طلبك الآن مع توصيل مجاني</h2>
+<p>بلغ إجمالي سلتك ١٤٩ ريالًا أو أكثر، فأصبح الشحن مجانيًا.</p>
+<div class="free-actions">
+<button type="button" class="btn" data-free-continue>أكمل التسوق</button>
+<a class="btn ghost" href="{pre}cart.html" data-free-checkout>إتمام الشراء</a>
+</div>
+</div>
+</div>
 '''
 
 
@@ -1033,13 +1049,6 @@ def build_product(p):
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
 {bump_ui}
-<div class="cta-stack">
-<button type="button" class="btn block cta-add" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button>
-<div class="ship-nudge" data-ship-nudge hidden>
-{ship_progress(0, 1)}
-<a class="ship-nudge-link" href="../cart.html">روح للسلة ←</a>
-</div>
-</div>
 <button type="submit" class="btn ghost block" data-label="اشتري دلوقتي — الدفع عند الاستلام" style="margin-top:10px">اشتري دلوقتي — الدفع عند الاستلام</button>
 <div class="form-msg" role="status"></div>
 <div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
@@ -1084,6 +1093,7 @@ def build_product(p):
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
+{(f'<div class="p-desc">{e(p["desc_ar"])}</div>' if p.get('desc_ar') else '')}
 {price_html}
 {stock}
 <div class="perks">
@@ -1091,7 +1101,13 @@ def build_product(p):
 <span class="perk">{ICONS['cash']} الدفع عند الاستلام</span>
 <span class="perk">{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
-{buy_block}
+<div class="cta-stack">
+<button type="button" class="btn block cta-add" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button>
+<div class="ship-nudge" data-ship-nudge hidden>
+{ship_progress(0, 1)}
+<a class="ship-nudge-link" href="../cart.html">روح للسلة ←</a>
+</div>
+</div>
 </div>
 </div>
 
@@ -1113,6 +1129,10 @@ def build_product(p):
 
 <section class="block tight"><div class="sec-head"><h2>قد يعجبك أيضًا</h2></div>
 <div class="grid">{''.join(card(x, 1) for x in related)}</div></section>
+
+<section class="block tight" id="quick-order"><div class="sec-head"><div><h2>اطلب الآن — الدفع عند الاستلام</h2><p>لو مستعجل: ٣ خانات بس وبنتصل فيك للتأكيد قبل الشحن.</p></div></div>
+{buy_block}
+</section>
 </div>
 '''
     if live_p:
@@ -1364,6 +1384,14 @@ def main():
 if __name__ == '__main__':
     main()
 
+
+# وصف عربي قصير لكل منتج (مكتوب من بيانات المورد، بدون أرقام أو ادعاءات مش موجودة)
+try:
+    DESC = json.load(open(os.path.join(ROOT, 'descriptions.json'), encoding='utf-8'))
+except Exception:
+    DESC = {}
+for _p in products:
+    _p['desc_ar'] = DESC.get(_p['key']) or ''
 
 # ضمان وجود المعرّف العام لكل منتج
 for _p in products:

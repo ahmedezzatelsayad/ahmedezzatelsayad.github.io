@@ -64,7 +64,7 @@
 
   /* ---------- cart ---------- */
   function cart() { return store("wasalha_cart") || []; }
-  function saveCart(c) { store("wasalha_cart", c); paintCartCount(); }
+  function saveCart(c) { store("wasalha_cart", c); paintCartCount(); paintRing(cartSubtotal(c)); }
   function cartSubtotal(c) { return (c || cart()).reduce(function (a, i) { return a + i.price * i.qty; }, 0); }
   function paintCartCount() {
     var n = cart().reduce(function (a, i) { return a + i.qty; }, 0);
@@ -80,6 +80,63 @@
     revealShipNudge();
   }
 
+  /* ---------- حلقة التوصيل المجاني في الهيدر + إشعار الوصول ---------- */
+  var audioCtx = null;
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) { audioCtx = null; }
+  }
+  function chime() {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t0 = audioCtx.currentTime;
+      [880, 1174.7].forEach(function (f, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + i * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + i * 0.16 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.16 + 0.32);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0 + i * 0.16); o.stop(t0 + i * 0.16 + 0.34);
+      });
+    } catch (e) {}
+  }
+  var freeShown = false;
+  try { freeShown = sessionStorage.getItem("wasalha_free_shown") === "1"; } catch (e) {}
+  function paintRing(total) {
+    var btn = document.querySelector(".cart-btn");
+    if (!btn) return;
+    var fill = btn.querySelector("[data-ring-fill]");
+    var label = btn.querySelector("[data-ring-label]");
+    var pct = Math.max(0, Math.min(1, total / FREE_AT));
+    var C = 119.4;
+    if (fill) fill.style.strokeDashoffset = String(C * (1 - pct));
+    var done = total >= FREE_AT;
+    btn.classList.toggle("done", done);
+    if (label) {
+      label.hidden = !total;
+      label.textContent = done ? "توصيل مجاني ✓" : "باقي " + Math.round(FREE_AT - total) + " ريال";
+    }
+    if (done && total > 0 && !freeShown) {
+      freeShown = true;
+      try { sessionStorage.setItem("wasalha_free_shown", "1"); } catch (e) {}
+      chime();
+      var m = document.querySelector("[data-free-modal]");
+      if (m) m.hidden = false;
+    }
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-add]") || e.target.closest("[data-step]")) initAudio();
+    if (e.target.closest("[data-free-continue]") || e.target.closest("[data-free-checkout]") || e.target.classList.contains("free-modal")) {
+      var m = document.querySelector("[data-free-modal]");
+      if (m) m.hidden = true;
+    }
+  }, true);
+
   /* على صفحة المنتج: نطلة الشحن المجاني تظهر بعد الإضافة */
   function revealShipNudge() {
     var n = $("[data-ship-nudge]");
@@ -87,6 +144,7 @@
     n.hidden = false;
     n.classList.add("on");
     paintShipbar(cartSubtotal());
+    paintRing(cartSubtotal());
     var a = $("[data-ship-nudge] a");
     if (a) a.focus({ preventScroll: true });
   }
