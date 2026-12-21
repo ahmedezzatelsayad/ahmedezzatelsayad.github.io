@@ -7,6 +7,7 @@ Pricing rule (from main):
     net(r) = (1-r)*(P - C) - 30 (shipping) - 19 (ad) - 10*r (returns)
     require net(0.25) >= 15  and  net(0.15) >= 30, and P <= cheapest competitor.
 """
+import hashlib
 import json, os, re, math, shutil, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -202,9 +203,11 @@ for p in products:
     _sub = _sub.replace('دون حد أدنى', '')
     p['sub'] = _sub
     p['specs'] = [kv for kv in (p.get('specs') or [])
-                  if not (str(kv[0]).strip() == 'التوصيل'
+                  if not (str(kv[0]).strip() in ('التوصيل', 'رمز المنتج', 'اسم المنتج')
                           or 'مجاني لجميع' in str(kv[1])
                           or 'دون حد أدنى' in str(kv[1]))]
+    # معرّف عام داخلي بدل كود المورد — بيظهر في الصفحة والبيانات المنظمة
+    p['pubid'] = 'WS-' + hashlib.md5(str(p.get('sku') or p.get('key')).encode('utf-8')).hexdigest()[:6].upper()
 
 # ---- category sanity check: a product whose name only matches another category is re-filed
 CAT_KW = {
@@ -306,8 +309,8 @@ NAME_FIX = {
  "ksa4273": "زيت شعر للتقوية والإصلاح",
  "ksa4522": "باور بانك راوتر",
  "ksa4479": "شامبو ساكورا",
- "ksa-223": "تونر Anua Heartleaf 77",
- "ksa-258": "سيروم La Roche-Posay فيتامين C10 ٣٠ مل",
+ "ksa-223": "تونر مرطب للبشرة ٧٧",
+ "ksa-258": "سيروم فيتامين C10 ٣٠ مل",
  "ksa-224": "واقي شمس SPF 50",
  "ksa4066": "مكواة بخار رقمية ٢٨٠٠ واط",
  "ksa4007": "ماكينة تفريغ الهواء",
@@ -315,8 +318,8 @@ NAME_FIX = {
  "ksa-281": "محضرة طعام كهربائية",
  "ksa4118": "ساعة ذكية ٢٠ في ١ مع مسبحة وسماعات",
  "ksa4089": "سماعات بلوتوث ٥.٤ بشاشة لمس",
- "ksa-090": "سماعات AirPods Pro بشاشة لمس",
- "ksa4093": "سماعات شاومي بشاشة لمس",
+ "ksa-090": "سماعات لاسلكية بشاشة لمس",
+ "ksa4093": "سماعات لاسلكية بشاشة لمس",
  "ksa-589": "ساعة رجالية 3D بعجلة سيارة دوّارة",
  "ksa4197": "غلاية كهربائية ٢ لتر مع إبريق شاي",
  "ksa4179": "قدر كهربائي مع طبقة بخار",
@@ -412,7 +415,7 @@ for p in products:
 # supplier title and picture contradict each other -> not sellable until the model is confirmed
 DROP_IMG = {'fmly cntr 835', 'fmly-cntr-835', 'ksa4190', 'ksa4493'}
 # outside the store's scope / unclear product
-DROP_SCOPE = {'ksa4073', 'ksa4556', 'ksa4414'}
+DROP_SCOPE = {'ksa4073', 'ksa4556', 'ksa4414', 'ksa-592'}
 for p in products:
     if p['key'] in DROP_IMG:
         p['decision'], p['reason'] = 'REVIEW', 'image_model'
@@ -760,7 +763,7 @@ def trust_block():
         ('truck', 'توصيل مجاني من ١٤٩', '١٩ ريال على الطلبات الأقل — يظهر في السلة قبل الدفع.'),
         ('cash', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك طلبك.'),
         ('back', 'استرجاع ١٤ يوم', 'استرجاع أو استبدال بدون تعقيد.'),
-        ('shield', 'فحص قبل الشحن', 'نفحص كل طلب قبل التغليف.'),
+        ('shield', 'تغليف آمن', 'بنغلّف الطلب بعناية قبل الشحن.'),
     ]
     return '<div class="trust">' + ''.join(
         f'<div class="t">{ICONS[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div>'
@@ -1002,7 +1005,7 @@ def build_product(p):
 
     schema = {
         "@context": "https://schema.org", "@type": "Product",
-        "name": p['name'], "sku": p['sku'], "category": p['cat'],
+        "name": p['name'], "sku": p['pubid'], "category": p['cat'],
         "image": [SITE + img_url(p)] if p.get('imgfile') else [],
         "description": p['sub'], "brand": {"@type": "Brand", "name": "وصلها"},
         "offers": {

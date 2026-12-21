@@ -7,7 +7,7 @@
   var TRACK_URL = (window.WASALHA_TRACK_URL || "");
   var CURRENCY = "SAR";
   var FREE_AT = 149, SHIP = 19;
-  /* كوبونات آمنة على الهامش: شحن مجاني بس — مفيش نسب مئوية بتاكل الربح */
+  /* coupons: free shipping only */
   var COUPONS = { SHIP19: { type: "ship", msg: "تم تطبيق الشحن المجاني — وفّرت ١٩ ريال." } };
 
   function $(s, c) { return (c || document).querySelector(s); }
