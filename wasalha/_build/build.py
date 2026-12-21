@@ -166,6 +166,19 @@ for _e in EXTRA:
     elif _e.get('price'):
         products[i].update({k: _e[k] for k in ('price', 'decision', 'reason', 'comp', 'C', 'imgfile', 'name') if _e.get(k)})
 
+# live stock/cost from the last KSA Drop sync (written by _build/sync.py)
+try:
+    STOCK = json.load(open(os.path.join(ROOT, 'stock.json'), encoding='utf-8'))
+except Exception:
+    STOCK = {}
+for p in products:
+    _s = STOCK.get(p.get('sku'))
+    if isinstance(_s, dict):
+        if _s.get('stock') is not None:
+            p['stock'] = _s['stock']
+        if _s.get('cost'):
+            p['C'] = _s['cost']
+
 for p in products:
     p['key'] = (p.get('key') or '').lstrip("'").strip()
     p['cat2'] = CATMAP.get(p['cat']) or (p['cat'] if p['cat'] in CATSLUG else 'أدوات')
@@ -700,7 +713,11 @@ def build_product(p):
 </form>
 <div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:.85rem;padding:9px 18px" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف للسلة بدل الطلب السريع</button></div>
 </div>'''
-        stock = '<span class="stock-note"><span class="pip"></span>متوفر — يُشحن خلال ٢–٥ أيام</span>'
+        _st = p.get('stock')
+        if _st is not None and 0 < _st <= 10:
+            stock = ('<span class="stock-note low"><span class="pip"></span>باقي %d قطعة فقط في المخزون — يُشحن خلال ٢–٥ أيام</span>' % _st)
+        else:
+            stock = '<span class="stock-note"><span class="pip"></span>متوفر — يُشحن خلال ٢–٥ أيام</span>'
         price_html = price_row(p)
     else:
         buy_block = '''

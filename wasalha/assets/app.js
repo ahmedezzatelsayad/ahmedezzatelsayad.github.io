@@ -340,7 +340,9 @@
       }
       cartList.innerHTML = c.map(function (i) {
         return '<div class="cart-item">' +
-          (i.img ? '<img src="' + i.img + '" alt="" loading="lazy">' : '') +
+          '<span class="ci-thumb' + (i.img ? '' : ' no-img') + '">' +
+          (i.img ? '<img src="' + i.img + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'no-img\')">' : '') +
+          '<b>' + ((i.name || '؟').trim().charAt(0)) + '</b></span>' +
           '<div class="ci-body"><b>' + i.name + '</b><span>' + fmt(i.price) + ' ريال</span></div>' +
           '<div class="ci-qty"><button type="button" data-cq="down" data-sku="' + i.sku + '" aria-label="إنقاص">−</button>' +
           '<span>' + i.qty + '</span>' +
