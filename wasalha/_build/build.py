@@ -90,15 +90,17 @@ try:
     EXTRA = json.load(open(os.path.join(ROOT, 'extra.json'), encoding='utf-8'))
 except Exception:
     EXTRA = []
-_seen = {p['sku'] for p in products}
+_idx = {p['sku']: i for i, p in enumerate(products)}
 for _e in EXTRA:
-    if _e['sku'] in _seen:
-        continue
-    _seen.add(_e['sku'])
-    products.append(_e)
+    i = _idx.get(_e['sku'])
+    if i is None:
+        _idx[_e['sku']] = len(products)
+        products.append(_e)
+    elif _e.get('price'):
+        products[i].update({k: _e[k] for k in ('price', 'decision', 'reason', 'comp', 'C', 'imgfile', 'name') if _e.get(k)})
 
 for p in products:
-    p['cat2'] = CATMAP.get(p['cat'], 'أدوات')
+    p['cat2'] = CATMAP.get(p['cat']) or (p['cat'] if p['cat'] in CATSLUG else 'أدوات')
     if p.get('price') is None:
         d, r, pr = decide(p)
         p['decision'], p['reason'], p['price'] = d, r, (pr if pr else p.get('old_price'))

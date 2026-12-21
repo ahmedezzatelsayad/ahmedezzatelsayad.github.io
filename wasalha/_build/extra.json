@@ -30,8 +30,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 129
  },
  {
   "key": "ksa-090",
@@ -64,8 +64,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 129
  },
  {
   "key": "ksa4486",
@@ -98,8 +98,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 139
  },
  {
   "key": "ksa4181",
@@ -132,8 +132,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 139
  },
  {
   "key": "ksa4468",
@@ -166,8 +166,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 129
  },
  {
   "key": "ksa-256",
@@ -200,8 +200,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 239
  },
  {
   "key": "ksa-205",
@@ -234,8 +234,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 135
  },
  {
   "key": "ksa4096",
@@ -268,8 +268,8 @@
   "unavail": false,
   "tier": "A",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 125
  },
  {
   "key": "ksa4063",
@@ -302,8 +302,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4424",
@@ -336,8 +336,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 499
  },
  {
   "key": "ksa4196",
@@ -370,8 +370,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 349
  },
  {
   "key": "ksa-253",
@@ -404,8 +404,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 1759
  },
  {
   "key": "9032100",
@@ -438,8 +438,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4064",
@@ -472,8 +472,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4194",
@@ -506,8 +506,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4430",
@@ -540,8 +540,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 279
  },
  {
   "key": "ksa-496",
@@ -574,8 +574,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 1579
  },
  {
   "key": "ksa4412",
@@ -608,8 +608,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 1489
  },
  {
   "key": "ksa4211",
@@ -642,8 +642,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 239
  },
  {
   "key": "ksa4205",
@@ -676,8 +676,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 259
  },
  {
   "key": "38-1159",
@@ -710,8 +710,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 349
  },
  {
   "key": "ksa4432",
@@ -744,8 +744,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 259
  },
  {
   "key": "ksa4198",
@@ -778,8 +778,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 329
  },
  {
   "key": "ksa-163",
@@ -812,8 +812,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "3595472061279",
@@ -846,8 +846,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 219
  },
  {
   "key": "ksa4463",
@@ -880,8 +880,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4114",
@@ -914,8 +914,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 1169
  },
  {
   "key": "ksa4451",
@@ -948,8 +948,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "kd0255",
@@ -982,8 +982,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 299
  },
  {
   "key": "l1-5-4-7",
@@ -1016,8 +1016,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
  },
  {
   "key": "95425",
@@ -1050,8 +1050,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 259
  },
  {
   "key": "584123",
@@ -1084,8 +1084,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 259
  },
  {
   "key": "ksa4421",
@@ -1118,8 +1118,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
  },
  {
   "key": "ksa4037",
@@ -1152,8 +1152,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
  },
  {
   "key": "ksa4038",
@@ -1186,8 +1186,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
  },
  {
   "key": "ksa-301",
@@ -1220,8 +1220,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 349
  },
  {
   "key": "ksa-273",
@@ -1254,8 +1254,76 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 919
+ },
+ {
+  "key": "ksa-193",
+  "slug": "ksa-193",
+  "sku": "KSA-193",
+  "name": "لعبة أطفال",
+  "cat": "أطفال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "لعبة أطفال"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-193"
+   ],
+   [
+    "التصنيف",
+    "أطفال"
+   ]
+  ],
+  "img": "KSA-193",
+  "imgfile": "ksa-193.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 98.0,
+  "comp": 127,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 169
+ },
+ {
+  "key": "ver03",
+  "slug": "ver03",
+  "sku": "VER03",
+  "name": "نظارة شمسية",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "نظارة شمسية"
+   ],
+   [
+    "رمز المنتج",
+    "VER03"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "VER03",
+  "imgfile": "ver03.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 97.0,
+  "comp": 154,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 169
  },
  {
   "key": "0790211379972",
@@ -1288,8 +1356,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 859
  },
  {
   "key": "ksa4065",
@@ -1322,8 +1390,42 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 219
+ },
+ {
+  "key": "ksa-184",
+  "slug": "ksa-184",
+  "sku": "KSA-184",
+  "name": "جهاز إزالة شعر",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز إزالة شعر"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-184"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA-184",
+  "imgfile": "ksa-184.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 89.0,
+  "comp": 141,
+  "stock": 100,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 149
  },
  {
   "key": "ksa-298",
@@ -1356,8 +1458,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 169
  },
  {
   "key": "ksa-246",
@@ -1390,8 +1492,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 219
  },
  {
   "key": "ksa4490",
@@ -1424,8 +1526,42 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 799
+ },
+ {
+  "key": "ksa-278",
+  "slug": "ksa-278",
+  "sku": "KSA-278",
+  "name": "طباخ كهربائي",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "طباخ كهربائي"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-278"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA-278",
+  "imgfile": "ksa-278.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 78.0,
+  "comp": 134,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 139
  },
  {
   "key": "ksa4044",
@@ -1458,8 +1594,756 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 189
+ },
+ {
+  "key": "ksa4433",
+  "slug": "ksa4433",
+  "sku": "KSA4433",
+  "name": "مكواة بخار للملابس",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكواة بخار للملابس"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4433"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4433",
+  "imgfile": "ksa4433.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 76.0,
+  "comp": 178,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 179
+ },
+ {
+  "key": "abs-4321100",
+  "slug": "abs-4321100",
+  "sku": "ABS-4321100",
+  "name": "فرشاة أسنان",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "فرشاة أسنان"
+   ],
+   [
+    "رمز المنتج",
+    "ABS-4321100"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "ABS-4321100",
+  "imgfile": "abs-4321100.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 75.0,
+  "comp": 119,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 139
+ },
+ {
+  "key": "ksa-216",
+  "slug": "ksa-216",
+  "sku": "KSA-216",
+  "name": "لعبة أطفال",
+  "cat": "سيارة",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "لعبة أطفال"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-216"
+   ],
+   [
+    "التصنيف",
+    "سيارة"
+   ]
+  ],
+  "img": "KSA-216",
+  "imgfile": "ksa-216.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 74.0,
+  "comp": 130,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 139
+ },
+ {
+  "key": "ksa-247",
+  "slug": "ksa-247",
+  "sku": "KSA-247",
+  "name": "ماكينة قهوة",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ماكينة قهوة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-247"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA-247",
+  "imgfile": "ksa-247.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 72.0,
+  "comp": 124,
+  "stock": 49994,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "ksa-593",
+  "slug": "ksa-593",
+  "sku": "KSA-593",
+  "name": "مجفف شعر",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مجفف شعر"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-593"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA-593",
+  "imgfile": "ksa-593.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 69.0,
+  "comp": 109,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "mlh061f0211",
+  "slug": "mlh061f0211",
+  "sku": "MLH061F0211",
+  "name": "شنطة",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "شنطة"
+   ],
+   [
+    "رمز المنتج",
+    "MLH061F0211"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "MLH061F0211",
+  "imgfile": "mlh061f0211.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 69.0,
+  "comp": 162,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 169
+ },
+ {
+  "key": "ksa4066",
+  "slug": "ksa4066",
+  "sku": "KSA4066",
+  "name": "مكواة بخار",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكواة بخار"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4066"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4066",
+  "imgfile": "ksa4066.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 65.0,
+  "comp": 152,
+  "stock": 22,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 169
+ },
+ {
+  "key": "ksa4179",
+  "slug": "ksa4179",
+  "sku": "KSA4179",
+  "name": "قدر كهربائي",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "قدر كهربائي"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4179"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4179",
+  "imgfile": "ksa4179.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 65.0,
+  "comp": 112,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "ksa4197",
+  "slug": "ksa4197",
+  "sku": "KSA4197",
+  "name": "غلاية ماء",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "غلاية ماء"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4197"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4197",
+  "imgfile": "ksa4197.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 65.0,
+  "comp": 112,
+  "stock": 45,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "ksa4167",
+  "slug": "ksa4167",
+  "sku": "KSA4167",
+  "name": "ساعة",
+  "cat": "عطور",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ساعة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4167"
+   ],
+   [
+    "التصنيف",
+    "عطور"
+   ]
+  ],
+  "img": "KSA4167",
+  "imgfile": "ksa4167.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 65.0,
+  "comp": 109,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "c1-8-3-2",
+  "slug": "c1-8-3-2",
+  "sku": "C1 8-3-2",
+  "name": "مرطب",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مرطب"
+   ],
+   [
+    "رمز المنتج",
+    "C1 8-3-2"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "C1 8-3-2",
+  "imgfile": "c1-8-3-2.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 64.0,
+  "comp": 101,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "ksa-236",
+  "slug": "ksa-236",
+  "sku": "KSA-236",
+  "name": "شاحن لاسلكي ٣ في ١",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "شاحن لاسلكي ٣ في ١"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-236"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA-236",
+  "imgfile": "ksa-236.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 63.0,
+  "comp": 100,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa4474",
+  "slug": "ksa4474",
+  "sku": "KSA4474",
+  "name": "مروحة",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مروحة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4474"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA4474",
+  "imgfile": "ksa4474.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 60.0,
+  "comp": 95,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "d2-5-6-2",
+  "slug": "d2-5-6-2",
+  "sku": "D2 5-6-2",
+  "name": "تونر",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "تونر"
+   ],
+   [
+    "رمز المنتج",
+    "D2 5-6-2"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "D2 5-6-2",
+  "imgfile": "d2-5-6-2.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 59.0,
+  "comp": 94,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa4016",
+  "slug": "ksa4016",
+  "sku": "KSA4016",
+  "name": "مسدس مسامير",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مسدس مسامير"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4016"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA4016",
+  "imgfile": "ksa4016.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 58.0,
+  "comp": 92,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa-182",
+  "slug": "ksa-182",
+  "sku": "KSA-182",
+  "name": "فرشاة نمو الشعر",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "فرشاة نمو الشعر"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-182"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA-182",
+  "imgfile": "ksa-182.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 58.0,
+  "comp": 92,
+  "stock": 88,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa4423",
+  "slug": "ksa4423",
+  "sku": "KSA4423",
+  "name": "مروحة",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مروحة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4423"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4423",
+  "imgfile": "ksa4423.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 57.0,
+  "comp": 134,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 139
+ },
+ {
+  "key": "e06114",
+  "slug": "e06114",
+  "sku": "E06114",
+  "name": "ميزان مطبخ",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ميزان مطبخ"
+   ],
+   [
+    "رمز المنتج",
+    "E06114"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "E06114",
+  "imgfile": "e06114.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 57.0,
+  "comp": 98,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa-252",
+  "slug": "ksa-252",
+  "sku": "KSA-252",
+  "name": "جهاز مساج",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز مساج"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-252"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA-252",
+  "imgfile": "ksa-252.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 56.0,
+  "comp": 96,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa4085",
+  "slug": "ksa4085",
+  "sku": "KSA4085",
+  "name": "نظارة",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "نظارة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4085"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA4085",
+  "imgfile": "ksa4085.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 53.0,
+  "comp": 84,
+  "stock": 34,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 109
+ },
+ {
+  "key": "ksa4008",
+  "slug": "ksa4008",
+  "sku": "KSA4008",
+  "name": "ماكينة تفريغ وتغليف",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ماكينة تفريغ وتغليف"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4008"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4008",
+  "imgfile": "ksa4008.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 52.0,
+  "comp": 122,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 129
+ },
+ {
+  "key": "ksa-249",
+  "slug": "ksa-249",
+  "sku": "KSA-249",
+  "name": "ماكينة فشار",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ماكينة فشار"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-249"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA-249",
+  "imgfile": "ksa-249.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 52.0,
+  "comp": 90,
+  "stock": 502,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 109
  },
  {
   "key": "b1-9-1-7",
@@ -1492,8 +2376,110 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
+ },
+ {
+  "key": "ksa4475",
+  "slug": "ksa4475",
+  "sku": "KSA4475",
+  "name": "ناموسية سرير",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ناموسية سرير"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4475"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4475",
+  "imgfile": "ksa4475.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 50.0,
+  "comp": 117,
+  "stock": 77,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "ksa4190",
+  "slug": "ksa4190",
+  "sku": "KSA4190",
+  "name": "مبخرة كهربائية",
+  "cat": "عطور",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مبخرة كهربائية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4190"
+   ],
+   [
+    "التصنيف",
+    "عطور"
+   ]
+  ],
+  "img": "KSA4190",
+  "imgfile": "ksa4190.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 50.0,
+  "comp": 84,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 109
+ },
+ {
+  "key": "8778779",
+  "slug": "8778779",
+  "sku": "'8778779",
+  "name": "شنطة كتف",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "شنطة كتف"
+   ],
+   [
+    "رمز المنتج",
+    "'8778779"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "'8778779",
+  "imgfile": "8778779.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 50.0,
+  "comp": 117,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
  },
  {
   "key": "ksa4125",
@@ -1526,8 +2512,110 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 179
+ },
+ {
+  "key": "ksa-006",
+  "slug": "ksa-006",
+  "sku": "KSA-006",
+  "name": "جهاز مساج",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز مساج"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-006"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA-006",
+  "imgfile": "ksa-006.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 48.0,
+  "comp": 113,
+  "stock": 5000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "j2-8-3-5",
+  "slug": "j2-8-3-5",
+  "sku": "J2 8-3-5",
+  "name": "منفاخ",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "منفاخ"
+   ],
+   [
+    "رمز المنتج",
+    "J2 8-3-5"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "J2 8-3-5",
+  "imgfile": "j2-8-3-5.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 47.0,
+  "comp": 110,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 119
+ },
+ {
+  "key": "0023-65",
+  "slug": "0023-65",
+  "sku": "0023-65",
+  "name": "محفظة",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "محفظة"
+   ],
+   [
+    "رمز المنتج",
+    "0023-65"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "0023-65",
+  "imgfile": "0023-65.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 46.0,
+  "comp": 108,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 109
  },
  {
   "key": "",
@@ -1560,8 +2648,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 449
  },
  {
   "key": "ksa4093",
@@ -1594,8 +2682,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 399
  },
  {
   "key": "",
@@ -1628,8 +2716,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 379
  },
  {
   "key": "ksa-144",
@@ -1662,8 +2750,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 139
  },
  {
   "key": "ksa4522",
@@ -1696,8 +2784,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 329
  },
  {
   "key": "ksa4322",
@@ -1730,8 +2818,8 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 99
  },
  {
   "key": "ksa-027",
@@ -1764,7 +2852,109 @@
   "unavail": false,
   "tier": "B",
   "decision": "SELL",
-  "reason": "ok",
-  "price": null
+  "reason": "tierB",
+  "price": 169
+ },
+ {
+  "key": "ksa4184",
+  "slug": "ksa4184",
+  "sku": "KSA4184",
+  "name": "فرشاة أسنان",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "فرشاة أسنان"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4184"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4184",
+  "imgfile": "ksa4184.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 17.0,
+  "comp": 60,
+  "stock": 55,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 79
+ },
+ {
+  "key": "ksa4273",
+  "slug": "ksa4273",
+  "sku": "KSA4273",
+  "name": "سيروم",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سيروم"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4273"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4273",
+  "imgfile": "ksa4273.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 17.0,
+  "comp": 60,
+  "stock": 30,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 79
+ },
+ {
+  "key": "ksa4555",
+  "slug": "ksa4555",
+  "sku": "KSA4555",
+  "name": "إسوارة",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "إسوارة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4555"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4555",
+  "imgfile": "ksa4555.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 16.0,
+  "comp": 56,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "tierB",
+  "price": 75
  }
 ]

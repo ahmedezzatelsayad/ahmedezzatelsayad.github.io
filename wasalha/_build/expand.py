@@ -159,14 +159,14 @@ def main():
             continue
         b = bucket(p['cat'], p['title'])
         m = med.get(b, med['ALL'])
-        est = p['C'] * max(m, 1.25)
+        est = p['C'] * max(m, 1.30)
         base = p['C'] + FLOOR_B
-        if base > est:
+        if base > est * 1.35:
             continue
         name = ar_name(p['title'], p['cat'])
         if not name:
             continue
-        pr = nice(base, est)
+        pr = nice(max(base, est), est * 1.35)
         if not pr:
             continue
         pool.append(dict(sku=p['sku'], tier='B', price=pr, comp=round(est), C=p['C'], title=p['title'],
@@ -174,7 +174,7 @@ def main():
     # balance: max 10 per category, prefer higher wholesale (better absolute margin)
     per = collections.Counter()
     for p in sorted(pool, key=lambda x: -x['C']):
-        if per[p['cat']] >= 12:
+        if per[p['cat']] >= 22:
             continue
         key = (p['name'], p['cat'])
         if key in used_titles:
@@ -204,7 +204,7 @@ def main():
                         specs=[('اسم المنتج', name), ('رمز المنتج', c['sku']), ('التصنيف', c['cat'])],
                         img=c['sku'], imgfile=fn if ok else None, old_price=None, old_before=None,
                         C=c['C'], comp=c['comp'], stock=c['qty'], unavail=False,
-                        tier=c['tier'], decision='SELL', reason='ok', price=None))
+                        tier=c['tier'], decision='SELL', reason='tierB', price=c['price']))
     json.dump(out, open(OUTJSON, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('tier A', sum(1 for x in out if x['tier'] == 'A'), 'tier B', sum(1 for x in out if x['tier'] == 'B'))
     print(collections.Counter(x['cat'] for x in out))
