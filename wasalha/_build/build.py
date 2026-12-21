@@ -416,11 +416,15 @@ for p in products:
 DROP_IMG = {'fmly cntr 835', 'fmly-cntr-835', 'ksa4190', 'ksa4493'}
 # outside the store's scope / unclear product
 DROP_SCOPE = {'ksa4073', 'ksa4556', 'ksa4414', 'ksa-592'}
+# ماركات فاخرة/أصلية بسعر دروبشيبينج = سلع مقلّدة — ممنوعة تتنشر أصلًا
+DROP_BRAND = {'ksa4543', 'ksa4541', 'ksa4450', 'kd0001', 'ksa4455', 'ksa4462', 'ksa4449'}
 for p in products:
     if p['key'] in DROP_IMG:
         p['decision'], p['reason'] = 'REVIEW', 'image_model'
     elif p['key'] in DROP_SCOPE:
         p['decision'], p['reason'] = 'REVIEW', 'scope'
+    elif p['key'] in DROP_BRAND:
+        p['decision'], p['reason'] = 'REVIEW', 'counterfeit'
 
 # model confirmation pending -> keep out of the live set
 for p in products:

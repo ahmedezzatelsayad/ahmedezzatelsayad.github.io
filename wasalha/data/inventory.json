@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-22T00:04:24",
+ "updated": "2026-12-22T00:06:41",
  "today": {
   "date": "2026-12-22",
-  "total": 270,
-  "in_stock": 270,
+  "total": 262,
+  "in_stock": 262,
   "out_of_stock": 0,
   "new": 0,
   "removed": 0,
@@ -13,8 +13,8 @@
  "days": [
   {
    "date": "2026-12-22",
-   "total": 270,
-   "in_stock": 270,
+   "total": 262,
+   "in_stock": 262,
    "out_of_stock": 0,
    "new": 0,
    "removed": 0,
