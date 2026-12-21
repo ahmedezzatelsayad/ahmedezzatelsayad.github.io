@@ -96,7 +96,7 @@ async function sha256(text) {
   return hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
 }
 
-async function pbkdf2(password, saltB64, iterations = 120000) {
+async function pbkdf2(password, saltB64, iterations = 100000) {
   const salt = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
@@ -108,14 +108,14 @@ async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const saltB64 = b64(salt);
   const hash = await pbkdf2(password, saltB64);
-  return `pbkdf2$sha256$120000$${saltB64}$${hash}`;
+  return `pbkdf2$sha256$100000$${saltB64}$${hash}`;
 }
 
 async function verifyPassword(password, stored) {
   const parts = String(stored || '').split('$');
   if (parts.length !== 5) return false;
   const [, , iter, saltB64, hash] = parts;
-  const got = await pbkdf2(password, saltB64, Number(iter) || 120000);
+  const got = await pbkdf2(password, saltB64, Number(iter) || 100000);
   return timingSafeEqual(got, hash);
 }
 
