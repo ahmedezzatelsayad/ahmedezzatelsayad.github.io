@@ -888,3 +888,19 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 /* badge: small, inside the button bounds */
 .cart-count{top:-5px;inset-inline-end:-5px;min-width:14px;height:14px;font-size:.54rem;padding:0 3px;line-height:1;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.18)}
 @media(max-width:520px){ .cart-count{top:-4px;inset-inline-end:-4px;min-width:13px;height:13px;font-size:.5rem} }
+
+/* ---- صفحة تتبع الطلب ---- */
+.track-form{max-width:480px;margin:20px 0 6px}
+.track-form label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+.track-row{display:flex;gap:8px}
+.track-row input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.track-card{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff}
+.tc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tc-code{font-weight:700;letter-spacing:.4px}
+.tc-status{background:var(--green-700);color:#fff;border-radius:99px;padding:5px 12px;font-size:.82rem;font-weight:600}
+.tc-status.ok{background:var(--gold);color:#241B04}
+.tc-meta{margin:10px 0 0;color:#5b6b66;font-size:.9rem}
+.track-timeline{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.track-timeline li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tu-t{font-size:.9rem}
+.tu-d{font-size:.78rem;color:#5b6b66}

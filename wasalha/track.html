@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://ahmedezzatelsayad.github.io/wasalha/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=45552027">
+<link rel="stylesheet" href="assets/style.css?v=55359be3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "وصلها", "alternateName": "Wassalha Store", "url": "https://ahmedezzatelsayad.github.io/wasalha/", "logo": "https://ahmedezzatelsayad.github.io/wasalha/assets/logo.svg", "image": "https://ahmedezzatelsayad.github.io/wasalha/assets/og.png", "description": "متجر سعودي للمنتجات العملية بشحن ١٩ ريال (مجاني من ١٤٩ ريال) ودفع عند الاستلام.", "areaServed": {"@type": "Country", "name": "SA"}, "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "url": "https://ahmedezzatelsayad.github.io/wasalha/contact.html", "availableLanguage": ["ar", "en"]}]}</script>
 </head>
 <body class="">
@@ -61,7 +61,14 @@
 <main>
 <div class="wrap"><div class="prose" style="padding:36px 0 60px">
 <h1 style="font-size:1.6rem;margin-bottom:8px">تتبع الطلب</h1>
-<p class="updated">تظهر هنا الطلبات التي تمت من هذا الجهاز. إذا طلبت من جهاز آخر، تواصل معنا مع رقم طلبك.</p>
+<p class="updated">اكتب رقم الطلب اللي وصلك بعد الشراء، وتشوف حالته أول بأول.</p>
+<form class="track-form" data-track-form novalidate>
+<label for="tcode">رقم الطلب</label>
+<div class="track-row"><input id="tcode" name="code" placeholder="WSH-123456" autocomplete="off" inputmode="text"><button class="btn" type="submit">تتبّع</button></div>
+<p class="form-msg" data-track-msg></p>
+</form>
+<div data-track-result></div>
+<h2>طلباتك من هذا الجهاز</h2>
 <div data-my-orders style="margin-top:20px"></div>
 <h2>بعد استلام طلبك</h2>
 <p>بنتصل فيك للتأكيد، بعدها نشحنه ويصلك عادة خلال ٢–٥ أيام عمل. الدفع عند الاستلام.</p>
@@ -111,5 +118,5 @@
 </div>
 <script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script>
 <script src="assets/app.js?v=008de8e7" defer></script>
-</body>
+<script src="assets/track.js?v=c777a69f"></script></body>
 </html>

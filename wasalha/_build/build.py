@@ -1384,7 +1384,14 @@ def build_track():
     body = f'''
 <div class="wrap"><div class="prose" style="padding:36px 0 60px">
 <h1 style="font-size:1.6rem;margin-bottom:8px">تتبع الطلب</h1>
-<p class="updated">طلباتك اللي سويتها من هذا الجهاز تظهر هنا مع حالتها.</p>
+<p class="updated">اكتب رقم الطلب اللي وصلك بعد الشراء، وتشوف حالته أول بأول.</p>
+<form class="track-form" data-track-form novalidate>
+<label for="tcode">رقم الطلب</label>
+<div class="track-row"><input id="tcode" name="code" placeholder="WSH-123456" autocomplete="off" inputmode="text"><button class="btn" type="submit">تتبّع</button></div>
+<p class="form-msg" data-track-msg></p>
+</form>
+<div data-track-result></div>
+<h2>طلباتك من هذا الجهاز</h2>
 <div data-my-orders style="margin-top:20px"></div>
 <h2>بعد استلام طلبك</h2>
 <p>بنتصل فيك للتأكيد، بعدها نشحنه ويصلك عادة خلال ٢–٥ أيام عمل. الدفع عند الاستلام.</p>
@@ -1393,6 +1400,7 @@ def build_track():
 '''
     out = head('تتبع الطلب | وصلها', 'تتبع طلباتك من وصلها ومعرفة حالتها.', 'track.html', 0)
     out += header(0, 'track') + '<main>' + body + '</main>' + footer(0)
+    out = out.replace('</body>', '<script src="assets/track.js?v=' + _ver(os.path.join(OUT, 'assets', 'track.js')) + '"></script></body>')
     open(os.path.join(OUT, 'track.html'), 'w', encoding='utf-8').write(out)
 
 
