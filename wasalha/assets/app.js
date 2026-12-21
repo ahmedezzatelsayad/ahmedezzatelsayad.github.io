@@ -7,6 +7,8 @@ function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAl
 function fmt(n){return (Math.round(n*100)/100).toLocaleString("ar-SA-u-nu-latn",{maximumFractionDigits:2})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function toast(msg){var t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+/* product images (catalog photos, embedded) */
+(function(){var m=window.WASALHA_IMGS||{};$$("img[data-img]").forEach(function(im){var src=m[im.dataset.img];if(src)im.src=src})})();
 /* cart */
 function cart(){return store("wasalha_cart")||[]}
 function saveCart(c){store("wasalha_cart",c);paintCartCount()}
@@ -128,7 +130,7 @@ if(cartBox){
       if(form)form.style.display="none";return}
     if(form)form.style.display="";
     cartBox.innerHTML=c.map(function(i,ix){
-      return "<div class=\"cart-item\"><div class=\"art\">"+(i.icon||"")+"</div><div><h3>"+i.name+"</h3>"+
+      var img=(window.WASALHA_IMGS||{})[i.sku];return "<div class=\"cart-item\"><div class=\"art"+(img?" has-img":"")+"\">"+(img?"<img src=\""+img+"\" alt=\""+i.name+"\">":(i.icon||""))+"</div><div><h3>"+i.name+"</h3>"+
       "<div class=\"meta\" style=\"color:var(--muted);font-size:.87rem\">"+fmt(i.price)+" ريال × "+i.qty+" = <b>"+fmt(i.price*i.qty)+" ريال</b></div>"+
       "<button type=\"button\" class=\"remove\" data-remove=\""+ix+"\">حذف من السلة</button></div>"+
       "<div class=\"qty\"><button type=\"button\" data-cart-step=\"down\" data-ix=\""+ix+"\" aria-label=\"إنقاص\">−</button>"+
