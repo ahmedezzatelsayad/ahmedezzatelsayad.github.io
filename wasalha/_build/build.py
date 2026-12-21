@@ -151,9 +151,11 @@ def img_url(p, depth=0):
 
 
 def discount(p):
-    if not p.get('old_before') or not p['price']:
+    # only a real, higher previous price counts as a discount anchor
+    if not p.get('old_before') or not p['price'] or p['old_before'] <= p['price']:
         return 0
-    return max(0, round((1 - p['price'] / p['old_before']) * 100))
+    d = round((1 - p['price'] / p['old_before']) * 100)
+    return d if d >= 5 else 0
 
 
 ICONS = {
@@ -171,7 +173,7 @@ ICONS = {
 LOGO_SVG = open(os.path.join(OUT, 'assets', 'logo.svg'), encoding='utf-8').read()
 LOGO_INLINE = re.sub(r'^<svg[^>]*>', '<svg class="logo-mark" width="108" height="56" viewBox="0 0 108.4 56" aria-hidden="true">', LOGO_SVG, count=1)
 # drop xml decl if any and keep gradient ids unique per page
-LOGO_INLINE = LOGO_INLINE.replace('id="g"', 'id="lg"')
+LOGO_INLINE = LOGO_INLINE.replace('id="g"', 'id="lg"').replace('url(#g)', 'url(#lg)')
 
 
 def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=None):
@@ -259,7 +261,7 @@ def footer(depth=0):
 
 def price_row(p, big=True):
     d = discount(p)
-    before = f'<span class="before">{p["old_before"]:.0f} ريال</span>' if p.get('old_before') else ''
+    before = f'<span class="before">{p["old_before"]:.0f} ريال</span>' if d else ''
     off = f'<span class="off">خصم {d}٪</span>' if d else ''
     return (f'<div class="price-row"><span class="price">{p["price"]:.0f} <small>ريال</small></span>'
             f'{before}{off}</div>')
