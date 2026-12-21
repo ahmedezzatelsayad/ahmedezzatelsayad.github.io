@@ -12,6 +12,19 @@ import json, os, re, math, shutil, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(ROOT)                     # .../wasalha
+
+# أوصاف المنتجات — بتتحمّل قبل بناء الصفحات عشان تظهر في صفحة المنتج
+try:
+    DESC = json.load(open(os.path.join(ROOT, 'descriptions.json'), encoding='utf-8'))
+except Exception:
+    DESC = {}
+
+
+def desc_of(p):
+    try:
+        return (p.get('desc_ar') or DESC.get(p.get('key') or '') or '').strip()
+    except Exception:
+        return ''
 CAT = json.load(open('/workspace/catalog.json', encoding='utf-8'))
 IMG_SRC = '/workspace/newimg'
 SITE = 'https://ahmedezzatelsayad.github.io/wasalha/'
@@ -1264,7 +1277,7 @@ def build_product(p):
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
-{(f'<div class="p-desc-wrap"><div class="p-desc" data-desc>{e(p["desc_ar"])}</div>' + ('<button type="button" class="desc-more" data-desc-more>اقرأ المزيد</button>' if len(p.get("desc_ar") or "") > 170 else '') + '</div>' if p.get('desc_ar') else '')}
+{(f'<div class="p-desc-wrap"><div class="p-desc" data-desc>{e(desc_of(p))}</div>' + ('<button type="button" class="desc-more" data-desc-more>اقرأ المزيد</button>' if len(desc_of(p)) > 170 else '') + '</div>' if desc_of(p) else '')}
 {price_html}
 {stock}
 <div class="perks">
