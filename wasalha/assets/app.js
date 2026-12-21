@@ -130,8 +130,8 @@
     }
   }
   /* أول تحميل: ارسم الحلقة على حالة السلة الحالية */
-  if (document.readyState !== "loading") { paintRing(cartSubtotal()); initAddr(); }
-  else document.addEventListener("DOMContentLoaded", function () { paintRing(cartSubtotal()); initAddr(); });
+  if (document.readyState !== "loading") { paintRing(cartSubtotal()); initAddr(); initGallery(); }
+  else document.addEventListener("DOMContentLoaded", function () { paintRing(cartSubtotal()); initAddr(); initGallery(); });
 
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-add]") || e.target.closest("[data-step]")) initAudio();
@@ -239,6 +239,57 @@
     }
     paintShipbar(t.sub);
     return t;
+  }
+
+  /* ---------- جاليري المنتج: ثامبنيلز + ميل 3D + تكبير ---------- */
+  function initGallery() {
+    var main = $('[data-gal-main]'), img = $('[data-gal-img]');
+    if (!main || !img) return;
+    $$('[data-thumb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        img.src = b.getAttribute('data-thumb');
+        $$('[data-thumb]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+    });
+    var thumbs = $('[data-gal-thumbs]');
+    if (thumbs && thumbs.firstElementChild) thumbs.firstElementChild.classList.add('on');
+    /* ميل 3D بالسحب */
+    var tilt = false, sx = 0, sy = 0;
+    function down(e) { tilt = true; sx = (e.touches ? e.touches[0].clientX : e.clientX); sy = (e.touches ? e.touches[0].clientY : e.clientY); main.classList.add('tilting'); }
+    function move(e) {
+      if (!tilt) return;
+      var x = (e.touches ? e.touches[0].clientX : e.clientX), y = (e.touches ? e.touches[0].clientY : e.clientY);
+      var dx = Math.max(-18, Math.min(18, (x - sx) / 3)), dy = Math.max(-18, Math.min(18, (y - sy) / 3));
+      img.style.transform = 'perspective(900px) rotateY(' + dx + 'deg) rotateX(' + (-dy) + 'deg) scale(1.04)';
+      img.style.filter = 'drop-shadow(' + (-dx) + 'px ' + dy + 'px 14px rgba(0,0,0,.18))';
+    }
+    function up() { tilt = false; main.classList.remove('tilting'); img.style.transform = ''; img.style.filter = ''; }
+    main.addEventListener('mousedown', down); main.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('mousemove', move); window.addEventListener('touchmove', move, { passive: true });
+    window.addEventListener('mouseup', up); window.addEventListener('touchend', up);
+    var b360 = $('[data-gal-360]');
+    if (b360) b360.addEventListener('click', function () {
+      main.classList.add('tilting');
+      var t = 0;
+      var iv = setInterval(function () {
+        t += 6;
+        img.style.transform = 'perspective(900px) rotateY(' + Math.sin(t / 20) * 16 + 'deg) scale(1.05)';
+        if (t > 240) { clearInterval(iv); img.style.transform = ''; main.classList.remove('tilting'); }
+      }, 30);
+    });
+    /* تكبير fullscreen */
+    var zoom = $('[data-gal-zoom]');
+    var modal = document.createElement('div');
+    modal.className = 'gal-zoom'; modal.hidden = true;
+    modal.innerHTML = '<button class="z-close" aria-label="إغلاق">✕</button><img alt="">';
+    document.body.appendChild(modal);
+    function openZoom() { modal.querySelector('img').src = img.src; modal.hidden = false; document.body.style.overflow = 'hidden'; }
+    function closeZoom() { modal.hidden = true; document.body.style.overflow = ''; }
+    if (zoom) zoom.addEventListener('click', openZoom);
+    main.addEventListener('dblclick', openZoom);
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.classList.contains('z-close')) closeZoom(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeZoom(); });
   }
 
   /* ---------- العنوان الوطني السعودي ---------- */

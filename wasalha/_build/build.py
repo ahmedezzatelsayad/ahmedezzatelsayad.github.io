@@ -1142,7 +1142,11 @@ def build_product(p):
 <div class="wrap">
 <nav class="crumb"><a href="../index.html">الرئيسية</a><span class="sep">›</span><a href="../index.html#products">{e(p['cat'])}</a><span class="sep">›</span><span>{e(p['name'])}</span></nav>
 <div class="p-hero" data-view-content data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}">
-<div class="p-art"><img src="{img}" alt="{e(p['name'])}" width="1000" height="1000" fetchpriority="high"></div>
+<div class="p-art">
+<div class="gal-main" data-gal-main data-zoomable><img src="{img}" alt="{e(p['name'])}" width="1000" height="1000" fetchpriority="high" data-gal-img></div>
+<div class="gal-tools"><button type="button" data-gal-360>شوف المنتج ٣٦٠°</button><button type="button" data-gal-zoom>تكبير الصورة</button></div>
+{('<div class="gal-thumbs" data-gal-thumbs>' + ''.join('<button type="button" data-thumb="' + gi + '"><img src="' + gi + '" alt="" loading="lazy"></button>' for gi in p.get('gallery', [])) + '</div>') if p.get('gallery') else ''}
+</div>
 <div class="p-info">
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>

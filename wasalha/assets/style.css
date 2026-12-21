@@ -433,11 +433,17 @@ footer.site li a:hover{color:#fff}
   .filter-group{display:inline-block;margin-inline-end:18px;vertical-align:top}
 }
 
-/* product page: info right (start), gallery left (end) — eBay order mirrored for RTL */
-.p-hero{grid-template-columns:1.05fr .95fr}
-.p-info{order:1}
-.p-art{order:2;position:sticky;top:96px}
-@media (max-width:960px){ .p-art{order:1;position:static} .p-info{order:2} }
+/* product page: desktop = image left, info right · mobile = full-width image first */
+@media (min-width:961px){
+  .p-hero{grid-template-columns:1.05fr .95fr}
+  .p-info{order:1}
+  .p-art{order:2;position:sticky;top:96px}
+}
+@media (max-width:960px){
+  .p-hero{grid-template-columns:1fr;gap:18px}
+  .p-art{order:1;position:static;width:100%;aspect-ratio:1/1}
+  .p-info{order:2}
+}
 
 /* ---------- landing page ---------- */
 .lp-hero{display:grid;grid-template-columns:1.05fr .85fr .95fr;gap:28px;align-items:start;padding:36px 0 20px}
@@ -706,3 +712,18 @@ html,body{max-width:100%;overflow-x:hidden}
 .addr input.bad,.addr select.bad{border-color:#c0392b}
 .addr-check{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
 .addr-ok{color:#0E7C66;font-size:.85rem;font-weight:600}
+
+/* amazon-style gallery */
+.gal-main{position:relative;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e8efec;aspect-ratio:1/1;display:block}
+.gal-main img{width:100%;height:100%;object-fit:contain;transition:transform .18s ease;transform-style:preserve-3d;will-change:transform}
+.gal-main.tilting img{transition:none}
+.gal-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.gal-thumbs button{flex:0 0 auto;width:64px;height:64px;border:1px solid #e2ece9;border-radius:10px;overflow:hidden;background:#fff;padding:0;cursor:pointer}
+.gal-thumbs button.on{border-color:#0E7C66;box-shadow:0 0 0 2px rgba(14,124,102,.15)}
+.gal-thumbs img{width:100%;height:100%;object-fit:cover}
+.gal-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gal-tools button{font-size:.8rem;padding:7px 12px;border-radius:999px;border:1px solid #d8e9e4;background:#f3f9f7;color:#0b5a4b;cursor:pointer}
+.gal-zoom{position:fixed;inset:0;background:rgba(8,18,15,.92);z-index:200;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom}
+.gal-zoom[hidden]{display:none}
+.gal-zoom img{max-width:96vw;max-height:92vh;object-fit:contain;transform-origin:center center;transition:transform .12s ease}
+.gal-zoom .z-close{position:absolute;top:14px;left:14px;background:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:1.2rem;cursor:pointer}
