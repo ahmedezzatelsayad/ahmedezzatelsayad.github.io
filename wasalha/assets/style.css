@@ -875,7 +875,7 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 /* ---------- cart ring: concentric with the cart icon ---------- */
 .cart-btn{padding:4px;gap:0;justify-content:center;min-width:44px;min-height:44px;border-radius:999px}
 .cart-ring-wrap{width:32px;height:32px;flex:none}
-.cart-ring-wrap .ship-ring{width:32px;height:32px;top:0;left:0;inset:0;transform:rotate(-90deg);transform-origin:50% 50%}
+.cart-ring-wrap .ship-ring{width:32px;height:32px;top:0;left:0;inset:0;transform:rotate(-90deg) scaleX(-1);transform-origin:50% 50%}
 .cart-ring-wrap .ship-ring circle{stroke-width:3.4}
 .cart-ring-wrap svg:not(.ship-ring){width:20px;height:20px}
 .cart-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;font-size:.62rem;border-radius:99px;display:grid;place-items:center;background:var(--gold);color:#241B04;font-weight:700;padding:0 4px}
