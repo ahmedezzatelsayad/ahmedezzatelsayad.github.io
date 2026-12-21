@@ -75,7 +75,7 @@ async function trackLookup(request, env, url) {
   if (!code) return json({ error: 'أدخل رقم الطلب' }, 400);
   var row = null;
   try {
-    row = await env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first();
+    row = await env.DB.prepare('SELECT * FROM orders WHERE UPPER(id) = ?').bind(code).first();
   } catch (e) { row = null; }
   if (!row) return json({ error: 'ما لقينا طلب بهذا الرقم' }, 404);
   var ksaId = row.ksa_order_id || row.ksa_order_number || '';
