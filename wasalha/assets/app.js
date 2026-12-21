@@ -68,7 +68,7 @@
   function cartSubtotal(c) { return (c || cart()).reduce(function (a, i) { return a + i.price * i.qty; }, 0); }
   function paintCartCount() {
     var n = cart().reduce(function (a, i) { return a + i.qty; }, 0);
-    $$(".cart-count").forEach(function (el) { el.textContent = n; el.style.display = n ? "grid" : "none"; });
+    $$(".cart-count").forEach(function (el) { el.textContent = n; el.hidden = !n; el.style.display = n ? "grid" : "none"; });
   }
   function addToCart(sku, name, price, img, cat, qty) {
     var c = cart(), f = c.filter(function (i) { return i.sku === sku; })[0], n = qty || 1;

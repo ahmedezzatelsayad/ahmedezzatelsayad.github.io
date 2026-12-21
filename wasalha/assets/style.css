@@ -570,3 +570,18 @@ footer.site li a:hover{color:#fff}
   .card .actions{gap:8px}
   .card .foot{gap:10px}
 }
+
+/* ---------- mobile: no page-level horizontal scroll, scrollable category strip ---------- */
+html,body{max-width:100%;overflow-x:hidden}
+.catbar-in{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
+.catbar-in::-webkit-scrollbar{display:none}
+.catbar-link{white-space:nowrap;flex:none}
+@media (max-width:720px){
+  .catbar{padding:0}
+  .catbar-in{padding:10px 12px;gap:8px}
+  .catbar-link{font-size:.85rem;padding:7px 12px}
+  .chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .wrap{padding:0 12px}
+}

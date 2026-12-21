@@ -484,7 +484,7 @@ def header(depth=0, active=''):
 {a('contact.html','تواصل معنا','contact')}
 </nav>
 <div class="head-actions">
-<a class="icon-btn" href="{pre}cart.html" aria-label="سلة التسوق">{ICONS['cart']}<span class="cart-count" style="display:none">0</span></a>
+<a class="icon-btn" href="{pre}cart.html" aria-label="سلة التسوق">{ICONS['cart']}<span class="cart-count" hidden>0</span></a>
 <button class="icon-btn burger" aria-label="القائمة">{ICONS['burger']}</button>
 </div>
 </div></header>
