@@ -206,7 +206,19 @@ for p in products:
                   if not (str(kv[0]).strip() in ('التوصيل', 'رمز المنتج', 'اسم المنتج')
                           or 'مجاني لجميع' in str(kv[1])
                           or 'دون حد أدنى' in str(kv[1]))]
-    # معرّف عام داخلي بدل كود المورد — بيظهر في الصفحة والبيانات المنظمة
+    # أسماء المنتجات من ملف تدقيق الكلام (مقترحة ومطابقة للموديل)
+try:
+    _cf = json.load(open(os.path.join(ROOT, 'copy_fixes.json'), encoding='utf-8'))
+    _nm = _cf.get('names') or {}
+    for p in products:
+        _cur = (p.get('name') or '').strip()
+        if _cur in _nm:
+            p['name'] = _nm[_cur]
+except Exception as _e:
+    print('copy_fixes names skipped:', _e)
+
+# معرّف عام داخلي بدل كود المورد — بيظهر في الصفحة والبيانات المنظمة
+for p in products:
     p['pubid'] = 'WS-' + hashlib.md5(str(p.get('sku') or p.get('key')).encode('utf-8')).hexdigest()[:6].upper()
     p['slug2'] = p['pubid'].lower()
 
@@ -1345,6 +1357,12 @@ if __name__ == '__main__':
     main()
 
 
+# ضمان وجود المعرّف العام لكل منتج
+for _p in products:
+    if not _p.get('slug2'):
+        _p['pubid'] = 'WS-' + hashlib.md5(str(_p.get('sku') or _p.get('key')).encode('utf-8')).hexdigest()[:6].upper()
+        _p['slug2'] = _p['pubid'].lower()
+
 # snapshot للمنتجات المعروضة فعلًا (بعد فلتر الصور) — بيستخدمه تقرير الجرد اليومي
 try:
     _seen = set()
@@ -1359,3 +1377,30 @@ try:
     print('live.json:', len(_dump))
 except Exception as _e:
     print('live.json dump failed:', _e)
+
+
+# تصحيحات النصوص من ملف تدقيق الكلام — آخر خطوة، على كل الصفحات المبنية
+try:
+    _cf2 = json.load(open(os.path.join(ROOT, 'copy_fixes.json'), encoding='utf-8'))
+    _pairs = [(_a, _b) for _a, _b in (_cf2.get('texts') or []) if _a and _b]
+    _files = 0
+    _hits = 0
+    for _root, _dirs, _fs in os.walk(OUT):
+        if '_qa' in _root or '_build' in _root:
+            continue
+        for _fn in _fs:
+            if not _fn.endswith('.html'):
+                continue
+            _fp = os.path.join(_root, _fn)
+            _txt = open(_fp, encoding='utf-8').read()
+            _orig = _txt
+            for _a, _b in _pairs:
+                if _a in _txt:
+                    _hits += _txt.count(_a)
+                    _txt = _txt.replace(_a, _b)
+            if _txt != _orig:
+                open(_fp, 'w', encoding='utf-8').write(_txt)
+                _files += 1
+    print('copy fixes applied:', _hits, 'in', _files, 'files')
+except Exception as _e:
+    print('copy fixes skipped:', _e)
