@@ -20,6 +20,35 @@ except Exception:
     DESC = {}
 
 
+# جاليري الصور النضيفة (دفعات وكيل الصور) — مفتاحها SKU من غير رموز
+try:
+    GAL = json.load(open(os.path.join(OUT, 'assets', 'gallery', 'manifest.json'), encoding='utf-8'))
+except Exception:
+    GAL = {}
+
+
+def _gal_key(p):
+    return re.sub(r'[^A-Z0-9]', '', str(p.get('sku') or p.get('key') or '').upper())
+
+
+def gal_primary(p):
+    g = GAL.get(_gal_key(p))
+    if not g:
+        return ''
+    f = g.get('primary')
+    if f and f in g.get('files', []):
+        return 'assets/gallery/' + _gal_key(p) + '/' + f
+    return ''
+
+
+def gal_of(p, depth=1):
+    g = GAL.get(_gal_key(p))
+    pre = '../' * depth if depth else ''
+    if g:
+        return [pre + 'assets/gallery/' + _gal_key(p) + '/' + f for f in g.get('gallery', []) if f in g.get('files', [])]
+    return p.get('gallery', [])
+
+
 def desc_of(p):
     try:
         return (p.get('desc_ar') or DESC.get(p.get('key') or '') or '').strip()
@@ -634,6 +663,9 @@ def e(s):
 
 
 def img_url(p, depth=0):
+    gp = gal_primary(p)
+    if gp:
+        return ('../' if depth else '') + gp
     f = p.get('imgfile')
     if not f:
         base = (p.get('img') or p.get('sku') or '').strip().lower()
@@ -1271,7 +1303,7 @@ def build_product(p):
 <div class="p-art">
 <div class="gal-main" data-gal-main data-zoomable><img src="{img}" alt="{e(p['name'])}" width="1000" height="1000" fetchpriority="high" data-gal-img></div>
 <div class="gal-tools"><button type="button" data-gal-360>شوف المنتج ٣٦٠°</button><button type="button" data-gal-zoom>تكبير الصورة</button></div>
-{('<div class="gal-thumbs" data-gal-thumbs>' + ''.join('<button type="button" data-thumb="' + gi + '"><img src="' + gi + '" alt="" loading="lazy"></button>' for gi in p.get('gallery', [])) + '</div>') if p.get('gallery') else ''}
+{('<div class="gal-thumbs" data-gal-thumbs>' + ''.join('<button type="button" data-thumb="' + gi + '"><img src="' + gi + '" alt="" loading="lazy"></button>' for gi in gal_of(p, 1)) + '</div>') if p.get('gallery') else ''}
 </div>
 <div class="p-info">
 <span class="cat">{e(p['cat2'])}</span>
