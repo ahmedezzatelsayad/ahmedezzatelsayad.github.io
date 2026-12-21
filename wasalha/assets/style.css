@@ -904,3 +904,5 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .track-timeline li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
 .tu-t{font-size:.9rem}
 .tu-d{font-size:.78rem;color:#5b6b66}
+
+.track-form .form-msg:empty,.form-msg[hidden]{display:none}
