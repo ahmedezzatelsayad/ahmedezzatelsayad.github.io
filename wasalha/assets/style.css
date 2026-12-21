@@ -361,7 +361,8 @@ footer.site li a:hover{color:#fff}
 @media (max-width:960px){
   .hero-in{grid-template-columns:1fr;gap:28px;padding:32px 0 40px}
   .hero-art{order:-1}
-  .hero-art .frame{aspect-ratio:4/3}
+  .hero-art .frame{aspect-ratio:16/11}
+  .hero-badge{inset-block-end:10px;font-size:.78rem;padding:8px 12px}
   .p-hero{grid-template-columns:1fr;gap:24px}
   .p-art{position:static}
   .layout-2{grid-template-columns:1fr}
@@ -374,11 +375,11 @@ footer.site li a:hover{color:#fff}
   body{font-size:15.5px}
   .header-in{min-height:62px;gap:10px}
   nav.main{
-    position:fixed;inset-block-start:62px;inset-inline:0;background:#fff;border-bottom:1px solid var(--line);
-    flex-direction:column;align-items:stretch;padding:10px 16px 18px;gap:2px;
-    transform:translateY(-120%);transition:transform .25s ease;box-shadow:var(--shadow-2);
+    display:none;position:fixed;top:62px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:10px 16px 18px;gap:2px;box-shadow:var(--shadow-2);
+    max-height:calc(100vh - 62px);overflow:auto;
   }
-  nav.main.open{transform:translateY(0)}
+  nav.main.open{display:flex}
   nav.main a{padding:13px 12px;border-radius:10px}
   .burger{display:inline-flex}
   .grid{grid-template-columns:1fr 1fr;gap:12px}
