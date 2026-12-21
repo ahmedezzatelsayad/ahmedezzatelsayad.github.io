@@ -1310,7 +1310,7 @@ def build_product(p):
 <div class="p-art">
 <div class="gal-main" data-gal-main data-zoomable><img src="{img}" alt="{e(p['name'])}" width="1000" height="1000" fetchpriority="high" data-gal-img></div>
 <div class="gal-tools"><button type="button" data-gal-360>شوف المنتج ٣٦٠°</button><button type="button" data-gal-zoom>تكبير الصورة</button></div>
-{('<div class="gal-thumbs" data-gal-thumbs>' + ''.join('<button type="button" data-thumb="' + gi + '"><img src="' + gi + '" alt="" loading="lazy"></button>' for gi in gal_of(p, 1)) + '</div>') if p.get('gallery') else ''}
+{('<div class="gal-thumbs" data-gal-thumbs>' + ''.join('<button type="button" data-thumb="' + gi + '"><img src="' + gi + '" alt="" loading="lazy"></button>' for gi in gal_of(p, 1)) + '</div>') if gal_of(p, 1) else ''}
 </div>
 <div class="p-info">
 <span class="cat">{e(p['cat2'])}</span>
