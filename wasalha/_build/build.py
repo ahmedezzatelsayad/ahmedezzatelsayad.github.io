@@ -178,6 +178,41 @@ for p in products:
     if p['price'] is None:
         p['price'] = p['old_price']
 
+# market-anchored pricing where a live competitor price was verified
+try:
+    COMPV = json.load(open(os.path.join(ROOT, 'comp_verified.json'), encoding='utf-8'))
+except Exception:
+    COMPV = {}
+MARKET = {'KSA4210': 189, 'KSA-079': 129}
+REPRICED = []
+for p in products:
+    if p['decision'] != 'SELL' or not p.get('price'):
+        continue
+    target = None
+    if MARKET.get(p['sku']):
+        target = MARKET[p['sku']]
+    elif COMPV.get(p['sku']):
+        comp = COMPV[p['sku']][0]
+        cap = comp - 1
+        fl = floor_price(p)
+        cand = [x for x in LADDER if x >= max(fl, comp * 0.9) and x <= cap]
+        if cand and cand[0] > p['price']:
+            target = cand[0]
+    if not target:
+        continue
+    if p['sku'] not in MARKET:
+        # guard against a bad competitor match: never raise more than 60% in one step
+        capped = [x for x in LADDER if x <= min(target, p['price'] * 1.6)]
+        target = capped[-1] if capped else None
+        if not target or target <= p['price']:
+            continue
+    fl = floor_price({'price': target, 'C': p['C']})
+    if target >= fl and (p['sku'] in MARKET or not p.get('comp') or target <= p['comp'] - 1):
+        REPRICED.append((p['sku'], p['price'], target))
+        p['price'] = target
+        p['tier'] = 'ads' if target >= ad_floor(p['C'], target) else 'display'
+        p['reason'] = 'market'
+
 # model confirmation pending -> keep out of the live set
 for p in products:
     if p['key'] == 'ksa-162':
@@ -942,6 +977,9 @@ def main():
     build_sitemap()
     print('live:', [(p['sku'], p['price'], p['old_price'], p['comp']) for p in live])
     print('soon:', [p['sku'] for p in soon])
+    print('repriced:', len(REPRICED))
+    for k, a, b in REPRICED:
+        print('  %-14s %5s -> %5s' % (k, a, b))
     print('total pages:', len(products) + 8)
 
 
