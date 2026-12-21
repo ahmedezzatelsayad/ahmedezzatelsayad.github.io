@@ -95,6 +95,10 @@ nav.main a{
 nav.main a:hover{background:var(--soft);color:var(--green-700)}
 nav.main a.active{color:var(--green-700);background:var(--green-050);font-weight:600}
 .head-actions{display:flex;align-items:center;gap:8px}
+.acc-btn{width:auto;min-width:44px;gap:6px;padding-inline:10px}
+.acc-btn svg{width:20px;height:20px;flex:none}
+.acc-btn .acc-tx{font-size:.86rem;font-weight:600;line-height:1;white-space:nowrap}
+@media(max-width:520px){.acc-btn{padding-inline:0;width:40px;min-width:40px}.acc-btn .acc-tx{display:none}}
 .icon-btn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   width:44px;height:44px;border-radius:999px;border:1px solid var(--line);
