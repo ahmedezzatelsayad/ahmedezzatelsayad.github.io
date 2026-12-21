@@ -152,6 +152,14 @@ function toStockMap(rows) {
     const sku = r.variant_sku || r.sku || r.code || r.reference;
     if (!sku) continue;
     const cost = num(r.cost_per_item ?? r.variant_price ?? r.price ?? r.cost ?? r.unit_price);
+    const opts = [];
+    for (let i = 1; i <= 3; i++) {
+      const n = r['option' + i + '_name'];
+      const v = r['option' + i + '_value'];
+      if (n && v && String(v).trim() && String(v).toLowerCase() !== 'default title') {
+        opts.push([String(n), String(v)]);
+      }
+    }
     out[String(sku)] = {
       stock: num(r.variant_inventory_qty ?? r.stock ?? r.quantity ?? r.qty ?? r.inventory),
       cost: cost,
@@ -159,7 +167,11 @@ function toStockMap(rows) {
       vendor: 'ksadrop',
       title: r.title || r.name || '',
       category: r.product_category || r.category || '',
-      image: firstImage(r.primary_image) || r.image || r.image_url || ''
+      image: firstImage(r.primary_image) || r.image || r.image_url || '',
+      desc: (r.body_html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900),
+      grams: num(r.variant_grams),
+      barcode: r.variant_barcode || '',
+      options: opts
     };
   }
   return out;
