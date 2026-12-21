@@ -139,7 +139,7 @@
   function computeTotals(subtotal, couponCode, bundleOff, bumpTotal) {
     var sub = subtotal + (bumpTotal || 0);
     var chk = couponCheck(couponCode);
-    var bdisc = bundleOff ? Math.round(subtotal * bundleOff) / 100 : 0;
+    var bdisc = bundleOff ? Math.round(subtotal * bundleOff / 100) : 0;
     var ship = sub >= FREE_AT ? 0 : SHIP;
     var cdisc = 0;
     if (chk.ok && chk.type === "ship") ship = 0;
@@ -163,7 +163,7 @@
       if (couponCode && couponCode.trim()) { msg.textContent = t.chk.msg || ""; msg.className = "coupon-msg " + (t.chk.ok ? "ok" : "bad"); }
       else { msg.className = "coupon-msg"; msg.textContent = ""; }
     }
-    paintShipbar(t.sub, box);
+    paintShipbar(t.sub);
     return t;
   }
 
