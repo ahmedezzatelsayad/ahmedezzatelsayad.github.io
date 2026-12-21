@@ -211,6 +211,11 @@ async function route(request, env, url) {
   if (p === '/api/auth/logout' && m === 'POST') return logout(request, env);
   if (p === '/api/auth/me' && m === 'GET') return me(request, env);
 
+  if (p === '/api/account/register' && m === 'POST') return customerRegister(request, env);
+  if (p === '/api/account/login' && m === 'POST') return customerLogin(request, env);
+  if (p === '/api/account/me' && m === 'GET') return customerMe(request, env);
+  if (p === '/api/account/address' && m === 'POST') return customerAddressAdd(request, env);
+  if (p.startsWith('/api/account/address/') && m === 'DELETE') return customerAddressDelete(request, env, p.split('/')[4]);
   if (p === '/api/account/otp/request' && m === 'POST') return otpRequest(request, env);
   if (p === '/api/account/otp/verify' && m === 'POST') return otpVerify(request, env);
 
@@ -361,6 +366,98 @@ async function me(request, env) {
 }
 
 /* ---------------- customer accounts (OTP, never blocks an order) ---------------- */
+function normPhone(v) {
+  const d = String(v || '').replace(/[^\d]/g, '');
+  if (/^05\d{8}$/.test(d)) return '966' + d.slice(1);
+  if (/^5\d{8}$/.test(d)) return '966' + d;
+  if (/^9665\d{8}$/.test(d)) return d;
+  return '';
+}
+
+async function customerSession(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  const token = auth.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return null;
+  const row = await env.DB.prepare(
+    "SELECT s.account_id, a.name, a.phone, a.email FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ? AND s.kind = 'customer' AND s.expires_at > datetime('now')"
+  ).bind(await sha256(token)).first();
+  return row || null;
+}
+
+async function customerRegister(request, env) {
+  const body = await readJson(request);
+  const name = String(body.name || '').trim();
+  const phone = normPhone(body.phone);
+  const password = String(body.password || '');
+  if (name.length < 3) throw bad('الاسم مطلوب');
+  if (!phone) throw bad('رقم جوال سعودي صحيح مطلوب');
+  if (password.length < 6) throw bad('كلمة السر ٦ حروف على الأقل');
+  const exists = await env.DB.prepare('SELECT id FROM accounts WHERE phone = ?').bind(phone).first();
+  if (exists) {
+    const full = await env.DB.prepare('SELECT password_hash FROM accounts WHERE id = ?').bind(exists.id).first();
+    if (full && full.password_hash) throw bad('الرقم مسجّل بالفعل — سجّل الدخول', 409);
+    await env.DB.prepare('UPDATE accounts SET name = ?, password_hash = ? WHERE id = ?')
+      .bind(name, await hashPassword(password), exists.id).run();
+    const token0 = await createSession(env, exists.id, 'customer', request);
+    return json({ token: token0, user: { id: exists.id, name, phone } });
+  }
+  const id = 'acc_' + crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO accounts (id, kind, name, phone, password_hash) VALUES (?, 'customer', ?, ?, ?)")
+    .bind(id, name, phone, await hashPassword(password)).run();
+  const token = await createSession(env, id, 'customer', request);
+  return json({ token, user: { id, name, phone } });
+}
+
+async function customerLogin(request, env) {
+  const body = await readJson(request);
+  const phone = normPhone(body.phone);
+  const password = String(body.password || '');
+  if (!phone || !password) throw bad('أدخل الرقم وكلمة السر');
+  const acc = await env.DB.prepare("SELECT * FROM accounts WHERE phone = ? AND kind = 'customer'").bind(phone).first();
+  if (!acc || !acc.password_hash || !(await verifyPassword(password, acc.password_hash))) throw bad('الرقم أو كلمة السر غير صحيحة', 401);
+  if (acc.status !== 'active') throw bad('الحساب موقوف', 403);
+  const token = await createSession(env, acc.id, 'customer', request);
+  await env.DB.prepare("UPDATE accounts SET last_login_at = datetime('now') WHERE id = ?").bind(acc.id).run();
+  return json({ token, user: { id: acc.id, name: acc.name, phone: acc.phone } });
+}
+
+async function customerMe(request, env) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  const orders = await env.DB.prepare(
+    'SELECT id, status, total, created_at, address FROM orders WHERE account_id = ? ORDER BY created_at DESC LIMIT 50'
+  ).bind(sess.account_id).all();
+  let addresses = { results: [] };
+  try {
+    addresses = await env.DB.prepare('SELECT * FROM addresses WHERE account_id = ? ORDER BY is_default DESC, created_at DESC')
+      .bind(sess.account_id).all();
+  } catch (e) { addresses = { results: [] }; }
+  return json({ user: { id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email },
+    orders: orders.results || [], addresses: addresses.results || [] });
+}
+
+async function customerAddressAdd(request, env) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  const b = await readJson(request);
+  const id = 'adr_' + crypto.randomUUID();
+  const isDef = b.is_default ? 1 : 0;
+  if (isDef) await env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id).run();
+  await env.DB.prepare(
+    `INSERT INTO addresses (id, account_id, label, region, city, district, street, building, zip, extra, is_default)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(id, sess.account_id, String(b.label || ''), String(b.region || ''), String(b.city || ''), String(b.district || ''),
+    String(b.street || ''), String(b.building || ''), String(b.zip || ''), String(b.extra || ''), isDef).run();
+  return json({ ok: true, id });
+}
+
+async function customerAddressDelete(request, env, id) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).run();
+  return json({ ok: true });
+}
+
 async function otpRequest(request, env) {
   const body = await readJson(request);
   const phone = String(body.phone || '').replace(/[^\d]/g, '');

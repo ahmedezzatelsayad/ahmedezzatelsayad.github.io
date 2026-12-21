@@ -135,3 +135,20 @@ CREATE TABLE IF NOT EXISTS products (
   PRIMARY KEY (sku, vendor)
 );
 CREATE INDEX IF NOT EXISTS idx_products_vendor ON products(vendor, status);
+
+-- عناوين العملاء (العنوان الوطني)
+CREATE TABLE IF NOT EXISTS addresses (
+  id         TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  label      TEXT DEFAULT '',
+  region     TEXT DEFAULT '',
+  city       TEXT DEFAULT '',
+  district   TEXT DEFAULT '',
+  street     TEXT DEFAULT '',
+  building   TEXT DEFAULT '',
+  zip        TEXT DEFAULT '',
+  extra      TEXT DEFAULT '',
+  is_default INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_addresses_account ON addresses(account_id);
