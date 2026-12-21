@@ -933,6 +933,21 @@ def build_product(p):
     live_p = p['decision'] == 'SELL'
     specs = [(k, v) for k, v in p['specs'] if k != 'السعر']
     specs_html = ''.join(f'<tr><th>{e(k)}</th><td>{e(v)}</td></tr>' for k, v in specs)
+    _sd = (STOCK.get(p.get('sku')) or {}) if isinstance(STOCK, dict) else {}
+    _extra = []
+    _gr = _sd.get('grams')
+    if _gr:
+        _extra.append(('الوزن', ('%g كجم' % round(_gr / 1000.0, 2)) if _gr >= 1000 else ('%g جرام' % _gr)))
+    for _o in (_sd.get('options') or [])[:3]:
+        try:
+            _extra.append((str(_o[0]), str(_o[1])))
+        except Exception:
+            pass
+    _extra.append(('الفئة', p['cat2']))
+    _extra.append(('البراند', 'بدون ماركة'))
+    _extra.append(('الحالة', 'جديد'))
+    for _k, _v in _extra:
+        specs_html += '<tr><th>' + e(_k) + '</th><td>' + e(_v) + '</td></tr>'
     specs_html += '<tr><th>الشحن</th><td>١٩ ريال — مجاني على الطلبات من ١٤٩ ريال</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr>'
     img = img_url(p, 1)
     com = commerce(p)
@@ -1026,6 +1041,7 @@ def build_product(p):
 <div class="wrap">
 <nav class="crumb"><a href="../index.html">الرئيسية</a><span class="sep">›</span><a href="../index.html#products">{e(p['cat'])}</a><span class="sep">›</span><span>{e(p['name'])}</span></nav>
 <div class="p-hero" data-view-content data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}">
+<div class="p-art"><img src="{img}" alt="{e(p['name'])}" width="1000" height="1000" fetchpriority="high"></div>
 <div class="p-info">
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
@@ -1039,7 +1055,6 @@ def build_product(p):
 </div>
 {buy_block}
 </div>
-<div class="p-art"><img src="{img}" alt="{e(p['name'])}" width="800" height="800" fetchpriority="high"></div>
 </div>
 
 <section class="block tight"><div class="sec-head"><h2>تفاصيل المنتج</h2></div>
