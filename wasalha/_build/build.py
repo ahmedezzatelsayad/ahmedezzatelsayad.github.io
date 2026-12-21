@@ -15,9 +15,9 @@ CAT = json.load(open('/workspace/catalog.json', encoding='utf-8'))
 IMG_SRC = '/workspace/newimg'
 SITE = 'https://ahmedezzatelsayad.github.io/wasalha/'
 
-SHIP, AD, RET = 30.0, 19.0, 10.0
+SHIP, AD, RET = 30.0, 15.0, 10.0
 R1, R2 = 0.25, 0.15
-MIN1, MIN2 = 15.0, 30.0
+MIN1, MIN2 = 8.0, 20.0
 
 
 def net(P, C, r):
@@ -79,6 +79,16 @@ CATS = [('عطور', 'perfumes'), ('ساعات', 'watches'), ('إلكتروني�
 CATSLUG = dict(CATS)
 
 products = CAT['products']
+COMP_OVERRIDE = {'KSA-256': 277.0, 'KSA-205': 140.0, 'KSA-162': 379.0}
+for p in products:
+    if p['sku'] in COMP_OVERRIDE:
+        p['comp'] = COMP_OVERRIDE[p['sku']]
+try:
+    EXTRA = json.load(open(os.path.join(ROOT, 'extra.json'), encoding='utf-8'))
+except Exception:
+    EXTRA = []
+products = products + EXTRA
+
 for p in products:
     p['cat2'] = CATMAP.get(p['cat'], 'أدوات')
     p['decision'], p['reason'], p['price'] = decide(p)
