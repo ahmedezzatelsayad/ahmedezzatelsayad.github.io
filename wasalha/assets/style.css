@@ -755,3 +755,11 @@ header .brand,header .logo-lockup{flex:0 0 auto;margin-inline-end:auto}
 @media(min-width:1101px){
   .slide.slide-img{aspect-ratio:8/3}
 }
+
+/* slider: let the slide grow with its content on mobile */
+@media(max-width:767px){
+  .hero-slider .slides,.hero-slider .slide,.slide.slide-img{height:auto!important;min-height:0}
+  .slide.slide-img picture{max-height:46vh}
+  .hero-slider .s-dots{bottom:6px}
+  .slide.slide-img .slide-in{padding-bottom:26px}
+}
