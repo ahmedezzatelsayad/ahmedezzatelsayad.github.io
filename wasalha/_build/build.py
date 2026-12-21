@@ -1609,7 +1609,8 @@ def build_auth():
     for fn, (title, desc, body) in AUTH_PAGES.items():
         out = head(title, desc, fn, 0)
         out += header(0, '') + '<main>' + body + '</main>' + footer(0)
-        out = out.replace('</body>', '<script src="assets/auth.js" defer></script></body>')
+        _authv = _ver(os.path.join(OUT, 'assets', 'auth.js'))
+        out = out.replace('</body>', '<script src="assets/auth.js?v=' + _authv + '" defer></script></body>')
         open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(out)
 
 
