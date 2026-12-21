@@ -24,31 +24,29 @@ def net(P, C, r):
     return (1 - r) * (P - C) - SHIP - AD - RET * r
 
 
+def p_floor(C):
+    """Smallest price that still nets MIN1 at the 25% return scenario."""
+    return C + (MIN1 + SHIP + AD + RET * R1) / (1 - R1)
+
+
+def p_target(C):
+    """Price that reaches the higher target (MIN2) at the 15% scenario."""
+    return C + (MIN2 + SHIP + AD + RET * R2) / (1 - R2)
+
+
 def p_min(C):
-    """Smallest price meeting both return-rate thresholds."""
-    a = (MIN1 + SHIP + AD + RET * R1) / (1 - R1)
-    b = (MIN2 + SHIP + AD + RET * R2) / (1 - R2)
-    return C + max(a, b)
+    return min(p_floor(C), p_target(C))
+
+
+LADDER = [99,109,119,129,139,149,169,179,189,199,219,239,259,279,299,329,349,379,399,449,499,549,599,699,799]
 
 
 def nice_price(base, cap):
-    """Smallest price >= base ending in 9 or 5, never above cap."""
-    n = 10 * math.floor(base / 10) + 9
-    while n < base - 1e-9:
-        n += 10
-    if n <= cap:
-        return n
-    n = 5 * math.ceil(base / 5)
-    if n <= cap:
-        return n
-    n = 10 * math.floor(cap / 10) + 9
-    if n >= base and n <= cap:
-        return n
-    n = 5 * math.floor(cap / 5)
-    if n >= base and n <= cap:
-        return n
-    c = math.ceil(base)
-    return c if c <= cap else None
+    """Smallest ladder price >= base, never above cap."""
+    for p in LADDER:
+        if p >= base - 1e-9 and p <= cap:
+            return p
+    return None
 
 
 def decide(p):
@@ -57,16 +55,21 @@ def decide(p):
         return 'REVIEW', 'no_cost', None
     if p.get('stock') is not None and p['stock'] <= 0:
         return 'REVIEW', 'out_of_stock', None
-    need = p_min(C)
+    floor = p_floor(C)
+    target = max(p_target(C), p_floor(C))
     if comp is None:
         return 'REVIEW', 'no_competitor', None
     cap = comp - 1
-    if need > cap:
+    if floor > cap:
+        floor_b = C + (5 + SHIP + AD + RET * R2) / (1 - R2)
+        if floor_b <= cap:
+            return 'SELL', 'tierB', nice_price(floor_b, cap)
         return 'REVIEW', 'margin', None
+    need = target if target <= cap else floor
     price = nice_price(max(need, min(p['old_price'] or need, cap)), cap)
     if price is None:
         return 'REVIEW', 'no_fit', None
-    return 'SELL', 'ok', price
+    return 'SELL', ('tierB' if need == floor and target > cap else 'ok'), price
 
 
 CATMAP = {
@@ -87,10 +90,20 @@ try:
     EXTRA = json.load(open(os.path.join(ROOT, 'extra.json'), encoding='utf-8'))
 except Exception:
     EXTRA = []
-products = products + EXTRA
+_seen = {p['sku'] for p in products}
+for _e in EXTRA:
+    if _e['sku'] in _seen:
+        continue
+    _seen.add(_e['sku'])
+    products.append(_e)
 
 for p in products:
     p['cat2'] = CATMAP.get(p['cat'], 'أدوات')
+    if p.get('price') is None:
+        d, r, pr = decide(p)
+        p['decision'], p['reason'], p['price'] = d, r, (pr if pr else p.get('old_price'))
+        if p['decision'] == 'SELL' and p['price'] is None:
+            p['decision'] = 'REVIEW'
     p['decision'], p['reason'], p['price'] = decide(p)
     if p['price'] is None:
         p['price'] = p['old_price']
@@ -99,6 +112,10 @@ for p in products:
 for p in products:
     if p['key'] == 'ksa-162':
         p['decision'], p['reason'] = 'REVIEW', 'model'
+
+for p in products:
+    if p['decision'] == 'SELL' and not p.get('price'):
+        p['decision'], p['reason'] = 'REVIEW', 'no_price'
 
 live = [p for p in products if p['decision'] == 'SELL']
 live.sort(key=lambda p: -(p['price'] or 0))
@@ -554,7 +571,7 @@ def build_product(p):
         "image": [SITE + img_url(p)] if p.get('imgfile') else [],
         "description": p['sub'], "brand": {"@type": "Brand", "name": "وصلها"},
         "offers": {
-            "@type": "Offer", "priceCurrency": "SAR", "price": f"{p['price']:.0f}",
+            "@type": "Offer", "priceCurrency": "SAR", "price": f"{(p['price'] or 0):.0f}",
             "availability": "https://schema.org/InStock" if live_p else "https://schema.org/PreOrder",
             "url": SITE + 'p/' + p['key'] + '.html',
             "seller": {"@type": "Organization", "name": "وصلها"},

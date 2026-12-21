@@ -1,147 +1,15 @@
 [
  {
-  "key": "ksa-090",
-  "slug": "ksa-090",
-  "sku": "KSA-090",
-  "name": "سماعات لاسلكية بعلبة شاشة لمس",
-  "cat": "إلكترونيات",
-  "sub": "سماعات لاسلكية داخل الأذن مع علبة بشاشة لمس للتحكم وعرض الحالة.",
-  "specs": [
-   [
-    "اسم المنتج",
-    "سماعات لاسلكية بعلبة شاشة لمس"
-   ],
-   [
-    "رمز المنتج",
-    "KSA-090"
-   ],
-   [
-    "التصنيف",
-    "إلكترونيات"
-   ]
-  ],
-  "img": "KSA-090",
-  "imgfile": "ksa-090.webp",
-  "old_price": null,
-  "old_before": null,
-  "C": 55.0,
-  "comp": 609,
-  "stock": 500,
-  "unavail": false,
-  "decision": "SELL",
-  "reason": "ok",
-  "price": null
- },
- {
-  "key": "ksa4486",
-  "slug": "ksa4486",
-  "sku": "KSA4486",
-  "name": "باور بانك مغناطيسي ٣ في ١",
-  "cat": "إلكترونيات",
-  "sub": "باور بانك مغناطيسي يشحن الجوال والساعة والسماعات، قابل للطي وسهل الحمل.",
-  "specs": [
-   [
-    "اسم المنتج",
-    "باور بانك مغناطيسي ٣ في ١"
-   ],
-   [
-    "رمز المنتج",
-    "KSA4486"
-   ],
-   [
-    "التصنيف",
-    "إلكترونيات"
-   ]
-  ],
-  "img": "KSA4486",
-  "imgfile": "ksa4486.webp",
-  "old_price": null,
-  "old_before": null,
-  "C": 60.0,
-  "comp": 558,
-  "stock": 88,
-  "unavail": false,
-  "decision": "SELL",
-  "reason": "ok",
-  "price": null
- },
- {
-  "key": "ksa4181",
-  "slug": "ksa4181",
-  "sku": "KSA4181",
-  "name": "داش كام واي فاي للسيارة",
-  "cat": "سيارة",
-  "sub": "كاميرا تسجيل أمامية للسيارة بواي فاي وتطبيق جوال، تصور الطريق أثناء القيادة.",
-  "specs": [
-   [
-    "اسم المنتج",
-    "داش كام واي فاي للسيارة"
-   ],
-   [
-    "رمز المنتج",
-    "KSA4181"
-   ],
-   [
-    "التصنيف",
-    "سيارة"
-   ]
-  ],
-  "img": "KSA4181",
-  "imgfile": "ksa4181.webp",
-  "old_price": null,
-  "old_before": null,
-  "C": 60.0,
-  "comp": 275,
-  "stock": 43,
-  "unavail": false,
-  "decision": "SELL",
-  "reason": "ok",
-  "price": null
- },
- {
-  "key": "ksa4468",
-  "slug": "ksa4468",
-  "sku": "KSA4468",
-  "name": "مروحة سيارة بالطاقة الشمسية",
-  "cat": "سيارة",
-  "sub": "مروحة تهوية للسيارة تعمل بالطاقة الشمسية، تخفف حرارة السيارة وهي واقفة.",
-  "specs": [
-   [
-    "اسم المنتج",
-    "مروحة سيارة بالطاقة الشمسية"
-   ],
-   [
-    "رمز المنتج",
-    "KSA4468"
-   ],
-   [
-    "التصنيف",
-    "سيارة"
-   ]
-  ],
-  "img": "KSA4468",
-  "imgfile": "ksa4468.webp",
-  "old_price": null,
-  "old_before": null,
-  "C": 55.0,
-  "comp": 258,
-  "stock": 99,
-  "unavail": false,
-  "decision": "SELL",
-  "reason": "ok",
-  "price": null
- },
- {
   "key": "sample-sku-257",
   "slug": "sample-sku-257",
   "sku": "sample-sku-257",
-  "name": "ساعة نسائية ستيل بمينا أبيض",
+  "name": "ساعة",
   "cat": "ساعات",
-  "sub": "ساعة نسائية بسوار ستيل ومينا أبيض، مناسبة للاستخدام اليومي والشغل.",
+  "sub": "",
   "specs": [
    [
     "اسم المنتج",
-    "ساعة نسائية ستيل بمينا أبيض"
+    "ساعة"
    ],
    [
     "رمز المنتج",
@@ -157,9 +25,214 @@
   "old_price": null,
   "old_before": null,
   "C": 54.0,
-  "comp": 189,
+  "comp": 189.0,
   "stock": 1000,
   "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-090",
+  "slug": "ksa-090",
+  "sku": "KSA-090",
+  "name": "سماعات لاسلكية",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سماعات لاسلكية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-090"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA-090",
+  "imgfile": "ksa-090.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 55.0,
+  "comp": 609.0,
+  "stock": 500,
+  "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4486",
+  "slug": "ksa4486",
+  "sku": "KSA4486",
+  "name": "باور بانك",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "باور بانك"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4486"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4486",
+  "imgfile": "ksa4486.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 60.0,
+  "comp": 558.0,
+  "stock": 88,
+  "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4181",
+  "slug": "ksa4181",
+  "sku": "KSA4181",
+  "name": "داش كام للسيارة",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "داش كام للسيارة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4181"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4181",
+  "imgfile": "ksa4181.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 60.0,
+  "comp": 275.0,
+  "stock": 43,
+  "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4468",
+  "slug": "ksa4468",
+  "sku": "KSA4468",
+  "name": "مروحة سيارة شمسية",
+  "cat": "سيارة",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مروحة سيارة شمسية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4468"
+   ],
+   [
+    "التصنيف",
+    "سيارة"
+   ]
+  ],
+  "img": "KSA4468",
+  "imgfile": "ksa4468.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 55.0,
+  "comp": 258.0,
+  "stock": 99,
+  "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-256",
+  "slug": "ksa-256",
+  "sku": "KSA-256",
+  "name": "مشغّل بطارية سيارة",
+  "cat": "سيارة",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مشغّل بطارية سيارة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-256"
+   ],
+   [
+    "التصنيف",
+    "سيارة"
+   ]
+  ],
+  "img": "KSA-256",
+  "imgfile": "ksa-256.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 158.0,
+  "comp": 277.0,
+  "stock": 7777,
+  "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-205",
+  "slug": "ksa-205",
+  "sku": "KSA-205",
+  "name": "فرشاة هواء ساخن",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "فرشاة هواء ساخن"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-205"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA-205",
+  "imgfile": "ksa-205.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 58.0,
+  "comp": 139.9,
+  "stock": 10000,
+  "unavail": false,
+  "tier": "A",
   "decision": "SELL",
   "reason": "ok",
   "price": null
@@ -168,13 +241,13 @@
   "key": "ksa4096",
   "slug": "ksa4096",
   "sku": "KSA4096",
-  "name": "نظارة واقع افتراضي VR",
+  "name": "VR 3D Virtual Reality Headset",
   "cat": "إلكترونيات",
-  "sub": "نظارة واقع افتراضي للجوال، تجربة شاشة كبيرة للأفلام والألعاب.",
+  "sub": "",
   "specs": [
    [
     "اسم المنتج",
-    "نظارة واقع افتراضي VR"
+    "VR 3D Virtual Reality Headset"
    ],
    [
     "رمز المنتج",
@@ -190,9 +263,1506 @@
   "old_price": null,
   "old_before": null,
   "C": 50.0,
-  "comp": 130,
+  "comp": 129.6,
   "stock": 65,
   "unavail": false,
+  "tier": "A",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4063",
+  "slug": "ksa4063",
+  "sku": "KSA4063",
+  "name": "ماكينة مكعبات ثلج",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ماكينة مكعبات ثلج"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4063"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4063",
+  "imgfile": "ksa4063.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 244.0,
+  "comp": 420,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4424",
+  "slug": "ksa4424",
+  "sku": "KSA4424",
+  "name": "كشاف ليد",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "كشاف ليد"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4424"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4424",
+  "imgfile": "ksa4424.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 210.0,
+  "comp": 493,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4196",
+  "slug": "ksa4196",
+  "sku": "KSA4196",
+  "name": "قدر ضغط كهربائي",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "قدر ضغط كهربائي"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4196"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4196",
+  "imgfile": "ksa4196.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 195.0,
+  "comp": 336,
+  "stock": 55,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-253",
+  "slug": "ksa-253",
+  "sku": "KSA-253",
+  "name": "بروجكتر",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "بروجكتر"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-253"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA-253",
+  "imgfile": "ksa-253.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 189.0,
+  "comp": 1758,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "9032100",
+  "slug": "9032100",
+  "sku": "'9032100",
+  "name": "مكنسة روبوت",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكنسة روبوت"
+   ],
+   [
+    "رمز المنتج",
+    "'9032100"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "'9032100",
+  "imgfile": "9032100.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 187.0,
+  "comp": 439,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4064",
+  "slug": "ksa4064",
+  "sku": "KSA4064",
+  "name": "مكيف هواء متنقل",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكيف هواء متنقل"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4064"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4064",
+  "imgfile": "ksa4064.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 180.0,
+  "comp": 422,
+  "stock": 45,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4194",
+  "slug": "ksa4194",
+  "sku": "KSA4194",
+  "name": "مكيف",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكيف"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4194"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4194",
+  "imgfile": "ksa4194.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 180.0,
+  "comp": 422,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4430",
+  "slug": "ksa4430",
+  "sku": "KSA4430",
+  "name": "كشاف ليد",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "كشاف ليد"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4430"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA4430",
+  "imgfile": "ksa4430.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 169.0,
+  "comp": 268,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-496",
+  "slug": "ksa-496",
+  "sku": "KSA-496",
+  "name": "درون بكاميرا",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "درون بكاميرا"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-496"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA-496",
+  "imgfile": "ksa-496.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 169.0,
+  "comp": 1572,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4412",
+  "slug": "ksa4412",
+  "sku": "KSA4412",
+  "name": "كاميرا تصوير",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "كاميرا تصوير"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4412"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4412",
+  "imgfile": "ksa4412.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 160.0,
+  "comp": 1488,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4211",
+  "slug": "ksa4211",
+  "sku": "KSA4211",
+  "name": "جهاز مساج",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز مساج"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4211"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "KSA4211",
+  "imgfile": "ksa4211.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 150.0,
+  "comp": 238,
+  "stock": 65,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4205",
+  "slug": "ksa4205",
+  "sku": "KSA4205",
+  "name": "سيارة لعب",
+  "cat": "سيارة",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سيارة لعب"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4205"
+   ],
+   [
+    "التصنيف",
+    "سيارة"
+   ]
+  ],
+  "img": "KSA4205",
+  "imgfile": "ksa4205.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 145.0,
+  "comp": 254,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "38-1159",
+  "slug": "38-1159",
+  "sku": "38-1159",
+  "name": "عقلة رياضية",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "عقلة رياضية"
+   ],
+   [
+    "رمز المنتج",
+    "38-1159"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "38-1159",
+  "imgfile": "38-1159.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 144.0,
+  "comp": 338,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4432",
+  "slug": "ksa4432",
+  "sku": "KSA4432",
+  "name": "قلاية هوائية",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "قلاية هوائية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4432"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4432",
+  "imgfile": "ksa4432.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 139.0,
+  "comp": 239,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4198",
+  "slug": "ksa4198",
+  "sku": "KSA4198",
+  "name": "مكنسة كهربائية",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مكنسة كهربائية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4198"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4198",
+  "imgfile": "ksa4198.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 135.0,
+  "comp": 317,
+  "stock": 33,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-163",
+  "slug": "ksa-163",
+  "sku": "KSA-163",
+  "name": "مروحة",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مروحة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-163"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA-163",
+  "imgfile": "ksa-163.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 128.0,
+  "comp": 448,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "3595472061279",
+  "slug": "3595472061279",
+  "sku": "'3595472061279",
+  "name": "عطر",
+  "cat": "عطور",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "عطر"
+   ],
+   [
+    "رمز المنتج",
+    "'3595472061279"
+   ],
+   [
+    "التصنيف",
+    "عطور"
+   ]
+  ],
+  "img": "'3595472061279",
+  "imgfile": "3595472061279.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 126.65,
+  "comp": 212,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4463",
+  "slug": "ksa4463",
+  "sku": "KSA4463",
+  "name": "سماعات لاسلكية",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سماعات لاسلكية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4463"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4463",
+  "imgfile": "ksa4463.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 125.0,
+  "comp": 438,
+  "stock": 55,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4114",
+  "slug": "ksa4114",
+  "sku": "KSA4114",
+  "name": "شاحن",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "شاحن"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4114"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4114",
+  "imgfile": "ksa4114.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 125.0,
+  "comp": 1162,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4451",
+  "slug": "ksa4451",
+  "sku": "KSA4451",
+  "name": "ساعة",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ساعة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4451"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4451",
+  "imgfile": "ksa4451.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 121.0,
+  "comp": 424,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "kd0255",
+  "slug": "kd0255",
+  "sku": "KD0255",
+  "name": "جهاز ستيبر",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز ستيبر"
+   ],
+   [
+    "رمز المنتج",
+    "KD0255"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KD0255",
+  "imgfile": "kd0255.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 119.0,
+  "comp": 279,
+  "stock": 993,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "l1-5-4-7",
+  "slug": "l1-5-4-7",
+  "sku": "L1 5-4-7",
+  "name": "سيارة لعب",
+  "cat": "صحة وجمال",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سيارة لعب"
+   ],
+   [
+    "رمز المنتج",
+    "L1 5-4-7"
+   ],
+   [
+    "التصنيف",
+    "صحة وجمال"
+   ]
+  ],
+  "img": "L1 5-4-7",
+  "imgfile": "l1-5-4-7.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 108.0,
+  "comp": 171,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "95425",
+  "slug": "95425",
+  "sku": "'95425",
+  "name": "مضرب حشرات",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "مضرب حشرات"
+   ],
+   [
+    "رمز المنتج",
+    "'95425"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "'95425",
+  "imgfile": "95425.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 103.0,
+  "comp": 242,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "584123",
+  "slug": "584123",
+  "sku": "'584123",
+  "name": "ممسحة كهربائية",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ممسحة كهربائية"
+   ],
+   [
+    "رمز المنتج",
+    "'584123"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "'584123",
+  "imgfile": "584123.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 102.0,
+  "comp": 239,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4421",
+  "slug": "ksa4421",
+  "sku": "KSA4421",
+  "name": "منفاخ هواء",
+  "cat": "سيارة",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "منفاخ هواء"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4421"
+   ],
+   [
+    "التصنيف",
+    "سيارة"
+   ]
+  ],
+  "img": "KSA4421",
+  "imgfile": "ksa4421.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 100.0,
+  "comp": 175,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4037",
+  "slug": "ksa4037",
+  "sku": "KSA4037",
+  "name": "ماكينة تقشير",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ماكينة تقشير"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4037"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4037",
+  "imgfile": "ksa4037.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 100.0,
+  "comp": 172,
+  "stock": 56,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4038",
+  "slug": "ksa4038",
+  "sku": "KSA4038",
+  "name": "عصارة",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "عصارة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4038"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA4038",
+  "imgfile": "ksa4038.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 100.0,
+  "comp": 172,
+  "stock": 34,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-301",
+  "slug": "ksa-301",
+  "sku": "KSA-301",
+  "name": "ساعة ذكية",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "ساعة ذكية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-301"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA-301",
+  "imgfile": "ksa-301.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 98.0,
+  "comp": 343,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-273",
+  "slug": "ksa-273",
+  "sku": "KSA-273",
+  "name": "سبيكر بلوتوث",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سبيكر بلوتوث"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-273"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA-273",
+  "imgfile": "ksa-273.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 98.0,
+  "comp": 911,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "0790211379972",
+  "slug": "0790211379972",
+  "sku": "'0790211379972",
+  "name": "داش كام للسيارة",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "داش كام للسيارة"
+   ],
+   [
+    "رمز المنتج",
+    "'0790211379972"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "'0790211379972",
+  "imgfile": "0790211379972.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 92.0,
+  "comp": 856,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4065",
+  "slug": "ksa4065",
+  "sku": "KSA4065",
+  "name": "منظف بخار",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "منظف بخار"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4065"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4065",
+  "imgfile": "ksa4065.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 90.0,
+  "comp": 211,
+  "stock": 76,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-298",
+  "slug": "ksa-298",
+  "sku": "KSA-298",
+  "name": "خلاط",
+  "cat": "مطبوخ",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "خلاط"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-298"
+   ],
+   [
+    "التصنيف",
+    "مطبوخ"
+   ]
+  ],
+  "img": "KSA-298",
+  "imgfile": "ksa-298.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 88.0,
+  "comp": 152,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-246",
+  "slug": "ksa-246",
+  "sku": "KSA-246",
+  "name": "دفاية",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "دفاية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-246"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA-246",
+  "imgfile": "ksa-246.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 88.0,
+  "comp": 206,
+  "stock": 10000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4490",
+  "slug": "ksa4490",
+  "sku": "KSA4490",
+  "name": "كاميرا",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "كاميرا"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4490"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4490",
+  "imgfile": "ksa4490.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 85.0,
+  "comp": 791,
+  "stock": 77,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4044",
+  "slug": "ksa4044",
+  "sku": "KSA4044",
+  "name": "سلة مهملات ذكية",
+  "cat": "أدوات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سلة مهملات ذكية"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4044"
+   ],
+   [
+    "التصنيف",
+    "أدوات"
+   ]
+  ],
+  "img": "KSA4044",
+  "imgfile": "ksa4044.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 77.0,
+  "comp": 181,
+  "stock": 33,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "b1-9-1-7",
+  "slug": "b1-9-1-7",
+  "sku": "B1 9-1-7",
+  "name": "حلق",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "حلق"
+   ],
+   [
+    "رمز المنتج",
+    "B1 9-1-7"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "B1 9-1-7",
+  "imgfile": "b1-9-1-7.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 51.0,
+  "comp": 178,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4125",
+  "slug": "ksa4125",
+  "sku": "KSA4125",
+  "name": "سيارة لعب",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سيارة لعب"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4125"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4125",
+  "imgfile": "ksa4125.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 49.0,
+  "comp": 172,
+  "stock": 44,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "",
+  "slug": "",
+  "sku": "",
+  "name": "سماعات لاسلكية",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سماعات لاسلكية"
+   ],
+   [
+    "رمز المنتج",
+    ""
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "",
+  "imgfile": ".webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 43.0,
+  "comp": 400,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4093",
+  "slug": "ksa4093",
+  "sku": "KSA4093",
+  "name": "سماعات",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "سماعات"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4093"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4093",
+  "imgfile": "ksa4093.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 41.0,
+  "comp": 381,
+  "stock": 88,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "",
+  "slug": "",
+  "sku": "",
+  "name": "فرشاة أسنان",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "فرشاة أسنان"
+   ],
+   [
+    "رمز المنتج",
+    ""
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "",
+  "imgfile": ".webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 39.0,
+  "comp": 363,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-144",
+  "slug": "ksa-144",
+  "sku": "KSA-144",
+  "name": "قلادة",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "قلادة"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-144"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA-144",
+  "imgfile": "ksa-144.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 38.0,
+  "comp": 133,
+  "stock": 500,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4522",
+  "slug": "ksa4522",
+  "sku": "KSA4522",
+  "name": "باور بانك",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "باور بانك"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4522"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA4522",
+  "imgfile": "ksa4522.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 34.0,
+  "comp": 316,
+  "stock": 99,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa4322",
+  "slug": "ksa4322",
+  "sku": "KSA4322",
+  "name": "جهاز مساج",
+  "cat": "ساعات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "جهاز مساج"
+   ],
+   [
+    "رمز المنتج",
+    "KSA4322"
+   ],
+   [
+    "التصنيف",
+    "ساعات"
+   ]
+  ],
+  "img": "KSA4322",
+  "imgfile": "ksa4322.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 26.0,
+  "comp": 91,
+  "stock": 40,
+  "unavail": false,
+  "tier": "B",
+  "decision": "SELL",
+  "reason": "ok",
+  "price": null
+ },
+ {
+  "key": "ksa-027",
+  "slug": "ksa-027",
+  "sku": "KSA-027",
+  "name": "تابلت",
+  "cat": "إلكترونيات",
+  "sub": "",
+  "specs": [
+   [
+    "اسم المنتج",
+    "تابلت"
+   ],
+   [
+    "رمز المنتج",
+    "KSA-027"
+   ],
+   [
+    "التصنيف",
+    "إلكترونيات"
+   ]
+  ],
+  "img": "KSA-027",
+  "imgfile": "ksa-027.webp",
+  "old_price": null,
+  "old_before": null,
+  "C": 18.0,
+  "comp": 167,
+  "stock": 1000,
+  "unavail": false,
+  "tier": "B",
   "decision": "SELL",
   "reason": "ok",
   "price": null
