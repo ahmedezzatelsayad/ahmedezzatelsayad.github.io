@@ -1022,7 +1022,7 @@ def build_product(p):
 <div class="form-msg" role="status"></div>
 <div class="pay-note">{ICONS['lock']} الشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال</div>
 </form>
-<div style="text-align:center;margin-top:10px"><button class="btn ghost" style="font-size:.85rem;padding:9px 18px" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف للسلة بدل الطلب السريع</button></div>
+
 </div>'''
         _st = p.get('stock')
         if _st is not None and 0 < _st <= 10:
