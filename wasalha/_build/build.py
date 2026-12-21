@@ -728,6 +728,7 @@ def footer(depth=0):
 <p class="exit-fine">الكود لمرة واحدة، وصالح ٦٠ دقيقة من دلوقتي.</p>
 </div>
 </div>
+<script>window.SA_REGIONS={REGIONS_JSON};</script>
 <script src="{pre}assets/app.js?v={JSV}" defer></script>
 </body>
 </html>
@@ -820,6 +821,34 @@ def trust_block():
     ]
     return '<div class="trust">' + ''.join(
         f'<div class="t">{ICONS[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div>'
+
+SA_REGIONS = {"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]}
+
+
+def addr_block(pid='a'):
+    """العنوان الوطني السعودي: منطقة → مدينة → حي/مبنى/شارع/رمز بريدي/رقم إضافي."""
+    regs = ''.join('<option value="%s">%s</option>' % (e(k), e(k)) for k in SA_REGIONS)
+    return f'''<div class="addr" data-addr>
+<div class="f-row">
+<div class="field"><label for="{pid}-region">المنطقة *</label><select id="{pid}-region" name="region" required><option value="">اختر المنطقة</option>{regs}</select><span class="err">اختر المنطقة.</span></div>
+<div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
+</div>
+<div class="f-row">
+<div class="field"><label for="{pid}-district">الحي *</label><input id="{pid}-district" name="district" required placeholder="مثال: حي النرجس"><span class="err">اكتب الحي.</span></div>
+<div class="field" style="max-width:150px"><label for="{pid}-bldg">رقم المبنى *</label><input id="{pid}-bldg" name="building" inputmode="numeric" required placeholder="1234" dir="ltr" style="text-align:right"><span class="err">رقم المبنى مطلوب.</span></div>
+</div>
+<div class="field"><label for="{pid}-street">الشارع *</label><input id="{pid}-street" name="street" required placeholder="اسم الشارع"><span class="err">اكتب اسم الشارع.</span></div>
+<div class="f-row">
+<div class="field" style="max-width:170px"><label for="{pid}-zip">الرمز البريدي *</label><input id="{pid}-zip" name="zip" inputmode="numeric" required maxlength="5" placeholder="12345" dir="ltr" style="text-align:right"><span class="err">الرمز البريدي ٥ أرقام.</span></div>
+<div class="field" style="max-width:170px"><label for="{pid}-extra">الرقم الإضافي</label><input id="{pid}-extra" name="extra" inputmode="numeric" maxlength="4" placeholder="0000" dir="ltr" style="text-align:right"></div>
+</div>
+<input type="hidden" name="address" data-addr-out>
+<div class="addr-check"><button type="button" class="btn ghost" data-addr-check>تأكيد العنوان</button><span class="addr-ok" data-addr-ok hidden>تم تأكيد العنوان ✓</span></div>
+</div>'''
+
+
+REGIONS_JSON = json.dumps(SA_REGIONS, ensure_ascii=False)
+
 
 def hero_slider():
     """سلايدر بصور حقيقية من assets/banners — النص HTML فوق الصورة."""
@@ -1063,10 +1092,8 @@ def build_product(p):
 <div class="field"><label for="f-name">الاسم الكامل *</label><input id="f-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="f-phone">رقم الجوال *</label><input id="f-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
 </div>
-<div class="f-row">
-<div class="field"><label for="f-address">المدينة والعنوان *</label><input id="f-address" name="address" autocomplete="street-address" placeholder="الرياض، الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل المدينة والحي والشارع.</span></div>
-<div class="field" style="max-width:120px"><label>الكمية</label><div class="qty"><button type="button" data-step="down" aria-label="إنقاص">−</button><input name="qty" value="1" inputmode="numeric" aria-label="الكمية"><button type="button" data-step="up" aria-label="زيادة">+</button></div></div>
-</div>
+{addr_block('f')}
+<div class="f-row"><div class="field" style="max-width:120px"><label>الكمية</label><div class="qty"><button type="button" data-step="down" aria-label="إنقاص">−</button><input name="qty" value="1" inputmode="numeric" aria-label="الكمية"><button type="button" data-step="up" aria-label="زيادة">+</button></div></div></div>
 <div class="field"><label for="f-coupon">كوبون الخصم (اختياري)</label><input id="f-coupon" name="coupon" placeholder="أدخل كود الخصم إن وجد" dir="ltr" style="text-align:right"><span class="coupon-msg"></span></div>
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
@@ -1209,7 +1236,7 @@ def build_cart():
 <form data-cart-form novalidate>
 <div class="field"><label for="c-name">الاسم الكامل *</label><input id="c-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="c-phone">رقم الجوال *</label><input id="c-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
-<div class="field"><label for="c-address">المدينة والعنوان *</label><input id="c-address" name="address" autocomplete="street-address" placeholder="الرياض، الحي، الشارع، أقرب معلم"><span class="err">فضلًا أدخل المدينة والحي والشارع.</span></div>
+{addr_block('c')}
 <div class="field"><label for="c-coupon">كوبون الخصم</label><input id="c-coupon" name="coupon" placeholder="اختياري" dir="ltr" style="text-align:right"></div>
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>

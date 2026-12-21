@@ -130,8 +130,8 @@
     }
   }
   /* أول تحميل: ارسم الحلقة على حالة السلة الحالية */
-  if (document.readyState !== "loading") paintRing(cartSubtotal());
-  else document.addEventListener("DOMContentLoaded", function () { paintRing(cartSubtotal()); });
+  if (document.readyState !== "loading") { paintRing(cartSubtotal()); initAddr(); }
+  else document.addEventListener("DOMContentLoaded", function () { paintRing(cartSubtotal()); initAddr(); });
 
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-add]") || e.target.closest("[data-step]")) initAudio();
@@ -239,6 +239,46 @@
     }
     paintShipbar(t.sub);
     return t;
+  }
+
+  /* ---------- العنوان الوطني السعودي ---------- */
+  function composeAddr(box) {
+    var g = function (n) { var el = box.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+    var parts = [g('region'), g('city'), g('district'), g('street'), g('building')].filter(Boolean);
+    var tail = [];
+    if (g('zip')) tail.push('الرمز البريدي ' + g('zip'));
+    if (g('extra')) tail.push('الرقم الإضافي ' + g('extra'));
+    var out = parts.join('، ') + (tail.length ? ' — ' + tail.join('، ') : '');
+    var hid = box.querySelector('[data-addr-out]');
+    if (hid) hid.value = out;
+    return out;
+  }
+  function initAddr() {
+    var R = window.SA_REGIONS || {};
+    $$('[data-addr]').forEach(function (box) {
+      var reg = box.querySelector('select[name="region"]');
+      var city = box.querySelector('[data-city]');
+      function fillCities() {
+        var list = R[reg.value] || [];
+        city.innerHTML = '<option value="">اختر المدينة</option>' + list.map(function (c) {
+          return '<option value="' + c + '">' + c + '</option>';
+        }).join('');
+      }
+      if (reg && city) { reg.addEventListener('change', fillCities); fillCities(); }
+      var btn = box.querySelector('[data-addr-check]');
+      if (btn) btn.addEventListener('click', function () {
+        var ok = true;
+        ['region', 'city', 'district', 'street', 'building', 'zip'].forEach(function (n) {
+          var el = box.querySelector('[name="' + n + '"]');
+          if (el && !el.value.trim()) { ok = false; el.classList.add('bad'); } else if (el) el.classList.remove('bad');
+        });
+        var msg = box.querySelector('[data-addr-ok]');
+        if (ok) { composeAddr(box); if (msg) msg.hidden = false; }
+        else if (msg) msg.hidden = true;
+        return ok;
+      });
+      box.addEventListener('change', function () { var m = box.querySelector('[data-addr-ok]'); if (m) m.hidden = true; });
+    });
   }
 
   /* ---------- free-shipping progress ---------- */

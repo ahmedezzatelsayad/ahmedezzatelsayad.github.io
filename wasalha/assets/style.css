@@ -700,3 +700,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .slide.slide-img .slide-in p{margin:0;color:#eaf4f1;max-width:34ch;font-size:clamp(.85rem,1.2vw,1rem)}
 .slide-price{font-weight:700;font-size:clamp(1rem,1.8vw,1.35rem);color:#fff}
 @media(max-width:767px){.slide.slide-img .slide-in{padding:0 8%;background:linear-gradient(0deg,rgba(6,40,33,.8) 0%,rgba(6,40,33,.25) 55%,rgba(6,40,33,0) 80%);justify-content:flex-end;padding-bottom:6%}}
+
+/* national address */
+.addr select,.addr input{width:100%}
+.addr input.bad,.addr select.bad{border-color:#c0392b}
+.addr-check{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.addr-ok{color:#0E7C66;font-size:.85rem;font-weight:600}
