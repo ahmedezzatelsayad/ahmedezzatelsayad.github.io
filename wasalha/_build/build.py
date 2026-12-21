@@ -682,7 +682,7 @@ ICONS = {
 }
 
 LOGO_SVG = open(os.path.join(OUT, 'assets', 'logo.svg'), encoding='utf-8').read()
-LOGO_INLINE = re.sub(r'^<svg[^>]*>', '<svg class="logo-mark" width="150" height="41" viewBox="0 0 236 64" aria-hidden="true">', LOGO_SVG, count=1)
+LOGO_INLINE = re.sub(r'^<svg[^>]*>', '<svg class="logo-mark" width="178" height="48" viewBox="0 0 236 64" aria-hidden="true">', LOGO_SVG, count=1)
 LOGO_MARK_SVG = open(os.path.join(OUT, 'assets', 'logo-mark-a.svg'), encoding='utf-8').read()
 LOGO_MARK = re.sub(r'^<svg[^>]*>', '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">', LOGO_MARK_SVG, count=1)
 # drop xml decl if any and keep gradient ids unique per page
