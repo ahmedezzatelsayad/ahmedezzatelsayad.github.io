@@ -913,5 +913,5 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .ord-id{font-weight:700;letter-spacing:.3px}
 .ord-meta{color:#5b6b66;font-size:.82rem}
 .ord-st{background:var(--green-700);color:#fff;border-radius:99px;padding:4px 10px;font-size:.76rem;white-space:nowrap}
-.track-timeline .tu-date{display:block}
-.track-timeline .tu-time{display:block;direction:ltr}
+.track-timeline .tu-date{display:block;text-align:right}
+.track-timeline .tu-time{display:block;direction:ltr;text-align:right;color:#7b8a85;font-size:.74rem}
