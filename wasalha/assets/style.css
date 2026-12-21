@@ -398,7 +398,7 @@ footer.site li a:hover{color:#fff}
   .soon-grid{grid-template-columns:1fr 1fr}
   section.block{padding:36px 0}
   .sticky-buy{display:flex}
-  body.has-sticky{padding-bottom:76px}
+  body.has-sticky{padding-bottom:104px}
   .footer-in{grid-template-columns:1fr;gap:24px}
   .order-box{padding:16px}
 }
@@ -799,3 +799,51 @@ header .brand,header .logo-lockup{flex:0 0 auto;margin-inline-end:auto}
 .ts-addr{margin-top:10px;font-size:.88rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .ts-addr b{color:var(--ink-2);font-weight:600}
 .ts-eta{margin-top:10px;font-size:.86rem;color:var(--green-700);background:var(--green-050);border-radius:10px;padding:9px 12px}
+
+/* sticky bar must never cover content */
+@media(max-width:767px){ body.has-sticky{padding-bottom:108px} }
+/* category/rail cards: add button on one line */
+.hrow .card .add-btn,.hrow .card .btn{white-space:nowrap;font-size:.74rem;padding:0 8px}
+.hrow .card .add-btn span,.hrow .card .btn span{white-space:nowrap}
+/* product page desktop: keep the info column from leaving a big gap */
+@media(min-width:1024px){
+  .p-hero .gal-main{max-height:560px}
+  .p-hero .gal-main img{max-height:560px;object-fit:contain}
+}
+
+/* ================= header v2: one row, nothing off-screen ================= */
+html,body{overflow-x:hidden;max-width:100%}
+header.site .header-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:16px;min-height:68px;flex-wrap:nowrap;max-width:100%}
+header.site .header-in .logo{flex:0 0 auto;margin:0;min-width:0}
+header.site .header-in .cart-btn{flex:0 0 auto;margin:0}
+header.site .header-in .burger{flex:0 0 auto;margin:0}
+@media(max-width:767px){
+  .hrow{margin-inline:0;padding-inline:0}
+  header.site .header-in{min-height:62px;padding-inline:14px;gap:8px}
+  header.site .logo .logo-mark{width:38px;height:38px}
+  header.site .logo .logo-word{font-size:1.12rem}
+}
+
+/* ================= slider v2: full-bleed image + overlay text ================= */
+.hero-slider{position:relative;margin:14px 0 8px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-2);isolation:isolate}
+.hero-slider .slides{display:flex;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.slide.slide-img{flex:0 0 100%;position:relative;display:block;min-height:0;aspect-ratio:4/5;overflow:hidden}
+.slide.slide-img picture{position:absolute;inset:0;display:block}
+.slide.slide-img picture img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.slide.slide-img::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,63,53,0) 34%,rgba(7,63,53,.70) 70%,rgba(7,63,53,.95) 100%)}
+.slide.slide-img .slide-in{position:absolute;inset-inline:0;bottom:0;padding:16px 18px 44px;max-width:none;z-index:2;color:#fff;text-align:start}
+.slide.slide-img .slide-in h2{font-size:1.22rem;margin:0 0 6px;color:#fff;line-height:1.3}
+.slide.slide-img .slide-in p{font-size:.86rem;margin:0 0 10px;color:#DCEDE7;line-height:1.65}
+.slide.slide-img .slide-price{display:inline-block;font-weight:700;font-size:1.05rem;color:#fff;margin-inline-end:10px}
+.slide.slide-img .btn{background:#fff;color:var(--green-700);border-color:#fff;padding:10px 20px;font-size:.92rem}
+@media(min-width:768px){
+  .slide.slide-img{aspect-ratio:16/9}
+  .slide.slide-img .slide-in{padding:26px 32px 46px;max-width:600px}
+  .slide.slide-img .slide-in h2{font-size:1.7rem}
+  .slide.slide-img .slide-in p{font-size:1rem}
+}
+@media(min-width:1024px){
+  .slide.slide-img{aspect-ratio:21/9}
+  .slide.slide-img .slide-in{padding:30px 44px 50px;max-width:640px}
+  .slide.slide-img .slide-in h2{font-size:2rem}
+}

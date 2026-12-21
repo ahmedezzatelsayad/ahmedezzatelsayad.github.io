@@ -507,7 +507,7 @@ for p in products:
 
 
 # supplier title and picture contradict each other -> not sellable until the model is confirmed
-DROP_IMG = {'fmly cntr 835', 'fmly-cntr-835', 'ksa4190', 'ksa4493'}
+DROP_IMG = {'fmly cntr 835', 'fmly-cntr-835', 'ksa4190', 'ksa4493', 'ksa4432'}
 # outside the store's scope / unclear product
 DROP_SCOPE = {'ksa4073', 'ksa4556', 'ksa4414', 'ksa-592'}
 # اسم فاضي أو رقم أو «404» = بيانات مورد بايظة — المنتج ما ينزلش
@@ -909,7 +909,7 @@ def addr_block(pid='a'):
 <div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
 </div>
 <div class="f-row">
-<div class="field"><label for="{pid}-district">الحي *</label><input id="{pid}-district" name="district" required placeholder="مثال: حي النرجس"><span class="err">اكتب الحي.</span></div>
+<div class="field"><label for="{pid}-district">الحي <span style="color:var(--muted);font-weight:400">(اختياري)</span></label><input id="{pid}-district" name="district" placeholder="مثال: حي النرجس"></div>
 <div class="field" style="max-width:150px"><label for="{pid}-bldg">رقم المبنى *</label><input id="{pid}-bldg" name="building" inputmode="numeric" required placeholder="1234" dir="ltr" style="text-align:right"><span class="err">رقم المبنى مطلوب.</span></div>
 </div>
 <div class="field"><label for="{pid}-street">الشارع *</label><input id="{pid}-street" name="street" required placeholder="اسم الشارع"><span class="err">اكتب اسم الشارع.</span></div>
@@ -1053,9 +1053,19 @@ def build_home():
             cats.append(p['cat2'])
     chips = '<button class="chip active" data-cat="الكل">الكل</button>' + ''.join(
         f'<button class="chip" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
-    deals = [p for p in live if discount(p)] or live
+    deals = ([p for p in live if discount(p)] or live)[:12]
+    _used = {p['sku'] for p in deals}
     trend = trend_products(4)
     best, best_title, best_sub = bestsellers()
+    best = [p for p in best if p['sku'] not in _used][:12]
+    if len(best) < 12:
+        for _p in live:
+            if _p['sku'] in _used or any(_b['sku'] == _p['sku'] for _b in best):
+                continue
+            best.append(_p)
+            if len(best) >= 12:
+                break
+    _used |= {p['sku'] for p in best}
     body = f'''
 {catbar(0)}
 
@@ -1249,7 +1259,7 @@ def build_product(p):
 <span class="perk">{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
 <div class="cta-stack">
-<button type="button" class="btn block cta-add" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button>
+<button type="button" class="btn block cta-add" data-add data-sku="{e(p['sku'])}" data-name="{e(p['name'])}" data-price="{p['price']}" data-img="{img}" data-cat="{e(p['cat'])}">{ICONS['cart']} أضف إلى السلة <span class="cta-sub">(كمل تسوق)</span></button>
 <div class="ship-nudge" data-ship-nudge hidden>
 {ship_progress(0, 1)}
 <a class="ship-nudge-link" href="../cart.html">روح للسلة ←</a>
@@ -1288,7 +1298,7 @@ def build_product(p):
     if live_p:
         body += ('<div class="sticky-buy"><div class="price">%d <small>ريال</small></div>'
                  '<button type="button" class="btn sticky-add" data-add data-sku="%s" data-name="%s" data-price="%d" data-img="%s" data-cat="%s">'
-                 '%s أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button></div>'
+                 '%s أضف إلى السلة <span class="cta-sub">(كمل تسوق)</span></button></div>'
                  % (p['price'], e(p['sku']), e(p['name']), p['price'], img, e(p['cat']), ICONS['cart']))
     title = f'{p["name"]} | وصلها' if live_p else f'{p["name"]} — قيد المراجعة | وصلها'
     crumb_schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
