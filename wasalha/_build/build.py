@@ -15,9 +15,9 @@ CAT = json.load(open('/workspace/catalog.json', encoding='utf-8'))
 IMG_SRC = '/workspace/newimg'
 SITE = 'https://ahmedezzatelsayad.github.io/wasalha/'
 
-SHIP, AD, RET = 30.0, 15.0, 10.0
+SHIP, AD, RET = 30.0, 11.0, 10.0
 R1, R2 = 0.25, 0.15
-MIN1, MIN2 = 8.0, 20.0
+MIN1, MIN2 = 10.0, 20.0
 
 
 def net(P, C, r):
