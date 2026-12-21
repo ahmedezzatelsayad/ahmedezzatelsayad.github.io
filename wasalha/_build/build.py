@@ -208,6 +208,7 @@ for p in products:
                           or 'دون حد أدنى' in str(kv[1]))]
     # معرّف عام داخلي بدل كود المورد — بيظهر في الصفحة والبيانات المنظمة
     p['pubid'] = 'WS-' + hashlib.md5(str(p.get('sku') or p.get('key')).encode('utf-8')).hexdigest()[:6].upper()
+    p['slug2'] = p['pubid'].lower()
 
 # ---- category sanity check: a product whose name only matches another category is re-filed
 CAT_KW = {
@@ -722,10 +723,10 @@ def card(p, depth=0):
         action = f'<a class="btn ghost" href="{pre}p/{p["key"]}.html">التفاصيل</a>'
         price_html = ''
     return f'''<article class="card" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
-<a href="{pre}p/{p['key']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
+<a href="{pre}p/{p['slug2']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
 <div class="body">
 <span class="cat">{e(p['cat2'])}</span>
-<h3><a href="{pre}p/{p['key']}.html">{e(p['name'])}</a></h3>
+<h3><a href="{pre}p/{p['slug2']}.html">{e(p['name'])}</a></h3>
 <div class="meta"><span>توصيل مجاني من ١٤٩</span><span>·</span><span>دفع عند الاستلام</span></div>
 <div class="foot">{price_html}<div class="actions">{action}</div></div>
 </div></article>'''
@@ -1015,7 +1016,7 @@ def build_product(p):
         "offers": {
             "@type": "Offer", "priceCurrency": "SAR", "price": f"{(p['price'] or 0):.0f}",
             "availability": "https://schema.org/InStock" if live_p else "https://schema.org/PreOrder",
-            "url": SITE + 'p/' + p['key'] + '.html',
+            "url": SITE + 'p/' + p['slug2'] + '.html',
             "seller": {"@type": "Organization", "name": "وصلها"},
         },
     }
@@ -1059,11 +1060,21 @@ def build_product(p):
     crumb_schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": SITE},
         {"@type": "ListItem", "position": 2, "name": p['cat2'], "item": SITE + 'c/' + CATSLUG.get(p['cat2'], 'tools') + '.html'},
-        {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['key'] + '.html'}]}
-    out = head(title, (p['sub'] or '')[:150], 'p/' + p['key'] + '.html', 1, og_type='product',
+        {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['slug2'] + '.html'}]}
+    out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
                schema={"@graph": [schema, crumb_schema, faq_schema()]})
     out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
-    open(os.path.join(OUT, 'p', p['key'] + '.html'), 'w', encoding='utf-8').write(out)
+    open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)
+    if p['key'] != p['slug2']:
+        _tgt = p['slug2'] + '.html'
+        _red = ('<!doctype html><html lang="ar"><meta charset="utf-8">'
+                '<title>' + html.escape(p['name']) + '</title>'
+                '<link rel="canonical" href="' + SITE + 'p/' + _tgt + '">'
+                '<meta name="robots" content="noindex">'
+                '<meta http-equiv="refresh" content="0;url=' + _tgt + '">'
+                '<script>location.replace("' + _tgt + '")</script>'
+                '<p><a href="' + _tgt + '">' + html.escape(p['name']) + '</a></p></html>')
+        open(os.path.join(OUT, 'p', p['key'] + '.html'), 'w', encoding='utf-8').write(_red)
 
 # ================================================================ cart
 def build_cart():
@@ -1239,7 +1250,7 @@ def build_thanks():
 def build_sitemap():
     urls = ['', 'cart.html', 'thanks.html', 'track.html', 'contact.html', 'privacy.html', 'terms.html', 'returns.html', 'shipping.html']
     urls += ['c/' + slug + '.html' for _n, slug in CATS]
-    urls += ['p/' + p['key'] + '.html' for p in live]
+    urls += ['p/' + p['slug2'] + '.html' for p in live]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
         body += f'  <url><loc>{SITE}{u}</loc><changefreq>weekly</changefreq></url>\n'
