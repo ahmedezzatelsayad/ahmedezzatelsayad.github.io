@@ -191,6 +191,62 @@ for p in products:
     if p['price'] is None:
         p['price'] = p['old_price']
 
+# customer-facing copy normalisation: no stale shipping claims, nothing internal
+_SUB_OLD = 'اطلبه بتوصيل مجاني لجميع مدن المملكة والدفع عند الاستلام.'
+_SUB_NEW = 'اطلبه والشحن ١٩ ريال — ومجاني على الطلبات من ١٤٩ ريال — والدفع عند الاستلام.'
+for p in products:
+    _sub = p.get('sub') or ''
+    _sub = _sub.replace(_SUB_OLD, _SUB_NEW)
+    _sub = _sub.replace('بتوصيل مجاني لجميع مدن المملكة', 'بشحن ١٩ ريال ومجاني من ١٤٩')
+    _sub = _sub.replace('توصيل مجاني', 'شحن ١٩ ريال — ومجاني من ١٤٩')
+    _sub = _sub.replace('دون حد أدنى', '')
+    p['sub'] = _sub
+    p['specs'] = [kv for kv in (p.get('specs') or [])
+                  if not (str(kv[0]).strip() == 'التوصيل'
+                          or 'مجاني لجميع' in str(kv[1])
+                          or 'دون حد أدنى' in str(kv[1]))]
+
+# ---- category sanity check: a product whose name only matches another category is re-filed
+CAT_KW = {
+    'عطور': ['عطر', 'بخور', 'مسك', 'عود', 'دهن', 'كولونيا', 'برفان', 'موزع عطر', 'مبخرة'],
+    'ساعات': ['ساعة', 'ساعات', 'ووتش', 'كاسيو', 'كوارتز', 'خاتم', 'إسوارة'],
+    'إلكترونيات': ['سماع', 'سماعة', 'شاحن', 'باور بانك', 'كاميرا', 'درون', 'شاشة', 'سبيكر', 'مكبر', 'ميكروفون',
+                   'كيبورد', 'ماوس', 'لابتوب', 'راوتر', 'بروجيكتور', 'VR', 'GPS', 'بلوتوث', 'USB', 'كيبل', 'ريموت',
+                   'طابعة', 'تلفزيون', 'مثبت', 'ترايبود'],
+    'سيارة': ['سيارة', 'داش كام', 'إطار', 'منفاخ', 'مساحات', 'مقعد', 'شماسة', 'غطاء', 'دراجة', 'إنفرتر'],
+    'مطبخ': ['خلاط', 'قلاية', 'غلاية', 'قدر', 'طنجرة', 'طباخ', 'فرن', 'ميكروويف', 'عصارة', 'محضرة', 'مطحنة',
+             'ميزان', 'قطاعة', 'فشار', 'سكين', 'أواني', 'كوب', 'ترمس', 'ثلاجة', 'صحون', 'صينية', 'مبشرة', 'حافظة طعام'],
+    'صحة وجمال': ['سيروم', 'كريم', 'مرطب', 'واقي شمس', 'شامبو', 'زيت', 'ماسك', 'مساج', 'حلاقة', 'شفرة', 'أظافر',
+                  'مكياج', 'فرشاة', 'مجفف شعر', 'مكواة شعر', 'تبييض', 'أسنان', 'عدسات', 'عناية', 'بلسم', 'تونر', 'مرهم'],
+    'أطفال': ['لعبة', 'لعب', 'طفل', 'أطفال', 'بيبي', 'رضاعة', 'بازل', 'دمية', 'مدرسة', 'سكوتر'],
+    'أدوات': ['عدة', 'مفك', 'مثقاب', 'شاكوش', 'منشار', 'مسدس', 'مفتاح', 'كشاف', 'مصباح', 'سلك', 'مكبس',
+              'دباسة', 'حبل', 'قفل', 'مكنسة', 'مروحة', 'دفاية', 'سخان', 'غسالة', 'مجفف', 'منظم', 'ستاند'],
+}
+# names that match another category by keyword but are right where they are
+CAT_KEEP = {'KSA4195': 'سيارة', 'KSA4213': 'مطبخ', 'KSA4503': 'صحة وجمال',
+            'KSA4047': 'مطبخ', 'KSA-251': 'أدوات', 'KSA4098': 'سيارة'}
+CAT_MOVED = []
+for p in products:
+    nm = p.get('name') or ''
+    if p['sku'] in CAT_KEEP:
+        continue
+    if any(k in nm for k in CAT_KW.get(p['cat2'], [])):
+        continue
+    scores = sorted(((sum(1 for k in kk if k in nm), cc) for cc, kk in CAT_KW.items() if cc != p['cat2']),
+                    reverse=True)
+    if not scores or scores[0][0] == 0:
+        continue
+    CAT_MOVED.append((p['sku'], p['cat2'], scores[0][1], nm))
+    p['cat2'] = scores[0][1]
+try:
+    os.makedirs(os.path.join(OUT, '_qa'), exist_ok=True)
+    with open(os.path.join(OUT, '_qa', 'cat-flags.txt'), 'w', encoding='utf-8') as _f:
+        for _s, _a, _b, _n in sorted(CAT_MOVED, key=lambda x: (x[2], x[0])):
+            _f.write(f'{_s}\t{_a} -> {_b}\t{_n}\n')
+except Exception:
+    pass
+print('category re-file:', len(CAT_MOVED))
+
 # market-anchored pricing where a live competitor price was verified
 try:
     COMPV = json.load(open(os.path.join(ROOT, 'comp_verified.json'), encoding='utf-8'))
@@ -735,32 +791,18 @@ def build_home():
 <section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
 {hero_slider()}
 
-<div class="sec-head" style="padding-top:26px"><div><h2>الأكثر طلبًا الآن</h2><p>منتجات بنختارها لك — شحن ١٩ ريال ومجاني من ١٤٩.</p></div></div>
-{deal_banner(trend)}
-
-<div class="sec-head" style="padding-top:26px"><div><h2>كل منتجات وصلها</h2><p>شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div></div>
+<div class="sec-head" style="padding-top:26px"><div><h2>عروض اليوم</h2><p>منتجات نختارها لك — شحن ١٩ ريال ومجاني من ١٤٩.</p></div><a class="more" href="index.html#products">شوف الكل ←</a></div>
 {hrow(deals[:12])}
 </div></section>
 
 <section class="block tight"><div class="wrap">
-<div class="sec-head"><div><h2>الأكثر مبيعًا</h2><p>{best_sub}</p></div><a class="more" href="index.html#cat-all">شوف الكل ←</a></div>
+<div class="sec-head"><div><h2>{best_title}</h2><p>{best_sub}</p></div><a class="more" href="index.html#cat-all">شوف الكل ←</a></div>
 {hrow(best[:12])}
 </div></section>
 
-{cat_sections}
-</div></section>
+{cat_sections(0)}
 
 <div class="wrap">{promo_strip()}</div>
-
-<section class="block tight"><div class="wrap">
-<div class="sec-head"><div><h2>أفضل العروض</h2><p>٤ منتجات بأفضل سعر في المتجر الآن.</p></div></div>
-{deal_banner(live[:4])}
-</div></section>
-
-<section class="block tight"><div class="wrap">
-<div class="sec-head"><div><h2>{best_title}</h2><p>{best_sub}</p></div></div>
-<div class="grid">{''.join(card(p) for p in best)}</div>
-</div></section>
 
 
 
@@ -781,7 +823,7 @@ def build_home():
     schema = {
         "@context": "https://schema.org", "@type": "OnlineStore",
         "name": "وصلها", "url": SITE, "logo": SITE + "assets/logo.svg",
-        "description": "متجر سعودي للمنتجات العملية بتوصيل مجاني ودفع عند الاستلام.",
+        "description": "متجر سعودي للمنتجات العملية، شحن ١٩ ريال ومجاني من ١٤٩، ودفع عند الاستلام.",
         "areaServed": "SA", "currenciesAccepted": "SAR",
         "paymentAccepted": "Cash on Delivery",
     }
@@ -972,7 +1014,7 @@ def build_cart():
 </div>
 </div></div>
 '''
-    out = head('سلة التسوق | وصلها', 'راجع سلتك وأكمل طلبك بالدفع عند الاستلام مع توصيل مجاني.', 'cart.html', 0)
+    out = head('سلة التسوق | وصلها', 'راجع سلتك وأكمل طلبك بالدفع عند الاستلام. الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال.', 'cart.html', 0)
     out += header(0, '') + '<main>' + body + '</main>' + footer(0)
     open(os.path.join(OUT, 'cart.html'), 'w', encoding='utf-8').write(out)
 
@@ -1075,7 +1117,7 @@ def build_category(name, slug):
 </div>
 '''
     title = f'{name} | وصلها'
-    out = head(title, f'تسوّق {name} من وصلها — توصيل مجاني ودفع عند الاستلام في كل مدن المملكة.', 'c/' + slug + '.html', 1)
+    out = head(title, f'تسوّق {name} من وصلها — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام في كل مدن المملكة.', 'c/' + slug + '.html', 1)
     out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
     open(os.path.join(OUT, 'c', slug + '.html'), 'w', encoding='utf-8').write(out)
 
@@ -1112,13 +1154,13 @@ def build_sitemap():
     body += '</urlset>\n'
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(body)
     llms = ['# وصلها — متجر سعودي', '',
-            '> متجر إلكتروني سعودي للمنتجات العملية، توصيل مجاني لكل مدن المملكة والدفع عند الاستلام.', '',
+            '> متجر إلكتروني سعودي للمنتجات العملية، شحن ١٩ ريال ومجاني من ١٤٩ لكل مدن المملكة، والدفع عند الاستلام.', '',
             '## الصفحات', '', f'- [الرئيسية]({SITE}) — كل المنتجات المتاحة']
     for c, slug in CATS:
         llms.append(f'- [قسم {c}]({SITE}c/{slug}.html)')
     llms += ['', '## المنتجات المتاحة', '']
     for p in live:
-        llms.append(f'- [{p["name"]}]({SITE}p/{p["key"]}.html) — {p["price"]:.0f} ريال، توصيل مجاني، دفع عند الاستلام')
+        llms.append(f'- [{p["name"]}]({SITE}p/{p["key"]}.html) — {p["price"]:.0f} ريال، شحن ١٩ ريال (مجاني من ١٤٩)، دفع عند الاستلام')
     llms += ['', '## معلومات المتجر', '',
              '- الشحن: ١٩ ريال على الطلبات الأقل من ١٤٩ ريال، ومجاني من ١٤٩ ريال وأعلى، ٢–٥ أيام عمل.',
              '- الدفع: عند الاستلام (COD) — لا دفع مقدم.',

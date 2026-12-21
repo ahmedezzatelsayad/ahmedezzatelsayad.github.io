@@ -79,7 +79,7 @@ def build(key):
 <div class="totals">
 <div class="row"><span>المجموع</span><span data-subtotal></span></div>
 <div class="row" data-discount-row style="display:none"><span>خصم الكوبون</span><span data-discount></span></div>
-<div class="row"><span>التوصيل</span><span class="free">مجاني</span></div>
+<div class="row"><span>الشحن</span><span data-ship>١٩ ريال — مجاني من ١٤٩</span></div>
 <div class="row grand"><span>الإجمالي عند الاستلام</span><span data-grand></span></div>
 </div>
 <button type="submit" class="btn block" data-label="اطلب الآن — الدفع عند الاستلام" style="margin-top:14px">اطلب الآن — الدفع عند الاستلام</button>
@@ -102,7 +102,7 @@ def build(key):
 <p class="lede">{d['lede']}</p>
 <ul class="lp-bullets">{bullets}</ul>
 <div class="lp-trust">
-<span>{ICONS['truck']} توصيل مجاني</span>
+<span>{ICONS['truck']} توصيل مجاني من ١٤٩</span>
 <span>{ICONS['cash']} الدفع عند الاستلام</span>
 <span>{ICONS['back']} استرجاع ١٤ يوم</span>
 </div>
@@ -120,7 +120,7 @@ def build(key):
 
 <section class="block tight"><div class="wrap">
 <div class="sec-head"><div><h2>المواصفات</h2></div></div>
-<table class="specs">{specs}<tr><th>التوصيل</th><td>مجاني لكل مدن المملكة</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr></table>
+<table class="specs">{specs}<tr><th>الشحن</th><td>١٩ ريال — مجاني على الطلبات من ١٤٩ ريال</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr></table>
 </div></section>
 
 <section class="block tight"><div class="wrap">
