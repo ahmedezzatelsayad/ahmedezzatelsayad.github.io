@@ -73,7 +73,7 @@
   function addToCart(sku, name, price, img, cat, qty) {
     var c = cart(), f = c.filter(function (i) { return i.sku === sku; })[0], n = qty || 1;
     if (f) f.qty += n;
-    else c.push({ sku: sku, name: name, price: +price, qty: n, img: img || "", cat: cat || "" });
+    else c.push({ sku: sku, name: name, price: +price, qty: n, img: (img || "").replace(/^\.\.\//, ""), cat: cat || "" });
     saveCart(c);
     toast("انضاف «" + name + "» للسلة");
     track("AddToCart", { value: +price * n, content_ids: [sku], content_name: name, num_items: n });
