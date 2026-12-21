@@ -658,6 +658,26 @@ def trend_products(n=4):
     return picked
 
 
+def hrow(items, depth=0):
+    pre = '../' * depth
+    return '<div class="hrow">' + ''.join(card(p, depth) for p in items) + '</div>'
+
+
+def cat_sections(depth=0):
+    pre = '../' * depth
+    out = []
+    for name, slug in CATS:
+        items = [p for p in live if p['cat2'] == name]
+        if not items:
+            continue
+        out.append(
+            f'<section class="block tight" id="cat-{slug}"><div class="wrap">'
+            f'<div class="sec-head"><div><h2>{e(name)}</h2><p>{len(items)} منتج في {e(name)}</p></div>'
+            f'<a class="more" href="{pre}c/{slug}.html">شوف الكل ←</a></div>'
+            + hrow(items[:12], depth) + '</div></section>')
+    return ''.join(out)
+
+
 def promo_strip():
     items = [
         ('cash', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك'),
@@ -718,23 +738,15 @@ def build_home():
 {deal_banner(trend)}
 
 <div class="sec-head" style="padding-top:26px"><div><h2>كل منتجات وصلها</h2><p>{len(live)} منتج — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div></div>
-<div class="shop-layout">
-<aside class="filters" aria-label="تصفية النتائج">
-<h3>تصفية</h3>
-<div class="filter-group"><b>القسم</b>{''.join(f'<label class="fopt"><input type="radio" name="fcat" value="{e(c)}"><span>{e(c)}</span></label>' for c in ['الكل']+cats)}</div>
-<div class="filter-group"><b>السعر</b><label class="fopt"><input type="radio" name="fprice" value="all" checked><span>كل الأسعار</span></label>
-<label class="fopt"><input type="radio" name="fprice" value="0-150"><span>أقل من ١٥٠ ريال</span></label>
-<label class="fopt"><input type="radio" name="fprice" value="150-300"><span>١٥٠ – ٣٠٠ ريال</span></label></div>
-</aside>
-<div class="shop-main">
-<div class="search-row">
-<label class="search-box">{ICONS['search']}<input id="product-search" type="search" placeholder="ابحث عن منتج… مثال: شاشة سيارة" aria-label="بحث في المنتجات"></label>
-<span class="result-count" id="result-count"></span>
-</div>
-<div class="chips" aria-label="أقسام">{chips}</div>
-<div class="grid" id="product-grid">{''.join(card(p) for p in deals + [x for x in live if x not in deals])}
-<div class="empty-msg">ما لقينا منتج بالبحث ده. جرّب كلمة تانية.</div></div>
-</div></div>
+{hrow(deals[:12])}
+</div></section>
+
+<section class="block tight"><div class="wrap">
+<div class="sec-head"><div><h2>الأكثر مبيعًا</h2><p>{best_sub}</p></div><a class="more" href="index.html#cat-all">شوف الكل ←</a></div>
+{hrow(best[:12])}
+</div></section>
+
+{cat_sections}
 </div></section>
 
 <div class="wrap">{promo_strip()}</div>

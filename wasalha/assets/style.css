@@ -631,3 +631,17 @@ html,body{max-width:100%;overflow-x:hidden}
   .catbar-in::after{content:"";flex:0 0 10px}
   .catbar-link{padding:7px 13px;font-size:.84rem}
 }
+
+/* ---------- home sections: horizontal product rows ---------- */
+.hrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hrow::-webkit-scrollbar{display:none}
+.hrow .card{flex:0 0 232px;scroll-snap-align:start}
+@media (max-width:720px){
+  .hrow{gap:10px;margin-inline:-12px;padding-inline:12px}
+  .hrow .card{flex:0 0 168px}
+  .hrow .card h3{font-size:.82rem}
+  .hrow .card .price{font-size:1rem}
+  .hrow .card .btn{padding:7px 10px;font-size:.76rem}
+  .hrow .card .add-btn{height:38px;padding:0 10px}
+  .hrow .card .add-btn::after{content:""}
+}
