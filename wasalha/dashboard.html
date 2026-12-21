@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة وصلها</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--green:#0E7C66;--green-700:#0A5D4D;--gold:#C8A24A;--ink:#122B24;--muted:#6B7F77;--line:#E1EAE6;--bg:#F6F9F7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+header.top b{color:var(--green);font-size:1.05rem}
+header.top .sp{flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0}
+.tabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:1.3rem;margin:18px 0 6px}
+h2{font-size:1.05rem;margin:0 0 12px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;font-weight:600}
+button.primary:disabled{opacity:.6;cursor:default}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:.8rem}
+tr:hover td{background:#FAFCFB}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;background:#EFF5F2;color:var(--green-700)}
+.pill.new{background:#FBF3DF;color:#8A6A1F}
+.pill.shipped{background:#E8F1FB;color:#1D5C9E}
+.pill.delivered{background:#E9F7EF;color:#1C7C4A}
+.pill.cancelled,.pill.returned{background:#FBEAEA;color:#A33}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:1.4rem;color:var(--green)}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:140px}
+.msg{padding:10px 12px;border-radius:10px;font-size:.85rem;margin-top:10px;display:none}
+.msg.ok{display:block;background:#E9F7EF;color:#1C7C4A}
+.msg.bad{display:block;background:#FBEAEA;color:#A33}
+.hide{display:none!important}
+.muted{color:var(--muted);font-size:.85rem}
+dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
+dialog::backdrop{background:rgba(9,38,31,.5)}
+.audit{font-size:.82rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <b>وصلها · لوحة التحكم</b><span class="sp"></span>
+  <span id="who" class="muted"></span>
+  <button class="ghost hide" id="logout">خروج</button>
+</div></header>
+
+<main class="wrap">
+  <!-- first run / login -->
+  <section id="auth">
+    <h1 id="authTitle">تسجيل الدخول</h1>
+    <p class="muted" id="authSub">دخول فريق المتجر فقط.</p>
+    <div class="card" style="max-width:460px">
+      <div id="setupFields" class="hide">
+        <label for="a-name">الاسم</label><input id="a-name" autocomplete="name">
+      </div>
+      <label for="a-email">البريد الإلكتروني</label><input id="a-email" type="email" autocomplete="username" dir="ltr">
+      <label for="a-pass">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password" dir="ltr">
+      <div style="margin-top:16px"><button class="primary" id="authBtn">دخول</button></div>
+      <div class="msg" id="authMsg"></div>
+    </div>
+  </section>
+
+  <!-- app -->
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs">
+      <button data-tab="orders" class="on">الأوردرات</button>
+      <button data-tab="settings">إعدادات التتبع</button>
+      <button data-tab="users">المستخدمون</button>
+      <button data-tab="audit">سجل التغييرات</button>
+    </div>
+
+    <div id="tab-orders">
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <div class="row">
+          <div><label>بحث (رقم/جوال/اسم)</label><input id="f-q" placeholder="WSH-123456 أو 05…"></div>
+          <div><label>الحالة</label><select id="f-status">
+            <option value="">كل الحالات</option><option value="new">جديد</option><option value="confirmed">مؤكد</option>
+            <option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option>
+            <option value="cancelled">ملغي</option><option value="returned">مرتجع</option>
+          </select></div>
+          <div style="flex:0 0 auto"><button class="primary" id="f-go">تحديث</button></div>
+        </div>
+      </div>
+      <div class="card"><table><thead><tr>
+        <th>الطلب</th><th>العميل</th><th>الجوال</th><th>المدينة</th><th>الإجمالي</th><th>الحالة</th><th></th>
+      </tr></thead><tbody id="orders"></tbody></table>
+        <p class="muted" id="ordersEmpty">ما فيه أوردرات بالفلتر ده.</p>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="hide">
+      <div class="card" style="max-width:640px">
+        <h2>إعدادات التتبع</h2>
+        <p class="muted">المعرّفات هنا غير سرية. التوكنات (Meta CAPI / TikTok Events / GA4 secret) تتخزن كـsecrets على الـWorker ومش بتظهر في الواجهة.</p>
+        <label>Meta Pixel ID</label><input id="s-meta" dir="ltr">
+        <label>TikTok Pixel ID</label><input id="s-tiktok" dir="ltr">
+        <label>GA4 Measurement ID</label><input id="s-ga4" dir="ltr" placeholder="G-XXXXXXX">
+        <label>GTM Container ID</label><input id="s-gtm" dir="ltr" placeholder="GTM-XXXXXX">
+        <label>تفعيل التتبع server-side</label>
+        <select id="s-enabled"><option value="0">متوقف</option><option value="1">مفعّل</option></select>
+        <div style="margin-top:16px"><button class="primary" id="s-save">حفظ</button></div>
+        <div class="msg" id="s-msg"></div>
+        <p class="muted" id="s-secrets" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <div id="tab-users" class="hide">
+      <div class="card">
+        <h2>المستخدمون</h2>
+        <table><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="users"></tbody></table>
+      </div>
+      <div class="card" style="max-width:520px">
+        <h2>إضافة مستخدم</h2>
+        <label>الاسم</label><input id="u-name">
+        <label>البريد</label><input id="u-email" dir="ltr">
+        <label>كلمة مرور مؤقتة</label><input id="u-pass" type="password" dir="ltr">
+        <label>الدور</label><select id="u-role">
+          <option value="viewer">مشاهد</option><option value="orders">موظف أوردرات</option>
+          <option value="manager">مدير</option><option value="owner">مالك</option>
+        </select>
+        <div style="margin-top:14px"><button class="primary" id="u-add">إضافة</button></div>
+        <div class="msg" id="u-msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-audit" class="hide">
+      <div class="card"><h2>سجل التغييرات</h2><table><thead><tr>
+        <th>الوقت</th><th>الفاعل</th><th>الإجراء</th><th>الهدف</th><th>قبل → بعد</th>
+      </tr></thead><tbody id="audit"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="orderDlg">
+  <h2 id="d-title">تعديل الطلب</h2>
+  <div id="d-body" class="muted"></div>
+  <label>الحالة</label><select id="d-status">
+    <option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="shipped">تم الشحن</option>
+    <option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option><option value="returned">مرتجع</option>
+  </select>
+  <label>ملاحظة</label><textarea id="d-note" rows="2"></textarea>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="d-save">حفظ</button>
+    <button class="ghost" id="d-close">إلغاء</button>
+  </div>
+  <div class="msg" id="d-msg"></div>
+</dialog>
+
+<script>
+(function () {
+  var API = "https://wasalha-api.awn-chat-eg.workers.dev";
+  var TOKEN = localStorage.getItem("wasalha_staff_token") || "";
+  var USER = JSON.parse(localStorage.getItem("wasalha_staff_user") || "null");
+  var ROLE = { viewer: 1, orders: 2, manager: 3, owner: 4 };
+  function $(s) { return document.querySelector(s); }
+  function can(min) { return USER && ROLE[USER.role] >= ROLE[min]; }
+  function msg(el, text, ok) { var e = $(el); e.textContent = text; e.className = "msg " + (ok ? "ok" : "bad"); }
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "content-type": "application/json" }, opts.headers || {});
+    if (TOKEN) opts.headers.authorization = "Bearer " + TOKEN;
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+        return j;
+      });
+    });
+  }
+
+  /* ---------- auth ---------- */
+  function showAuth(setup) {
+    $("#auth").classList.remove("hide");
+    $("#app").classList.add("hide");
+    $("#setupFields").classList.toggle("hide", !setup);
+    $("#authTitle").textContent = setup ? "إنشاء حساب المالك" : "تسجيل الدخول";
+    $("#authSub").textContent = setup ? "أول مرة: اعمل حساب المالك (١٠ أحرف على الأقل لكلمة المرور)." : "دخول فريق المتجر فقط.";
+    $("#authBtn").textContent = setup ? "إنشاء ودخول" : "دخول";
+    $("#authBtn").dataset.setup = setup ? "1" : "";
+  }
+  $("#authBtn").addEventListener("click", function () {
+    var setup = !!this.dataset.setup;
+    var body = { email: $("#a-email").value.trim(), password: $("#a-pass").value };
+    if (setup) body.name = $("#a-name").value.trim();
+    this.disabled = true;
+    api(setup ? "/api/setup/owner" : "/api/auth/login", { method: "POST", body: JSON.stringify(body) })
+      .then(function (j) {
+        TOKEN = j.token; USER = j.user;
+        localStorage.setItem("wasalha_staff_token", TOKEN);
+        localStorage.setItem("wasalha_staff_user", JSON.stringify(USER));
+        boot();
+      })
+      .catch(function (e) { msg("#authMsg", e.message === "setup already done" ? "الحساب موجود بالفعل — سجّل الدخول." : e.message, false); })
+      .then(function () { $("#authBtn").disabled = false; });
+  });
+  $("#logout").addEventListener("click", function () {
+    api("/api/auth/logout", { method: "POST" }).catch(function () {});
+    localStorage.removeItem("wasalha_staff_token"); localStorage.removeItem("wasalha_staff_user");
+    TOKEN = ""; USER = null; showAuth(false);
+  });
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      ["orders", "settings", "users", "audit"].forEach(function (t) {
+        $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab);
+      });
+      if (b.dataset.tab === "settings") loadSettings();
+      if (b.dataset.tab === "users") loadUsers();
+      if (b.dataset.tab === "audit") loadAudit();
+    });
+  });
+
+  /* ---------- orders ---------- */
+  var STATUS_AR = { new: "جديد", confirmed: "مؤكد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي", returned: "مرتجع" };
+  function loadOrders() {
+    var q = $("#f-q").value.trim(), st = $("#f-status").value;
+    api("/api/admin/orders?q=" + encodeURIComponent(q) + "&status=" + encodeURIComponent(st))
+      .then(function (j) {
+        $("#orders").innerHTML = j.orders.map(function (o) {
+          return "<tr><td><b dir='ltr'>" + o.id + "</b><div class='muted'>" + (o.created_at || "").slice(0, 16) + "</div></td>" +
+            "<td>" + o.name + "</td><td dir='ltr'>" + o.phone + "</td><td>" + (o.city || "-") + "</td>" +
+            "<td>" + Math.round(o.total) + " ريال</td>" +
+            "<td><span class='pill " + o.status + "'>" + (STATUS_AR[o.status] || o.status) + "</span></td>" +
+            "<td>" + (can("orders") ? "<button class='ghost' data-open='" + o.id + "'>تعديل</button>" : "") + "</td></tr>";
+        }).join("");
+        $("#ordersEmpty").style.display = j.orders.length ? "none" : "block";
+        document.querySelectorAll("[data-open]").forEach(function (b) {
+          b.addEventListener("click", function () { openOrder(b.dataset.open, j.orders); });
+        });
+      })
+      .catch(function (e) { if (/unauthorized/.test(e.message)) { showAuth(false); } });
+  }
+  function loadStats() {
+    api("/api/admin/stats").then(function (j) {
+      var map = {}; (j.by_status || []).forEach(function (r) { map[r.status] = r; });
+      var total = (j.by_status || []).reduce(function (a, r) { return a + r.n; }, 0);
+      $("#kpis").innerHTML =
+        "<div class='kpi'><b>" + total + "</b><span>إجمالي الأوردرات</span></div>" +
+        "<div class='kpi'><b>" + ((map.new && map.new.n) || 0) + "</b><span>جديدة محتاجة تأكيد</span></div>" +
+        "<div class='kpi'><b>" + ((map.shipped && map.shipped.n) || 0) + "</b><span>تم شحنها</span></div>" +
+        "<div class='kpi'><b>" + Math.round(j.today.revenue || 0) + "</b><span>مبيعات اليوم (ريال)</span></div>";
+    }).catch(function () {});
+  }
+  function openOrder(id, list) {
+    var o = (list || []).filter(function (x) { return x.id === id; })[0] || {};
+    $("#d-title").textContent = "الطلب " + id;
+    $("#d-body").innerHTML = "<div><b>" + (o.name || "") + "</b> · <span dir='ltr'>" + (o.phone || "") + "</span></div>" +
+      "<div>" + (o.address || "") + "</div><div>الإجمالي: " + Math.round(o.total || 0) + " ريال · الشحن: " + (o.shipping || 0) + " · خصم: " + (o.discount || 0) + "</div>";
+    $("#d-status").value = o.status || "new";
+    $("#d-note").value = o.note || "";
+    $("#d-save").dataset.id = id;
+    $("#orderDlg").showModal();
+  }
+  $("#d-close").addEventListener("click", function () { $("#orderDlg").close(); });
+  $("#d-save").addEventListener("click", function () {
+    var id = this.dataset.id;
+    api("/api/admin/orders/" + id, { method: "PATCH", body: JSON.stringify({ status: $("#d-status").value, note: $("#d-note").value }) })
+      .then(function () { $("#orderDlg").close(); loadOrders(); loadStats(); })
+      .catch(function (e) { msg("#d-msg", e.message, false); });
+  });
+  $("#f-go").addEventListener("click", loadOrders);
+  $("#f-status").addEventListener("change", loadOrders);
+
+  /* ---------- settings ---------- */
+  function loadSettings() {
+    api("/api/admin/settings").then(function (j) {
+      var s = j.settings || {};
+      $("#s-meta").value = s.meta_pixel_id || "";
+      $("#s-tiktok").value = s.tiktok_pixel_id || "";
+      $("#s-ga4").value = s.ga4_id || "";
+      $("#s-gtm").value = s.gtm_id || "";
+      $("#s-enabled").value = s.tracking_enabled || "0";
+      var k = j.secrets || {};
+      $("#s-secrets").textContent = "التوكنات على الـWorker: Meta CAPI " + (k.meta_capi_token ? "✓" : "—") +
+        " · TikTok Events " + (k.tiktok_events_token ? "✓" : "—") + " · GA4 secret " + (k.ga4_api_secret ? "✓" : "—");
+    }).catch(function (e) { msg("#s-msg", e.message, false); });
+  }
+  $("#s-save").addEventListener("click", function () {
+    api("/api/admin/settings", { method: "PUT", body: JSON.stringify({
+      meta_pixel_id: $("#s-meta").value.trim(), tiktok_pixel_id: $("#s-tiktok").value.trim(),
+      ga4_id: $("#s-ga4").value.trim(), gtm_id: $("#s-gtm").value.trim(), tracking_enabled: $("#s-enabled").value
+    }) }).then(function () { msg("#s-msg", "اتحفظت الإعدادات.", true); })
+      .catch(function (e) { msg("#s-msg", e.message, false); });
+  });
+
+  /* ---------- users ---------- */
+  function loadUsers() {
+    api("/api/admin/users").then(function (j) {
+      $("#users").innerHTML = j.users.map(function (u) {
+        return "<tr><td>" + (u.name || "-") + "</td><td dir='ltr'>" + u.email + "</td>" +
+          "<td>" + ({ owner: "مالك", manager: "مدير", orders: "موظف أوردرات", viewer: "مشاهد" }[u.role] || u.role) + "</td>" +
+          "<td>" + (u.status === "active" ? "نشط" : "موقوف") + "</td>" +
+          "<td>" + (can("owner") ? "<button class='ghost' data-role='" + u.id + "'>تغيير الدور</button>" : "") + "</td></tr>";
+      }).join("");
+      document.querySelectorAll("[data-role]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var role = prompt("الدور الجديد: viewer / orders / manager / owner", "orders");
+          if (!role) return;
+          api("/api/admin/users/" + b.dataset.role, { method: "PATCH", body: JSON.stringify({ role: role.trim() }) })
+            .then(loadUsers).catch(function (e) { msg("#u-msg", e.message, false); });
+        });
+      });
+    }).catch(function (e) { msg("#u-msg", e.message, false); });
+  }
+  $("#u-add").addEventListener("click", function () {
+    api("/api/admin/users", { method: "POST", body: JSON.stringify({
+      name: $("#u-name").value.trim(), email: $("#u-email").value.trim(),
+      password: $("#u-pass").value, role: $("#u-role").value
+    }) }).then(function () { msg("#u-msg", "اتضاف المستخدم.", true); $("#u-pass").value = ""; loadUsers(); })
+      .catch(function (e) { msg("#u-msg", e.message, false); });
+  });
+
+  /* ---------- audit ---------- */
+  function loadAudit() {
+    api("/api/admin/audit?limit=100").then(function (j) {
+      $("#audit").innerHTML = j.entries.map(function (e) {
+        return "<tr><td class='audit'>" + (e.created_at || "").slice(0, 16) + "</td><td>" + (e.actor_label || "-") + "</td>" +
+          "<td dir='ltr'>" + e.action + "</td><td dir='ltr'>" + (e.target || "-") + "</td>" +
+          "<td class='audit' dir='ltr'>" + ((e.before || "") + " → " + (e.after || "")).slice(0, 60) + "</td></tr>";
+      }).join("");
+    }).catch(function () {});
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    $("#auth").classList.add("hide");
+    $("#app").classList.remove("hide");
+    $("#who").textContent = USER ? (USER.name || USER.email) + " · " + USER.role : "";
+    $("#logout").classList.remove("hide");
+    if (!can("manager")) { document.querySelector('[data-tab="settings"]').classList.add("hide"); document.querySelector('[data-tab="audit"]').classList.add("hide"); }
+    if (!can("manager")) { document.querySelector('[data-tab="users"]').classList.add("hide"); }
+    loadOrders(); loadStats();
+  }
+  if (TOKEN && USER) {
+    api("/api/auth/me").then(function (j) { USER = j.user; boot(); })
+      .catch(function () { showAuth(false); });
+  } else {
+    api("/api/admin/stats").then(function () { showAuth(false); })
+      .catch(function (e) { showAuth(/unauthorized/.test(e.message)); });
+  }
+})();
+</script>
+</body>
+</html>
