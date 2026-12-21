@@ -932,8 +932,8 @@ def hero_slider():
 
     def prod_slide(sku, base, title, sub):
         p = pick(sku)
-        return {'desk': base + '-1600x600.webp', 'desk2': base + '-1600x600@2x.webp',
-                'mob': base + '-900x1200.webp', 'mob2': base + '-900x1200@2x.webp',
+        return {'desk': 'assets/banners/' + base + '-1600x600.webp', 'desk2': 'assets/banners/' + base + '-1600x600@2x.webp',
+                'mob': 'assets/banners/' + base + '-900x1200.webp', 'mob2': 'assets/banners/' + base + '-900x1200@2x.webp',
                 'title': title, 'sub': sub,
                 'price': (p['price'] if p else None),
                 'href': ('p/' + p['slug2'] + '.html' if p else '#products'), 'cta': 'اطلب الآن'}
@@ -947,18 +947,30 @@ def hero_slider():
                    'تنفع للبيت والمكتب والسيارة — برؤوس متعددة.'),
         prod_slide('KSA4432', 'fryer-KSA4432', 'قلاية هوائية بشاشة لمس',
                    'اطبخ بدون زيت وبتحكم لمس كامل — بحجم يناسب مطبخك.'),
-        {'desk': 'feature-free-shipping@1x.webp', 'desk2': 'feature-free-shipping@2x.webp',
-         'mob': 'feature-free-shipping@1x.webp', 'mob2': 'feature-free-shipping@2x.webp',
+        {'desk': 'assets/banners/feature-free-shipping@1x.webp', 'desk2': 'assets/banners/feature-free-shipping@2x.webp',
+         'mob': 'assets/banners/feature-free-shipping@1x.webp', 'mob2': 'assets/banners/feature-free-shipping@2x.webp',
          'title': 'شحن مجاني من ١٤٩ ريال',
          'sub': 'الشحن ١٩ ريال على الطلبات الأقل، وتوصيل ٢–٥ أيام عمل لكل مدن المملكة.',
          'price': None, 'href': 'index.html#products', 'cta': 'تسوّق الآن'},
     ]
+    # ٥ شرائح كلها منتجات حقيقية بصورها (مفيش رسوم)
+    _sl = [s for s in slides if s.get('href', '').startswith('p/')]
+    for _p in live:
+        if len(_sl) >= 5:
+            break
+        if any(s.get('href') == 'p/' + _p['slug2'] + '.html' for s in _sl):
+            continue
+        _im = img_url(_p)
+        _sl.append({'desk': _im, 'desk2': _im, 'mob': _im, 'mob2': _im,
+                    'title': _p['name'], 'sub': _p.get('sub') or '',
+                    'price': _p.get('price'), 'href': 'p/' + _p['slug2'] + '.html', 'cta': 'اطلب الآن'})
+    slides = _sl[:5]
     out = ['<section class="hero-slider" data-slider aria-label="عروض ومميزات وصلها"><div class="slides">']
     for i, sl in enumerate(slides):
         eager = ' loading="eager" fetchpriority="high"' if i == 0 else ' loading="lazy"'
         pic = ('<picture>'
-               '<source media="(max-width:767px)" srcset="assets/banners/' + sl['mob'] + ' 1x, assets/banners/' + sl['mob2'] + ' 2x">'
-               '<img src="assets/banners/' + sl['desk'] + '" srcset="assets/banners/' + sl['desk'] + ' 1x, assets/banners/' + sl['desk2'] + ' 2x"'
+               '<source media="(max-width:767px)" srcset="' + sl['mob'] + ' 1x, ' + sl['mob2'] + ' 2x">'
+               '<img src="' + sl['desk'] + '" srcset="' + sl['desk'] + ' 1x, ' + sl['desk2'] + ' 2x"'
                ' width="1600" height="600" alt="' + e(sl['title']) + '"' + eager + '></picture>')
         price = ('<span class="slide-price">' + f"{sl['price']:.0f}" + ' <small>ريال</small></span>') if sl.get('price') else ''
         out.append('<article class="slide slide-img">' + pic +
