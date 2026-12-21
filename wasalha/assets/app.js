@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var ORDER_URL = "https://agency-backend.awn-chat-eg.workers.dev/api/agency/chat-order";
+  var ORDER_URL = "https://wasalha-api.awn-chat-eg.workers.dev/api/order";
   var TRACK_URL = (window.WASALHA_TRACK_URL || "");
   var CURRENCY = "SAR";
   var FREE_AT = 149, SHIP = 19;
@@ -305,19 +305,19 @@
       var bump = form.elements.bump, bumpOn = bump && bump.checked;
       var addr = form.elements.address.value.trim();
       var eventId = newEventId();
+      var items = [{ sku: sku, name: name, qty: q, price: price }];
+      if (bumpOn) items.push({ sku: bump.dataset.bumpSku, name: bump.dataset.bumpName, qty: 1, price: +bump.dataset.bumpPrice, kind: "bump" });
       var payload = {
         name: form.elements.name.value.trim(),
         phone: normPhone(form.elements.phone.value),
-        email: "",
-        activity: "طلب وصلها — " + sku + " " + name,
-        interest: sku,
-        addons: ["الكمية: " + q, "الكوبون: " + (t.chk.code || "بدون"), "الإجمالي: " + fmt(t.grand) + " ريال"]
-          .concat(bumpOn ? ["إضافة: " + bump.dataset.bumpName + " × 1"] : []),
-        special_requests: "المدينة: " + cityOf(addr) + " | العنوان: " + addr +
-          " | المنتج: " + name + " | السعر: " + fmt(price) + " ريال" +
-          (bumpOn ? " | إضافة: " + bump.dataset.bumpSku : ""),
+        city: cityOf(addr),
+        address: addr,
+        items: items,
+        discount: t.bdisc + t.cdisc,
+        shipping: t.ship,
+        coupon: t.chk.code || "",
         source: "wasalha-store",
-        sku: sku, qty: q, value: t.grand, currency: CURRENCY, event_id: eventId
+        event_id: eventId
       };
       submitOrder(form, payload, {
         sku: sku, name: name, qty: q, total: t.grand, coupon: t.chk.code || ""
@@ -380,17 +380,19 @@
         if (!t.chk.ok) { toast("الكوبون غير صالح"); return; }
         var addr = cForm.elements.address.value.trim();
         var eventId = newEventId();
+        var citems = c.map(function (i) { return { sku: i.sku, name: i.name, qty: i.qty, price: i.price }; });
+        if (bumpOn) citems.push({ sku: bump.dataset.bumpSku, name: bump.dataset.bumpName, qty: 1, price: +bump.dataset.bumpPrice, kind: "bump" });
         var payload = {
           name: cForm.elements.name.value.trim(),
           phone: normPhone(cForm.elements.phone.value),
-          email: "",
-          activity: "طلب وصلها (سلة) — " + c.map(function (i) { return i.sku; }).join(", "),
-          interest: c.map(function (i) { return i.sku; }).join(","),
-          addons: c.map(function (i) { return i.name + " × " + i.qty; }).concat(bumpOn ? ["إضافة: " + bump.dataset.bumpName] : []),
-          special_requests: "المدينة: " + cityOf(addr) + " | العنوان: " + addr + " | الكوبون: " + (t.chk.code || "بدون"),
+          city: cityOf(addr),
+          address: addr,
+          items: citems,
+          discount: t.bdisc + t.cdisc,
+          shipping: t.ship,
+          coupon: t.chk.code || "",
           source: "wasalha-cart",
-          value: t.grand, currency: CURRENCY, event_id: eventId,
-          items: c.map(function (i) { return { sku: i.sku, qty: i.qty, price: i.price }; })
+          event_id: eventId
         };
         submitOrder(cForm, payload, {
           sku: c.map(function (i) { return i.sku; }).join(","),
