@@ -173,11 +173,8 @@ def img_url(p, depth=0):
 
 
 def discount(p):
-    # only a real, higher previous price counts as a discount anchor
-    if not p.get('old_before') or not p['price'] or p['old_before'] <= p['price']:
-        return 0
-    d = round((1 - p['price'] / p['old_before']) * 100)
-    return d if d >= 5 else 0
+    # the store has no real price history yet, so no compare-at price and no discount badge
+    return 0
 
 
 ICONS = {
