@@ -1482,6 +1482,51 @@ def build_category(name, slug):
 
 
 # ================================================================ extras
+
+# ================================================================ accounts
+AUTH_PAGES = {
+ 'register.html': ("إنشاء حساب | وصلها", "أنشئ حسابك في وصلها — تابع طلبك واحفظ عنوانك.", '''
+<div class="wrap"><div class="auth-card">
+<h1>إنشاء حساب</h1>
+<p class="muted">حسابك يحفظ عنوانك وطلباتك، والشراء كضيف يبقى شغال زي ما هو.</p>
+<form data-register-form novalidate>
+<div class="field"><label for="r-name">الاسم</label><input id="r-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"></div>
+<div class="field"><label for="r-phone">رقم الجوال</label><input id="r-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
+<div class="field"><label for="r-pass">كلمة المرور</label><input id="r-pass" name="password" type="password" autocomplete="new-password" placeholder="٦ أحرف على الأقل"></div>
+<button type="submit" class="btn block">إنشاء الحساب</button>
+<div class="form-msg" role="status"></div>
+</form>
+<p class="auth-alt">عندك حساب؟ <a href="login.html">تسجيل الدخول</a></p>
+</div></div>'''),
+ 'login.html': ("تسجيل الدخول | وصلها", "ادخل على حسابك في وصلها وتابع طلباتك.", '''
+<div class="wrap"><div class="auth-card">
+<h1>تسجيل الدخول</h1>
+<form data-login-form novalidate>
+<div class="field"><label for="l-phone">رقم الجوال</label><input id="l-phone" name="phone" inputmode="tel" autocomplete="username" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
+<div class="field"><label for="l-pass">كلمة المرور</label><input id="l-pass" name="password" type="password" autocomplete="current-password"></div>
+<button type="submit" class="btn block">دخول</button>
+<div class="form-msg" role="status"></div>
+</form>
+<p class="auth-alt">ما عندك حساب؟ <a href="register.html">أنشئ حساب</a> · <a href="track.html">تتبع طلب بدون حساب</a></p>
+</div></div>'''),
+ 'account.html': ("حسابي | وصلها", "بياناتك وطلباتك وعناوينك في وصلها.", '''
+<div class="wrap"><div class="auth-card">
+<h1>حسابي</h1>
+<div data-account><div data-acc-body class="acc-body"><p class="muted">جارٍ التحميل…</p></div>
+<div class="acc-links"><a class="btn ghost" href="track.html">طلباتي وتتبعها</a>
+<button type="button" class="btn ghost" data-logout>تسجيل خروج</button></div></div>
+</div></div>'''),
+}
+
+
+def build_auth():
+    for fn, (title, desc, body) in AUTH_PAGES.items():
+        out = head(title, desc, fn, 0)
+        out += header(0, '') + '<main>' + body + '</main>' + footer(0)
+        out = out.replace('</body>', '<script src="assets/auth.js" defer></script></body>')
+        open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(out)
+
+
 def build_thanks():
     body = '''
 <div class="wrap"><div class="thanks">
@@ -1541,6 +1586,7 @@ def main():
     build_cart()
     build_track()
     build_thanks()
+    build_auth()
     for name in POLICY:
         if name == 'contact.html':
             build_contact()
