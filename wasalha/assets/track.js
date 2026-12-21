@@ -11,11 +11,11 @@
   function when(v) {
     var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v || ""));
     if (!m) return String(v || "");
-    return (+m[3]) + " " + MON[(+m[2]) - 1] + " " + m[1] + "، " + m[4] + ":" + m[5];
+    return '<span class="tu-date">' + (+m[3]) + " " + MON[(+m[2]) - 1] + " " + m[1] + '</span><span class="tu-time" dir="ltr">' + m[4] + ":" + m[5] + "</span>";
   }
   function render(d) {
     var rows = (d.updates || []).map(function (u) {
-      return '<li><span class="tu-t">' + esc(u.text) + '</span><span class="tu-d">' + esc(when(u.at)) + "</span></li>";
+      return '<li><span class="tu-t">' + esc(u.text) + '</span><span class="tu-d">' + when(u.at) + "</span></li>";
     }).join("");
     out.innerHTML = '<div class="track-card">' +
       '<div class="tc-top"><span class="tc-code">' + esc(d.code) + '</span><span class="tc-status' + (d.status === "delivered" ? " ok" : "") + '">' + esc(d.status_ar || d.status) + "</span></div>" +

@@ -61,9 +61,23 @@
     if (!tok()) { location.href = "login.html"; return; }
     api("/api/account/me").then(function (r) {
       if (!r.ok) { setTok(""); location.href = "login.html"; return; }
-      var u = r.body || {};
-      out.innerHTML = '<div class="acc-row"><b>الاسم</b><span>' + (u.name || "—") + '</span></div>' +
-        '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + (u.phone || "—") + '</span></div>';
+      var b = r.body || {}, user = b.user || b, orders = b.orders || [], addrs = b.addresses || [];
+      var ST = { new: "جديد", confirmed: "تم التأكيد", shipped: "تم الشحن", delivered: "تم التوصيل", cancelled: "ملغي", returned: "مرتجع" };
+      var ordersHtml = orders.length ? orders.map(function (o) {
+        return '<a class="ord-row" href="track.html?code=' + encodeURIComponent(o.id) + '"><span class="ord-id" dir="ltr">' + o.id + '</span>' +
+          '<span class="ord-meta">' + String(o.created_at || "").slice(0, 10) + ' · ' + Math.round(o.total) + ' ريال</span>' +
+          '<span class="ord-st">' + (ST[o.status] || o.status) + '</span></a>';
+      }).join("") : '<p class="muted">ما عندك طلبات بعد. <a href="index.html">ابدأ التسوق</a></p>';
+      var addrHtml = addrs.length ? addrs.map(function (a) {
+        return '<div class="acc-row"><b>' + (a.label || "العنوان") + '</b><span>' + [a.city, a.district, a.address].filter(Boolean).join(" — ") + '</span></div>';
+      }).join("") : '<p class="muted">ما فيه عنوان محفوظ. تقدر تحفظه وقت الطلب.</p>';
+      out.innerHTML =
+        '<h3 class="acc-h">بياناتي</h3>' +
+        '<div class="acc-row"><b>الاسم</b><span>' + (user.name || "—") + '</span></div>' +
+        '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + (user.phone || "—") + '</span></div>' +
+        (user.email ? '<div class="acc-row"><b>الإيميل</b><span dir="ltr">' + user.email + '</span></div>' : '') +
+        '<h3 class="acc-h">عنواني</h3>' + addrHtml +
+        '<h3 class="acc-h">طلباتي</h3>' + ordersHtml;
     }).catch(function () { out.innerHTML = '<p class="muted">تعذر تحميل بيانات الحساب.</p>'; });
   }
 })();
