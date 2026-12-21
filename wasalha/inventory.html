@@ -46,7 +46,7 @@ fetch('data/inventory.json?v=' + Date.now()).then(function (r) { return r.json()
   document.getElementById('rows').innerHTML = rows.map(function (x) {
     return '<tr><td>' + x.date + '</td><td>' + x.total + '</td><td>' + x.in_stock + '</td><td>' + x.out_of_stock +
            '</td><td>' + x.new + '</td><td>' + x.removed + '</td><td>' + x.repriced + '</td></tr>';
-  }).join('') || '<tr><td colspan="7">لسه مفيش لقطات محفوظة.</td></tr>';
+  }).join('') || '<tr><td colspan="7">بعد مفيش لقطات محفوظة.</td></tr>';
 }).catch(function () {
   document.getElementById('alerts').innerHTML = '<div class="alert">تعذر تحميل بيانات الجرد.</div>';
 });

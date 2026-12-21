@@ -1383,6 +1383,7 @@ except Exception as _e:
 try:
     _cf2 = json.load(open(os.path.join(ROOT, 'copy_fixes.json'), encoding='utf-8'))
     _pairs = [(_a, _b) for _a, _b in (_cf2.get('texts') or []) if _a and _b]
+    _dial = [(_a, _b) for _a, _b in (_cf2.get('dialect') or []) if _a and _b]
     _files = 0
     _hits = 0
     for _root, _dirs, _fs in os.walk(OUT):
@@ -1395,6 +1396,10 @@ try:
             _txt = open(_fp, encoding='utf-8').read()
             _orig = _txt
             for _a, _b in _pairs:
+                if _a in _txt:
+                    _hits += _txt.count(_a)
+                    _txt = _txt.replace(_a, _b)
+            for _a, _b in _dial:
                 if _a in _txt:
                     _hits += _txt.count(_a)
                     _txt = _txt.replace(_a, _b)
