@@ -448,7 +448,9 @@ DROP_BRAND = {'ksa4543', 'ksa4541', 'ksa4450', 'kd0001', 'ksa4455', 'ksa4462', '
               # ماركات حقيقية ظاهرة في اسم المنتج نفسه
               'ksa4187', 'ksa4322', 'kd0041', 'ksa4131', 'ksa4125', 'ksa4474', 'ksa-596', 'ksa-593',
               # ماركات ظاهرة في الصورة نفسها
-              'ver03', 'ksa-246', 'ksa-299'}
+              'ver03', 'ksa-246', 'ksa-299',
+              # ماركات على المنتج/العلبة
+              'ksa-013', 'ksa4004', 'ksa4114', 'ksa4121'}
 for p in products:
     if p['key'] in DROP_IMG:
         p['decision'], p['reason'] = 'REVIEW', 'image_model'
