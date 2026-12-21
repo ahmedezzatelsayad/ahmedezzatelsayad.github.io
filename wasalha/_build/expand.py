@@ -11,7 +11,7 @@ OUTJSON = '/workspace/site-repo/wasalha/_build/extra.json'
 AD, SHIP, RET = 11.0, 30.0, 10.0
 FLOOR_A = (10 + SHIP + AD + RET * 0.25) / 0.75      # net 10 at 25% returns
 TARGET_A = (20 + SHIP + AD + RET * 0.15) / 0.85     # net 20 at 15% returns
-FLOOR_B = (5 + SHIP + AD + RET * 0.15) / 0.85       # net 5 at 15% returns
+FLOOR_B = (5 + SHIP + 0 + RET * 0.25) / 0.75         # display tier: no ad cost
 
 CATMAP = {'عطور': 'عطور', 'ساعات': 'ساعات', 'إلكترونيات': 'إلكترونيات', 'سيارة': 'سيارة',
           'مطبوخ': 'مطبوخ', 'صحة وجمال': 'صحة وجمال', 'أطفال': 'أطفال', 'أدوات': 'أدوات'}
@@ -159,14 +159,14 @@ def main():
             continue
         b = bucket(p['cat'], p['title'])
         m = med.get(b, med['ALL'])
-        est = p['C'] * max(m, 1.30)
+        est = p['C'] * max(m, 1.35)
         base = p['C'] + FLOOR_B
-        if base > est * 1.35:
+        if base > est * 1.30:
             continue
         name = ar_name(p['title'], p['cat'])
         if not name:
             continue
-        pr = nice(max(base, est), est * 1.35)
+        pr = nice(max(base, est * 0.9), est * 1.30)
         if not pr:
             continue
         pool.append(dict(sku=p['sku'], tier='B', price=pr, comp=round(est), C=p['C'], title=p['title'],
@@ -174,7 +174,7 @@ def main():
     # balance: max 10 per category, prefer higher wholesale (better absolute margin)
     per = collections.Counter()
     for p in sorted(pool, key=lambda x: -x['C']):
-        if per[p['cat']] >= 22:
+        if per[p['cat']] >= 26:
             continue
         key = (p['name'], p['cat'])
         if key in used_titles:
