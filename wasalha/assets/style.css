@@ -585,3 +585,4 @@ html,body{max-width:100%;overflow-x:hidden}
   .chip{flex:none}
   .wrap{padding:0 12px}
 }
+.cart-count[hidden]{display:none!important}
