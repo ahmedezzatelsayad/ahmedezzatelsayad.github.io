@@ -145,9 +145,11 @@
   function revealShipNudge() {
     var n = $("[data-ship-nudge]");
     if (!n) return;
+    var t = cartSubtotal();
+    if (t <= 0) { n.hidden = true; n.classList.remove("on"); paintShipbar(0); return; }
     n.hidden = false;
     n.classList.add("on");
-    paintShipbar(cartSubtotal());
+    paintShipbar(t);
     paintRing(cartSubtotal());
     var a = $("[data-ship-nudge] a");
     if (a) a.focus({ preventScroll: true });
@@ -339,12 +341,12 @@
       var pct = Math.max(0, Math.min(100, Math.round(total / FREE_AT * 100)));
       var txt = $("[data-shipbar-text]", bar), fill = $("[data-shipbar-fill]", bar);
       if (txt) {
-        txt.innerHTML = left === 0
+        txt.innerHTML = (total > 0 && left === 0)
           ? 'توصيلك <b>مجاني</b> — وصلت للحد الأدنى ✓'
-          : 'فاضل لك <b>' + fmt(left) + '</b> ريال وتوصيلك <b>مجاني</b>';
+          : 'باقي لك <b>' + fmt(left) + '</b> ريال على التوصيل المجاني';
       }
       if (fill) fill.style.width = pct + "%";
-      bar.classList.toggle("done", left === 0);
+      bar.classList.toggle("done", total > 0 && left === 0);
     });
   }
 

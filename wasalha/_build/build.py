@@ -94,10 +94,10 @@ AR = {'1': '١', '2': '٢', '3': '٣', '4': '٤'}
 
 def ship_progress(total=0, depth=0):
     left = max(0, int(round(FREE_AT - total)))
-    if left == 0:
-        head = 'توصيلك <b>مجاني</b> — وصلت للحد الأدنى'
+    if total > 0 and left == 0:
+        head = 'توصيلك <b>مجاني</b> — وصلت للحد الأدنى ✓'
     else:
-        head = 'فاضل لك <b data-left>%d</b> ريال وتوصيلك <b>مجاني</b>' % left
+        head = 'باقي لك <b data-left>%d</b> ريال على التوصيل المجاني' % left
     pct = min(100, int(round(total / FREE_AT * 100))) if total else 0
     return ('<div class="shipbar" data-shipbar data-free-at="%d" data-total="%s">'
             '<div class="shipbar-top" data-shipbar-text>%s</div>'
@@ -212,12 +212,74 @@ for p in products:
     if p['key'] in NAME_FIX3:
         p['name'] = NAME_FIX3[p['key']]
 
+# ---- مراجعة إملائية + أسماء كانت كلمة واحدة (مصدرها عنوان المورد نفسه) ----
+NAME_FIX4 = {
+    # إملاء / همزات / شدّة
+    "ksa-247": "منصة تسخين كوب القهوة الكهربائية",
+    "ksa4555": "أسورة ستانلس مقاومة للماء",
+    "ksa-084": "مظلة للزجاج الأمامي للسيارة",
+    "ksa4018": "مطرقة متعددة الاستخدامات ١٦ في ١",
+    "ksa4122": "طقم ساعة ذكية بشاشة ٢.٢٩ بوصة وبطارية ٥٠٠ مللي أمبير",
+    "ksa-594": "طقم رجالي: ساعة ومسبحة وقلم",
+    "ksa-205": "فرشاة هواء ساخن ٥ في ١",
+    "ksa-270": "قطاعة خضار ٤ في ١",
+    # أسماء كانت كلمة واحدة — من عنوان المورد
+    "ksa4194": "مكيف جداري",
+    "ksa4471": "حبل نشر ملابس تلسكوبي",
+    "ksa-194": "فرشاة تدليك فروة الرأس",
+    "ksa-263": "مشط تمليس شعر لاسلكي",
+    "ksa4091": "تي في ستيك أندرويد 4K",
+    "ksa4427": "عصارة كهربائية",
+    "ksa4042": "إضاءة ليد للأبواب قطعتين",
+    "c1 2-4-1": "صندوق هدايا روز تونيك ١٠٠ مل", "c1-2-4-1": "صندوق هدايا روز تونيك ١٠٠ مل",
+    "ksa4009": "صندل رجالي جلد بدون رباط",
+    "ksa4037": "ماكينة تقشير فواكه محمولة",
+    "ksa023": "مروحة مكتبية ٣٦٠ درجة",
+    # تمييز الأسماء المكرّرة بمواصفة من بيانات المورد
+    "ksa-599": "سماعات بلوتوث M25",
+    "ksa4485": "سماعات بلوتوث TS8",
+    "ksa-077": "سماعات بلوتوث M10",
+    "ksa-096": "سبيكر قرآن بإضاءة قمر",
+    "ksa4429": "سبيكر بلوتوث صغير للخارج",
+    "ksa-221": "سبيكر بلوتوث صغير مع مايك",
+    "s-0239": "بروجكتر ليد محمول صغير",
+    "ksa-180": "جهاز رسم بالبروجكتر للأطفال",
+    "ksa4430": "كشاف ليزر تكتيكي",
+    "ksa4424": "كشاف طوارئ قابل للطي",
+    "ksa4416": "ماكينة حلاقة رأس لاسلكية",
+    "ksa4417": "ماكينة حلاقة ٣ في ١ بشفرة مغناطيسية",
+    "ksa-595": "ماكينة حلاقة نسائية",
+    "ksa4448": "ماكينة ملاكمة إلكترونية",
+    "mlh039f020201": "حقيبة ظهر جلد نسائية سوداء",
+    "mlh039f767601": "حقيبة ظهر جلد نسائية بني وبيج",
+    "ksa4119": "ساعة ذكية مع علبة هدايا",
+    "ksa4123": "ساعة ذكية بشاشة ٢.٢٩ بوصة",
+    "q2-8-6-6": "ساعة نسائية",
+    "ksa4126": "طقم ساعة رجالية مع علبة هدايا",
+    "ksa4124": "طقم ساعة رجالية",
+    "ksa-10008": "ساعة بسوار جلد أسود",
+    "0023-74": "محفظة رجالية جلد",
+    "0023-71": "محفظة رجالية جلد",
+    "0023-65": "محفظة رجالية جلد",
+    "i1-6-5-15": "حلق نسائي بتصميم بيلا فيستا",
+    "q1-7-2-13": "حلق نسائي بتصميم شو مي يور لاف",
+    "i1-6-5-7": "حلق نسائي بتصميم ماريا",
+    "mlh038f0244": "شنطة نسائية سوداء",
+    "mlh061f0211": "شنطة نسائية سوداء أنيقة",
+    "ksa-133": "ساعة ذكية مع سماعات لاسلكية ٢ في ١",
+    "ksa-271": "قطاعة خضار كهربائية ٤ في ١",
+    "ksa-270": "قطاعة خضار متعددة الاستخدام",
+    "ksa4168": "طقم ساعة وعطر فرانكل عساف",
+}
+
 # أسماء المنتجات من ملف تدقيق الكلام (مقترحة ومطابقة للموديل)
 try:
     _cf = json.load(open(os.path.join(ROOT, 'copy_fixes.json'), encoding='utf-8'))
     _nm = _cf.get('names') or {}
     for p in products:
         _cur = (p.get('name') or '').strip()
+        if p['key'] in NAME_FIX4:
+            continue
         if _cur in _nm:
             p['name'] = _nm[_cur]
 except Exception as _e:
@@ -430,6 +492,19 @@ NAME_FIX2 = {
 for p in products:
     if p['key'] in NAME_FIX2:
         p['name'] = NAME_FIX2[p['key']]
+
+# ---- مراجعة إملائية نهائية + أسماء كانت كلمة واحدة (تتعمل بعد كل خرائط الأسماء) ----
+_AR_DIG = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+for p in products:
+    if p['key'] in NAME_FIX4:
+        p['name'] = NAME_FIX4[p['key']]
+    _n = (p.get('name') or '')
+    _n = _n.replace('National Day', 'بشعار اليوم الوطني').replace('Crusher', '').replace(' — ', ': ')
+    for _a, _b in (('منصّة', 'منصة'), ('إسوارة', 'أسورة'), ('هامر ', 'مطرقة ')):
+        _n = _n.replace(_a, _b)
+    _n = re.sub(r'\s+', ' ', _n).strip()
+    p['name'] = re.sub(r'(?<![A-Za-z0-9])\d+(?![A-Za-z0-9])', lambda m: m.group(0).translate(_AR_DIG), _n)
+
 
 # supplier title and picture contradict each other -> not sellable until the model is confirmed
 DROP_IMG = {'fmly cntr 835', 'fmly-cntr-835', 'ksa4190', 'ksa4493'}
@@ -1033,7 +1108,17 @@ def build_home():
 # ================================================================ product
 def build_product(p):
     live_p = p['decision'] == 'SELL'
-    specs = [(k, v) for k, v in p['specs'] if k != 'السعر']
+    # صفوف المواصفات: من بيانات المورد، بدون تكرار وبدون صفوف بتتكرر في الإضافات
+    _drop = ('السعر', 'اسم المنتج', 'رمز المنتج', 'التصنيف', 'الفئة', 'البراند', 'الحالة', 'الشحن', 'الدفع')
+    specs, _seen_spec = [], set()
+    for _k, _v in p['specs']:
+        _k, _v = str(_k).strip(), str(_v).strip()
+        if not _k or not _v or _k in _drop or _v in ('None', 'null', '-'):
+            continue
+        if (_k, _v) in _seen_spec:
+            continue
+        _seen_spec.add((_k, _v))
+        specs.append((_k, _v))
     specs_html = ''.join(f'<tr><th>{e(k)}</th><td>{e(v)}</td></tr>' for k, v in specs)
     _sd = (STOCK.get(p.get('sku')) or {}) if isinstance(STOCK, dict) else {}
     _extra = []
@@ -1045,10 +1130,13 @@ def build_product(p):
             _extra.append((str(_o[0]), str(_o[1])))
         except Exception:
             pass
-    _extra.append(('الفئة', p['cat2']))
-    _extra.append(('البراند', 'بدون ماركة'))
+    _extra.append(('التصنيف', p['cat2']))
+    _extra.append(('الماركة', 'بدون ماركة'))
     _extra.append(('الحالة', 'جديد'))
+    _extra_vals = {str(v).strip() for _, v in specs}
     for _k, _v in _extra:
+        if not _v or str(_v).strip() in _extra_vals:
+            continue
         specs_html += '<tr><th>' + e(_k) + '</th><td>' + e(_v) + '</td></tr>'
     specs_html += '<tr><th>الشحن</th><td>١٩ ريال — مجاني على الطلبات من ١٤٩ ريال</td></tr><tr><th>الدفع</th><td>عند الاستلام</td></tr>'
     img = img_url(p, 1)
@@ -1198,7 +1286,10 @@ def build_product(p):
 </div>
 '''
     if live_p:
-        body += f'<div class="sticky-buy"><div class="price">{p["price"]:.0f} <small>ريال</small></div><a class="btn" href="#order">اطلب الآن</a></div>'
+        body += ('<div class="sticky-buy"><div class="price">%d <small>ريال</small></div>'
+                 '<button type="button" class="btn sticky-add" data-add data-sku="%s" data-name="%s" data-price="%d" data-img="%s" data-cat="%s">'
+                 '%s أضف إلى السلة <span class="cta-sub">(كمّل تسوق)</span></button></div>'
+                 % (p['price'], e(p['sku']), e(p['name']), p['price'], img, e(p['cat']), ICONS['cart']))
     title = f'{p["name"]} | وصلها' if live_p else f'{p["name"]} — قيد المراجعة | وصلها'
     crumb_schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": SITE},
