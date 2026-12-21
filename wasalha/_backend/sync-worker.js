@@ -19,6 +19,8 @@ const STOCK_PATH = 'wasalha/_build/stock.json';
 
 export default {
   async scheduled(event, env, ctx) {
+    // كل ٣ ساعات: تحديث حالة الأوردرات المفتوحة من تتبع KSA Drop
+    if (cairoHour() % 3 === 0) ctx.waitUntil(refreshOpenOrders(env));
     ctx.waitUntil(runSync(env, 'cron'));
   },
   async fetch(request, env) {
@@ -223,6 +225,34 @@ async function alert(env, text) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML' })
   }).catch(() => {});
+}
+
+
+/* ---------------- تحديث حالة الأوردرات المفتوحة (كل ٣ ساعات) ---------------- */
+async function refreshOpenOrders(env) {
+  if (!env.DB) return { ok: false, reason: 'no db binding' };
+  const STATUS_MAP = { delivered: 'delivered', returned: 'returned', cancelled: 'cancelled',
+    shipped: 'shipped', in_transit: 'shipped', out_for_delivery: 'shipped', picked_up: 'shipped' };
+  let list = [];
+  try {
+    const rows = await env.DB.prepare(
+      "SELECT id, ksa_order_id, status FROM orders WHERE ksa_order_id IS NOT NULL AND ksa_order_id <> '' AND status IN ('new','confirmed','shipped') LIMIT 60").all();
+    list = rows.results || [];
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  let updated = 0;
+  for (const o of list) {
+    try {
+      const r = await fetch('https://portal.ksadrop.com/api/track/' + encodeURIComponent(o.ksa_order_id), { cf: { cacheTtl: 60 } });
+      if (!r.ok) continue;
+      const d = await r.json();
+      const next = STATUS_MAP[String(d && d.status || '').toLowerCase()];
+      if (next && next !== o.status) {
+        await env.DB.prepare("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?").bind(next, o.id).run();
+        updated++;
+      }
+    } catch (e) {}
+  }
+  return { ok: true, checked: list.length, updated };
 }
 
 /* ---------------- main run ---------------- */
