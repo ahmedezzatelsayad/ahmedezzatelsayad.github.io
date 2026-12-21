@@ -655,3 +655,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .ship-nudge .shipbar{margin:0;box-shadow:none;background:transparent;padding:0}
 .ship-nudge .shipbar-sub{display:none}
 .ship-nudge-link{display:inline-block;margin-top:8px;font-size:.85rem;color:var(--green-700);text-decoration:underline}
+
+/* why buy from wasalha */
+.why-buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.why{background:#fff;border:1px solid #e8efec;border-radius:12px;padding:14px 16px}
+.why b{display:block;color:var(--green-700);margin-bottom:4px;font-size:.98rem}
+.why span{color:var(--muted);font-size:.9rem;line-height:1.6}

@@ -1078,6 +1078,13 @@ def build_product(p):
 <section class="block tight"><div class="sec-head"><h2>تفاصيل المنتج</h2></div>
 <table class="specs">{specs_html}</table></section>
 
+<section class="block tight"><div class="sec-head"><h2>ليه تشتري من وصلها</h2></div>
+<div class="why-buy">
+<div class="why"><b>تدفع عند الاستلام</b><span>ما تدفع أي مبلغ قبل ما يوصلك الطلب في إيدك.</span></div>
+<div class="why"><b>توصيل ٢–٥ أيام عمل</b><span>لكل مدن المملكة، والشحن ١٩ ريال — مجاني على الطلبات من ١٤٩ ريال.</span></div>
+<div class="why"><b>استرجاع ١٤ يوم</b><span>لو المنتج مش زي المتوقع، رجّعه أو استبدله خلال ١٤ يوم من الاستلام.</span></div>
+</div></section>
+
 <section class="block tight"><div class="sec-head"><h2>الضمان والاسترجاع</h2></div>{trust_block()}</section>
 
 <section class="block tight"><div style="max-width:820px"><div class="sec-head"><h2>أسئلة شائعة</h2></div>{faq_block()}</div></section>
