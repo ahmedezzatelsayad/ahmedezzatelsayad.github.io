@@ -65,10 +65,19 @@ function cairoHour() {
 async function portalLogin(env) {
   const jar = [];
   const remember = (res) => {
-    const raw = res.headers.get('set-cookie') || '';
-    raw.split(/,(?=[^;]+?=)/).forEach((c) => {
-      const pair = c.split(';')[0].trim();
-      if (pair.includes('=')) jar.push(pair);
+    let list = [];
+    if (typeof res.headers.getSetCookie === 'function') {
+      list = res.headers.getSetCookie();
+    } else {
+      const raw = res.headers.get('set-cookie') || '';
+      list = raw.split(/,(?=[^;]+?=)/);
+    }
+    list.forEach((c) => {
+      const pair = String(c).split(';')[0].trim();
+      if (!pair.includes('=')) return;
+      const name = pair.split('=')[0];
+      for (let i = jar.length - 1; i >= 0; i--) if (jar[i].startsWith(name + '=')) jar.splice(i, 1);
+      jar.push(pair);
     });
   };
   const cookieHeader = () => jar.join('; ');
