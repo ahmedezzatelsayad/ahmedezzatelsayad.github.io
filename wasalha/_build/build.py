@@ -17,7 +17,7 @@ SITE = 'https://ahmedezzatelsayad.github.io/wasalha/'
 
 SHIP, AD, RET = 30.0, 11.0, 10.0
 R1, R2 = 0.25, 0.15
-MIN1, MIN2 = 10.0, 20.0
+MIN1, MIN2 = 5.0, 15.0
 
 
 def net(P, C, r):
