@@ -129,6 +129,10 @@
       if (m) m.hidden = false;
     }
   }
+  /* أول تحميل: ارسم الحلقة على حالة السلة الحالية */
+  if (document.readyState !== "loading") paintRing(cartSubtotal());
+  else document.addEventListener("DOMContentLoaded", function () { paintRing(cartSubtotal()); });
+
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-add]") || e.target.closest("[data-step]")) initAudio();
     if (e.target.closest("[data-free-continue]") || e.target.closest("[data-free-checkout]") || e.target.classList.contains("free-modal")) {
