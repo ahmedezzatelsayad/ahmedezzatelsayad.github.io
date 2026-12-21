@@ -551,7 +551,7 @@ def catbar(depth=0, active=''):
         f'<a class="catbar-link{" on" if c == active else ""}" href="{pre}c/{slug}.html">{c}</a>' for c, slug in CATS)
     return (f'<nav class="catbar" aria-label="الأقسام"><div class="wrap catbar-in">'
             f'<a class="catbar-link" href="{pre}index.html#products">كل الأقسام</a>{links}'
-            f'<a class="catbar-link gold" href="{pre}index.html#soon">قريبًا</a></div></nav>')
+            f'</div></nav>')
 
 
 def card(p, depth=0):
@@ -561,7 +561,7 @@ def card(p, depth=0):
     if d:
         tags += f'<span class="tag off">خصم {d}٪</span>'
     if p['decision'] != 'SELL':
-        tags += '<span class="tag soon">قيد المراجعة</span>'
+        tags += ''
     img = img_url(p, depth)
     img_html = (f'<img src="{img}" alt="{e(p["name"])}" loading="lazy" decoding="async" width="600" height="600">'
                 if img else '')
@@ -572,7 +572,7 @@ def card(p, depth=0):
         price_html = price_row(p)
     else:
         action = f'<a class="btn ghost" href="{pre}p/{p["key"]}.html">التفاصيل</a>'
-        price_html = '<div class="price-row"><span class="meta" style="font-weight:600;color:var(--muted)">قيد التسعير والمراجعة</span></div>'
+        price_html = ''
     return f'''<article class="card" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
 <a href="{pre}p/{p['key']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
 <div class="body">
@@ -670,10 +670,11 @@ def cat_sections(depth=0):
         items = [p for p in live if p['cat2'] == name]
         if not items:
             continue
+        line = CAT_LINE.get(name, '')
         out.append(
-            f'<section class="block tight" id="cat-{slug}"><div class="wrap">'
-            f'<div class="sec-head"><div><h2>{e(name)}</h2><p>{len(items)} منتج في {e(name)}</p></div>'
-            f'<a class="more" href="{pre}c/{slug}.html">شوف الكل ←</a></div>'
+            '<section class="block tight" id="cat-' + slug + '"><div class="wrap">'
+            '<div class="sec-head"><div><h2>' + e(name) + '</h2><p>' + line + '</p></div>'
+            '<a class="more" href="' + pre + 'c/' + slug + '.html">شوف الكل ←</a></div>'
             + hrow(items[:12], depth) + '</div></section>')
     return ''.join(out)
 
@@ -734,10 +735,10 @@ def build_home():
 <section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
 {hero_slider()}
 
-<div class="sec-head" style="padding-top:26px"><div><h2>الأكثر طلبًا الآن</h2><p>منتجات عليها طلب في السوق السعودي — بنفس السعر أو أقل.</p></div></div>
+<div class="sec-head" style="padding-top:26px"><div><h2>الأكثر طلبًا الآن</h2><p>منتجات بنختارها لك — شحن ١٩ ريال ومجاني من ١٤٩.</p></div></div>
 {deal_banner(trend)}
 
-<div class="sec-head" style="padding-top:26px"><div><h2>كل منتجات وصلها</h2><p>{len(live)} منتج — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div></div>
+<div class="sec-head" style="padding-top:26px"><div><h2>كل منتجات وصلها</h2><p>شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div></div>
 {hrow(deals[:12])}
 </div></section>
 
@@ -761,10 +762,7 @@ def build_home():
 <div class="grid">{''.join(card(p) for p in best)}</div>
 </div></section>
 
-<section class="block tight" id="soon"><div class="wrap">
-<div class="sec-head"><div><h2>قريبًا في وصلها</h2><p>منتجات شغالين عليها الآن — بنراجع سعرها ومخزونها قبل ما تنزل للبيع.</p></div></div>
-<div class="soon-grid">{''.join(soon_card(p) for p in soon)}</div>
-</div></section>
+
 
 <section class="block tight"><div class="wrap">
 <div class="sec-head"><div><h2>كيف تطلب من وصلها؟</h2></div></div>
@@ -787,8 +785,8 @@ def build_home():
         "areaServed": "SA", "currenciesAccepted": "SAR",
         "paymentAccepted": "Cash on Delivery",
     }
-    out = head('وصلها — منتجات مختارة بتوصيل مجاني ودفع عند الاستلام',
-               'وصلها: منتجات عملية مختارة بتوصيل مجاني لكل مدن المملكة والدفع عند الاستلام. اطلب في دقيقة، وادفع لما يوصلك.',
+    out = head('وصلها — منتجات مختارة بتوصيل لكل مدن المملكة ودفع عند الاستلام',
+               'وصلها: منتجات مختارة للبيت والسيارة والإلكترونيات والعطور. شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
                '', 0, schema={"@graph": [schema, faq_schema()]})
     out += header(0, 'home') + '<main>' + body + '</main>' + footer(0)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(out)
@@ -1051,14 +1049,14 @@ def build_policy(name):
 
 # ================================================================ category
 CAT_LINE = {
-    'عطور': 'عطور بسعر أقل من السوق — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-    'ساعات': 'ساعات رجالية وذكية عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'عطور': 'عطور مختارة — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'ساعات': 'ساعات رجالية وذكية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
     'إلكترونيات': 'إلكترونيات وأجهزة للاستخدام اليومي — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
     'سيارة': 'مستلزمات السيارة من شواحن وشاشات وأدوات — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-    'مطبخ': 'أدوات مطبخ وأجهزة طبخ عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-    'صحة وجمال': 'عناية شخصية وأجهزة مساج وتجميل — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-    'أطفال': 'مستلزمات أطفال عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-    'أدوات': 'أدوات ومستلزمات عملية للبيت والسيارة — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'مطبخ': 'أدوات مطبخ وأجهزة طبخ — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'صحة وجمال': 'عناية شخصية وأجهزة مساج — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'أطفال': 'مستلزمات أطفال — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'أدوات': 'أدوات ومستلزمات للبيت والسيارة — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
 }
 
 
@@ -1071,10 +1069,9 @@ def build_category(name, slug):
 {catbar(1, name)}
 <div class="wrap">
 <div class="sec-head" style="padding-top:28px"><div><h1 style="font-size:1.7rem">{e(name)}</h1>
-<p>{len(live_c)} منتج متوفر الآن — {CAT_LINE.get(name, '')}</p></div></div>
+<p>{CAT_LINE.get(name, '')}</p></div></div>
 {'<div class="grid">' + ''.join(card(p, 1) for p in live_c) + '</div>' if live_c else '<p style="color:var(--muted)">ما فيه منتجات متاحة في القسم ده حاليًا — شوف <a href="../index.html#products" style="color:var(--green-700)">كل المنتجات</a>.</p>'}
 {('<section class="block tight"><div class="sec-head"><h2>عروض في ' + e(name) + '</h2></div><div class="grid">' + ''.join(card(p, 1) for p in deals) + '</div></section>') if deals else ''}
-{('<section class="block tight" id="soon"><div class="sec-head"><div><h2>قريبًا</h2><p>قيد التسعير والمراجعة.</p></div></div><div class="soon-grid">' + ''.join(soon_card(p, 1) for p in soon_c) + '</div></section>') if soon_c else ''}
 </div>
 '''
     title = f'{name} | وصلها'
@@ -1137,7 +1134,7 @@ def main():
     os.makedirs(os.path.join(OUT, 'p'), exist_ok=True)
     os.makedirs(os.path.join(OUT, 'c'), exist_ok=True)
     build_home()
-    for p in products:
+    for p in live:
         build_product(p)
     build_cart()
     build_track()
