@@ -107,6 +107,14 @@
   }
   var freeShown = false;
   try { freeShown = sessionStorage.getItem("wasalha_free_shown") === "1"; } catch (e) {}
+  function ringArc(pct) {
+    var r = 19, cx = 22, cy = 22;
+    if (!pct || pct <= 0) return "";
+    if (pct >= 0.999) return "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 1 1 " + cx + " " + (cy + r) + " A " + r + " " + r + " 0 1 1 " + cx + " " + (cy - r);
+    var a1 = -Math.PI / 2 + pct * 2 * Math.PI;
+    var x = (cx + r * Math.cos(a1)).toFixed(2), y = (cy + r * Math.sin(a1)).toFixed(2);
+    return "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 " + (pct > 0.5 ? 1 : 0) + " 1 " + x + " " + y;
+  }
   function paintRing(total) {
     var btn = document.querySelector(".cart-btn");
     if (!btn) return;
@@ -114,7 +122,14 @@
     var label = btn.querySelector("[data-ring-label]");
     var pct = Math.max(0, Math.min(1, total / FREE_AT));
     var C = 119.4;
-    if (fill) fill.style.strokeDashoffset = String(-(C * (1 - pct)));
+    if (fill && fill.tagName.toLowerCase() !== "path") {
+      var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("class", fill.getAttribute("class") || "ring-fill");
+      p.setAttribute("data-ring-fill", "");
+      fill.parentNode.replaceChild(p, fill);
+      fill = p;
+    }
+    if (fill) { fill.style.strokeDasharray = "none"; fill.style.strokeDashoffset = "0"; fill.setAttribute("d", ringArc(pct)); }
     var done = total >= FREE_AT;
     btn.classList.toggle("done", done);
     if (label) {
