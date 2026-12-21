@@ -56,28 +56,77 @@
   /* ---- حسابي ---- */
   var acc = document.querySelector("[data-account]");
   if (acc) {
-    var out = acc.querySelector("[data-acc-body]"), outBtn = acc.querySelector("[data-logout]");
+    var panes = {
+      orders: acc.querySelector('[data-acc-pane="orders"]'),
+      profile: acc.querySelector('[data-acc-pane="profile"]'),
+      addr: acc.querySelector('[data-acc-pane="addr"]')
+    };
+    var outBtn = acc.querySelector("[data-logout]");
     if (outBtn) outBtn.addEventListener("click", function () { setTok(""); location.href = "index.html"; });
+
+    /* تبويبات */
+    var tabs = acc.querySelectorAll("[data-acc-tab]");
+    function showTab(name) {
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("is-on", tabs[i].getAttribute("data-acc-tab") === name);
+      for (var k in panes) if (panes[k]) panes[k].classList.toggle("is-on", k === name);
+      if (history.replaceState) history.replaceState(null, "", "#" + name);
+    }
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].addEventListener("click", function () { showTab(this.getAttribute("data-acc-tab")); });
+    }
+    var hash = (location.hash || "").replace("#", "");
+    if (hash && panes[hash]) showTab(hash);
+
     if (!tok()) { location.href = "login.html"; return; }
+
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    var MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    function when(v) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v || ""));
+      if (!m) return '<span class="ord-date">' + esc(v || "") + '</span>';
+      return '<span class="ord-date">' + (+m[3]) + " " + MON[(+m[2]) - 1] + " " + m[1] + '</span><span class="ord-time" dir="ltr">' + m[4] + ":" + m[5] + "</span>";
+    }
+    var ST = { new: "بانتظار التأكيد", confirmed: "تم التأكيد", packed: "قيد التجهيز", shipped: "تم الشحن", out_for_delivery: "مع المندوب", delivered: "تم التوصيل", cancelled: "ملغي", returned: "مرتجع" };
+
     api("/api/account/me").then(function (r) {
       if (!r.ok) { setTok(""); location.href = "login.html"; return; }
       var b = r.body || {}, user = b.user || b, orders = b.orders || [], addrs = b.addresses || [];
-      var ST = { new: "جديد", confirmed: "تم التأكيد", shipped: "تم الشحن", delivered: "تم التوصيل", cancelled: "ملغي", returned: "مرتجع" };
-      var ordersHtml = orders.length ? orders.map(function (o) {
-        return '<a class="ord-row" href="track.html?code=' + encodeURIComponent(o.id) + '"><span class="ord-id" dir="ltr">' + o.id + '</span>' +
-          '<span class="ord-meta">' + String(o.created_at || "").slice(0, 10) + ' · ' + Math.round(o.total) + ' ريال</span>' +
-          '<span class="ord-st">' + (ST[o.status] || o.status) + '</span></a>';
-      }).join("") : '<p class="muted">ما عندك طلبات بعد. <a href="index.html">ابدأ التسوق</a></p>';
-      var addrHtml = addrs.length ? addrs.map(function (a) {
-        return '<div class="acc-row"><b>' + (a.label || "العنوان") + '</b><span>' + [a.city, a.district, a.address].filter(Boolean).join(" — ") + '</span></div>';
-      }).join("") : '<p class="muted">ما فيه عنوان محفوظ. تقدر تحفظه وقت الطلب.</p>';
-      out.innerHTML =
-        '<h3 class="acc-h">بياناتي</h3>' +
-        '<div class="acc-row"><b>الاسم</b><span>' + (user.name || "—") + '</span></div>' +
-        '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + (user.phone || "—") + '</span></div>' +
-        (user.email ? '<div class="acc-row"><b>الإيميل</b><span dir="ltr">' + user.email + '</span></div>' : '') +
-        '<h3 class="acc-h">عنواني</h3>' + addrHtml +
-        '<h3 class="acc-h">طلباتي</h3>' + ordersHtml;
-    }).catch(function () { out.innerHTML = '<p class="muted">تعذر تحميل بيانات الحساب.</p>'; });
+
+      /* طلباتي */
+      if (panes.orders) {
+        panes.orders.innerHTML = orders.length ? orders.map(function (o) {
+          var its = o.items || [];
+          var first = its.length ? its[0].name : "";
+          var rest = its.length > 1 ? " و" + (its.length - 1) + " منتجات أخرى" : "";
+          var qty = Number(o.qty || 0) || its.reduce(function (s, i) { return s + (Number(i.qty) || 1); }, 0);
+          return '<a class="ord-card" href="track.html?code=' + encodeURIComponent(o.id) + '">' +
+            '<div class="ord-top"><span class="ord-id" dir="ltr">' + esc(o.id) + '</span>' +
+            '<span class="ord-st st-' + esc(o.status || "new") + '">' + esc(ST[o.status] || o.status || "جديد") + '</span></div>' +
+            '<div class="ord-when">' + when(o.created_at) + '</div>' +
+            (first ? '<div class="ord-items">' + esc(first) + rest + (qty > 1 ? ' <span class="ord-qty">×' + qty + '</span>' : '') + '</div>' : '') +
+            '<div class="ord-bottom"><span class="ord-total"><b>' + Math.round(Number(o.total) || 0) + '</b> ريال</span>' +
+            '<span class="ord-link">تتبع الطلب ←</span></div></a>';
+        }).join("") : '<div class="acc-empty"><p class="muted">ما عندك طلبات بعد.</p><a class="btn" href="index.html">ابدأ التسوق</a></div>';
+      }
+
+      /* بياناتي */
+      if (panes.profile) {
+        panes.profile.innerHTML =
+          '<div class="acc-row"><b>الاسم</b><span>' + esc(user.name || "—") + '</span></div>' +
+          '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + esc(user.phone || "—") + '</span></div>' +
+          (user.email ? '<div class="acc-row"><b>الإيميل</b><span dir="ltr">' + esc(user.email) + '</span></div>' : '') +
+          '<p class="acc-note">تقدر تعدّل بياناتك وقت الطلب، أو تتواصل معنا من صفحة «تواصل معنا».</p>';
+      }
+
+      /* عنواني */
+      if (panes.addr) {
+        panes.addr.innerHTML = addrs.length ? addrs.map(function (a) {
+          var line = [a.city, a.district, a.street, a.building].filter(Boolean).join(" — ") || a.address || "";
+          return '<div class="acc-row"><b>' + esc(a.label || "العنوان") + (a.is_default ? ' <span class="ord-st st-delivered">افتراضي</span>' : '') + '</b><span>' + esc(line) + '</span></div>';
+        }).join("") : '<div class="acc-empty"><p class="muted">ما فيه عنوان محفوظ — العنوان بيتحفظ تلقائيًا مع أول طلب.</p></div>';
+      }
+    }).catch(function () {
+      if (panes.orders) panes.orders.innerHTML = '<p class="muted">تعذر تحميل بيانات الحساب.</p>';
+    });
   }
 })();

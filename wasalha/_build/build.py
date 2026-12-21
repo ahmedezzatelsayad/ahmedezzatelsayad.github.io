@@ -893,7 +893,7 @@ def card(p, depth=0):
     else:
         action = f'<a class="btn ghost" href="{pre}p/{p["key"]}.html">التفاصيل</a>'
         price_html = ''
-    return f'''<article class="card" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
+    return f'''<article class="card" data-sku="{e(p['sku'] or '')}" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
 <a href="{pre}p/{p['slug2']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
 <div class="body">
 <span class="cat">{e(p['cat2'])}</span>
@@ -1049,19 +1049,24 @@ def hrow(items, depth=0):
     return '<div class="hrow">' + ''.join(card(p, depth) for p in items) + '</div>'
 
 
-def cat_sections(depth=0):
+def cat_sections(depth=0, used=None):
+    """أقسام الرئيسية: ١٢ كارت لكل قسم من اللي لسه مظهرش فوق في الصفحة.
+    كل SKU يظهر مرة واحدة بس في الهوم كله."""
     pre = '../' * depth
+    used = set(used or ())
     out = []
     for name, slug in CATS:
-        items = [p for p in live if p['cat2'] == name]
+        items = [p for p in live if p['cat2'] == name and p['sku'] not in used]
         if not items:
             continue
+        pick = items[:12]
+        used.update(p['sku'] for p in pick)
         line = CAT_LINE.get(name, '')
         out.append(
             '<section class="block tight" id="cat-' + slug + '"><div class="wrap">'
             '<div class="sec-head"><div><h2>' + e(name) + '</h2><p>' + line + '</p></div>'
             '<a class="more" href="' + pre + 'c/' + slug + '.html">شوف الكل ←</a></div>'
-            + hrow(items[:12], depth) + '</div></section>')
+            + hrow(pick, depth) + '</div></section>')
     return ''.join(out)
 
 
@@ -1125,6 +1130,8 @@ def build_home():
             if len(best) >= 12:
                 break
     _used |= {p['sku'] for p in best}
+    # منتجات البانرات في السلايدر ظاهرة في الصفحة كمان — متتكررش تحت
+    _used |= {'KSA-221', 'KSA-303', 'KSA4198', 'KSA4432'}
     body = f'''
 {catbar(0)}
 
@@ -1140,7 +1147,7 @@ def build_home():
 {hrow(best[:12])}
 </div></section>
 
-{cat_sections(0)}
+{cat_sections(0, _used)}
 
 <div class="wrap">{promo_strip()}</div>
 
@@ -1567,7 +1574,12 @@ AUTH_PAGES = {
  'account.html': ("حسابي | وصلها", "بياناتك وطلباتك وعناوينك في وصلها.", '''
 <div class="wrap"><div class="auth-card">
 <h1>حسابي</h1>
-<div data-account><div data-acc-body class="acc-body"><p class="muted">جارٍ التحميل…</p></div>
+<div data-account><div class="acc-tabs" role="tablist">
+<button type="button" class="acc-tab is-on" data-acc-tab="orders" role="tab">طلباتي</button>
+<button type="button" class="acc-tab" data-acc-tab="profile" role="tab">بياناتي</button>
+<button type="button" class="acc-tab" data-acc-tab="addr" role="tab">عنواني</button>
+</div>
+<div data-acc-body class="acc-body"><div class="acc-pane is-on" data-acc-pane="orders"><p class="muted">جارٍ التحميل…</p></div><div class="acc-pane" data-acc-pane="profile"></div><div class="acc-pane" data-acc-pane="addr"></div></div>
 <div class="acc-links"><a class="btn ghost" href="track.html">طلباتي وتتبعها</a>
 <button type="button" class="btn ghost" data-logout>تسجيل خروج</button></div></div>
 </div></div>'''),
