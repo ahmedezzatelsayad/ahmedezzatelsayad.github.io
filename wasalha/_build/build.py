@@ -613,7 +613,7 @@ def build_home():
 {catbar(0)}
 
 <section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
-<div class="sec-head"><div><h2>عروض اليوم</h2><p>منتجات متوفرة الآن، بأسعار أقل من السوق السعودي.</p></div>
+<div class="sec-head"><div><h2>عروض اليوم</h2><p>منتجات للبيت والسيارة والإلكترونيات والعطور — نختارها ونفحصها قبل الشحن. الشحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.</p></div>
 <a class="more" href="#products">شوف الكل ←</a></div>
 <div class="shop-layout">
 <aside class="filters" aria-label="تصفية النتائج">
@@ -935,6 +935,18 @@ def build_policy(name):
 
 
 # ================================================================ category
+CAT_LINE = {
+    'عطور': 'عطور بسعر أقل من السوق — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'ساعات': 'ساعات رجالية وذكية عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'إلكترونيات': 'إلكترونيات وأجهزة للاستخدام اليومي — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'سيارة': 'مستلزمات السيارة من شواحن وشاشات وأدوات — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'مطبخ': 'أدوات مطبخ وأجهزة طبخ عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'صحة وجمال': 'عناية شخصية وأجهزة مساج وتجميل — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'أطفال': 'مستلزمات أطفال عملية — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+    'أدوات': 'أدوات ومستلزمات عملية للبيت والسيارة — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
+}
+
+
 def build_category(name, slug):
     items = [p for p in products if p['cat2'] == name]
     live_c = [p for p in items if p['decision'] == 'SELL']
@@ -944,7 +956,7 @@ def build_category(name, slug):
 {catbar(1, name)}
 <div class="wrap">
 <div class="sec-head" style="padding-top:28px"><div><h1 style="font-size:1.7rem">{e(name)}</h1>
-<p>{len(live_c)} منتج متوفر الآن{(' · ' + str(len(soon_c)) + ' قيد المراجعة') if soon_c else ''}</p></div></div>
+<p>{len(live_c)} منتج متوفر الآن — {CAT_LINE.get(name, '')}</p></div></div>
 {'<div class="grid">' + ''.join(card(p, 1) for p in live_c) + '</div>' if live_c else '<p style="color:var(--muted)">ما فيه منتجات متاحة في القسم ده حاليًا — شوف <a href="../index.html#products" style="color:var(--green-700)">كل المنتجات</a>.</p>'}
 {('<section class="block tight"><div class="sec-head"><h2>عروض في ' + e(name) + '</h2></div><div class="grid">' + ''.join(card(p, 1) for p in deals) + '</div></section>') if deals else ''}
 {('<section class="block tight" id="soon"><div class="sec-head"><div><h2>قريبًا</h2><p>قيد التسعير والمراجعة.</p></div></div><div class="soon-grid">' + ''.join(soon_card(p, 1) for p in soon_c) + '</div></section>') if soon_c else ''}
