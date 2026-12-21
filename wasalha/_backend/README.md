@@ -1,5 +1,23 @@
 # wasalha/_backend — الـbackend على Cloudflare
 
+## المنشور حاليًا (٢١ ديسمبر ٢٠٢٦)
+| الخدمة | العنوان | ملاحظات |
+|---|---|---|
+| Worker المزامنة | https://wasalha-sync.awn-chat-eg.workers.dev | cron `0 * * * *` (ينفّذ ٩ص/٩م القاهرة)، مربوط بـD1 `wasalha` |
+| Worker الـAPI | https://wasalha-api.awn-chat-eg.workers.dev | أوردرات + لوحة + تتبع server-side |
+| لوحة التحكم | https://ahmedezzatelsayad.github.io/wasalha/dashboard.html | دخول الفريق (owner/manager/orders/viewer) |
+| قاعدة البيانات | D1 `wasalha` | id: bdce0118-9bcc-429f-bf71-c1953869a5a4 |
+
+### الأسرار المطلوبة على الـWorker
+- `wasalha-sync`: `KSADROP_EMAIL` (متغير)، `KSADROP_PASSWORD` (سر)، `GITHUB_TOKEN` (سر، Contents: read/write)، اختياري `SYNC_KEY` و`TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`.
+- `wasalha-api`: `META_CAPI_TOKEN`، `TIKTOK_EVENTS_TOKEN`، `GA4_API_SECRET` (كلها اختيارية لحد ما تتوفر)، و`SMS_WEBHOOK_URL` لو حبيت تبعت OTP حقيقي.
+
+### أول تشغيل للوحة
+أول زيارة للوحة بتظهر شاشة «إنشاء حساب المالك» وتشتغل مرة واحدة بس (لحد ما يبقى فيه حساب فريق واحد).
+بعدها كل مستخدم جديد بيتضاف من تاب «المستخدمون» (owner فقط).
+
+# wasalha/_backend — الـbackend على Cloudflare
+
 | ملف | الوظيفة |
 |---|---|
 | `schema.sql` | جداول D1: حسابات، جلسات، أوردرات، بنود، سجل تغييرات، إعدادات، OTP، سجل المزامنة. |
