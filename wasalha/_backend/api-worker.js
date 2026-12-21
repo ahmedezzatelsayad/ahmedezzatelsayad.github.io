@@ -251,8 +251,11 @@ async function createOrder(request, env) {
   })).filter((i) => i.sku);
 
   const subtotal = clean.reduce((a, i) => a + i.price * i.qty, 0);
-  const discount = Math.max(0, Number(body.discount) || 0);
-  const shipping = Number.isFinite(Number(body.shipping)) ? Number(body.shipping) : (subtotal - discount >= 149 ? 0 : 19);
+  // الخصم والشحن بيتحسبوا على السيرفر — مفيش ثقة في أرقام جاية من المتصفح
+  const coupon = String(body.coupon || '').toUpperCase().slice(0, 40);
+  const freeShipCoupons = String(env.FREE_SHIP_COUPONS || 'SHIP19').split(',').map((c) => c.trim().toUpperCase());
+  const discount = 0;
+  const shipping = (freeShipCoupons.includes(coupon) || subtotal - discount >= 149) ? 0 : 19;
   const total = Math.max(0, subtotal - discount) + shipping;
 
   // حساب العميل: يتعمل تلقائيًا من بيانات الطلب — الطلب ما بيتوقفش على تسجيل دخول أبدًا
