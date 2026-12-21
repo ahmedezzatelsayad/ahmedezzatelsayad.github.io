@@ -874,13 +874,13 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 
 /* ---------- cart ring: concentric with the cart icon ---------- */
 .cart-btn{padding:4px;gap:0;justify-content:center;min-width:44px;min-height:44px;border-radius:999px}
-.cart-ring-wrap{width:32px;height:32px;flex:none}
-.cart-ring-wrap .ship-ring{width:32px;height:32px;top:0;left:0;inset:0;transform:none;transform-origin:50% 50%}
-.cart-ring-wrap .ship-ring circle{stroke-width:3.4}
+.cart-ring-wrap{width:34px;height:34px;flex:none}
+.cart-ring-wrap .ship-ring{width:34px;height:34px;top:0;left:0;inset:0;transform:none;transform-origin:50% 50%}
+.cart-ring-wrap .ship-ring circle,.cart-ring-wrap .ship-ring path{stroke-width:4}
 .cart-ring-wrap svg:not(.ship-ring){width:20px;height:20px}
 .cart-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;font-size:.62rem;border-radius:99px;display:grid;place-items:center;background:var(--gold);color:#241B04;font-weight:700;padding:0 4px}
-@media(max-width:520px){ .cart-btn{min-width:42px;min-height:42px} .cart-ring-wrap,.cart-ring-wrap .ship-ring{width:30px;height:30px} }
+@media(max-width:520px){ .cart-btn{min-width:42px;min-height:42px} .cart-ring-wrap,.cart-ring-wrap .ship-ring{width:32px;height:32px} }
 
 /* badge: small, inside the button bounds */
-.cart-count{top:-3px;inset-inline-end:-3px;min-width:15px;height:15px;font-size:.56rem;padding:0 3px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-@media(max-width:520px){ .cart-count{top:-2px;inset-inline-end:-2px;min-width:14px;height:14px;font-size:.54rem} }
+.cart-count{top:-5px;inset-inline-end:-5px;min-width:14px;height:14px;font-size:.54rem;padding:0 3px;line-height:1;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.18)}
+@media(max-width:520px){ .cart-count{top:-4px;inset-inline-end:-4px;min-width:13px;height:13px;font-size:.5rem} }
