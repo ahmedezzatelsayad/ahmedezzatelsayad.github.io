@@ -236,6 +236,7 @@ for p in products:
         p['decision'], p['reason'] = 'REVIEW', 'no_price'
 
 live = [p for p in products if p['decision'] == 'SELL']
+
 live.sort(key=lambda p: -(p['price'] or 0))
 
 # "coming soon" strip: closest to viable (positive net at competitor price)
@@ -324,6 +325,27 @@ def img_url(p, depth=0):
     return ('../' if depth else '') + 'assets/img/' + f
 
 
+# لا نعرض منتج صورته مش موجودة أو تالفة — أفضل من صورة مكسورة
+_noimg = []
+_keep = []
+for p in live:
+    u = img_url(p)
+    if not u:
+        _noimg.append(p['sku'])
+        continue
+    _f = os.path.join(OUT, u)
+    try:
+        if os.path.getsize(_f) < 2000:
+            _noimg.append(p['sku'])
+            continue
+    except OSError:
+        _noimg.append(p['sku'])
+        continue
+    _keep.append(p)
+live = _keep
+if _noimg:
+    print('hidden (no usable image):', _noimg)
+
 def discount(p):
     # the store has no real price history yet, so no compare-at price and no discount badge
     return 0
@@ -382,7 +404,7 @@ def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=No
 <link rel="stylesheet" href="{pre}assets/style.css?v={CSSV}">
 {schema_html}{extra_head}</head>
 <body class="{'has-sticky' if depth else ''}">
-<div class="topbar">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</div>
+<div class="topbar"><span class="tb-m">توصيل <b>مجاني</b> من ١٤٩ ريال</span><span class="tb-d">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</span></div>
 '''
 
 
@@ -538,6 +560,30 @@ def trust_block():
     return '<div class="trust">' + ''.join(
         f'<div class="t">{ICONS[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div>'
 
+def promo_strip():
+    items = [
+        ('cash', 'الدفع عند الاستلام', 'ما تدفع إلا لما يوصلك'),
+        ('truck', 'شحن مجاني من ١٤٩', '١٩ ريال على الطلبات الأقل'),
+        ('back', 'استرجاع ١٤ يوم', 'بدون تعقيد'),
+    ]
+    return ('<div class="promo-strip">' + ''.join(
+        f'<div class="promo"><span class="pi">{ICONS[i]}</span><div><b>{t}</b><span>{s}</span></div></div>'
+        for i, t, s in items) + '</div>')
+
+
+def deal_banner(items, depth=0):
+    pre = '../' * depth
+    out = []
+    for p in items[:4]:
+        out.append(
+            f'<a class="deal-card" href="{pre}p/{p["key"]}.html">'
+            f'<div class="dc-art"><img src="{img_url(p, depth)}" alt="{e(p["name"])}" loading="lazy" width="400" height="400"></div>'
+            f'<div class="dc-body"><span class="cat">{e(p["cat2"])}</span><b>{e(p["name"])}</b>'
+            f'<span class="dc-price">{p["price"]:.0f} <small>ريال</small></span>'
+            f'<span class="dc-ship">{"شحن مجاني" if p["price"] >= FREE_AT else "شحن ١٩ ريال"}</span></div></a>')
+    return '<div class="deal-banner">' + ''.join(out) + '</div>'
+
+
 def bestsellers():
     """Real top sellers once orders exist (written by the dashboard); otherwise a curated row."""
     path = os.path.join(OUT, 'data', 'top-sellers.json')
@@ -566,29 +612,7 @@ def build_home():
     body = f'''
 {catbar(0)}
 
-<section class="hero"><div class="wrap hero-in">
-<div class="hero-copy">
-<span class="kicker"><span class="pip"></span>وصلها · السعودية · دفع عند الاستلام</span>
-<h1>{e(hero['name'])}</h1>
-<p class="lede">منتجات نختارها ونفحصها قبل الشحن، وتوصلك لباب بيتك في أي مدينة بالمملكة — بدون رسوم توصيل وبدون دفع مقدم.</p>
-{price_row(hero)}
-<div class="hero-cta">
-<a class="btn" href="p/{hero['key']}.html">اطلب الآن</a>
-<a class="btn ghost" href="#products">تصفح المنتجات</a>
-</div>
-<div class="hero-points">
-<span>{ICONS['truck']} توصيل مجاني من ١٤٩</span>
-<span>{ICONS['cash']} الدفع عند الاستلام</span>
-<span>{ICONS['back']} استرجاع ١٤ يوم</span>
-</div>
-</div>
-<div class="hero-art"><div class="frame"><img src="{img_url(hero)}" alt="{e(hero['name'])}" width="800" height="800" fetchpriority="high"></div>
-<div class="hero-badge"><span class="gold-dot"></span>فحص قبل الشحن + ضمان استرجاع</div></div>
-</div></section>
-
-<div class="wrap">{trust_block()}</div>
-
-<section class="block tight" id="products"><div class="wrap">
+<section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
 <div class="sec-head"><div><h2>عروض اليوم</h2><p>منتجات متوفرة الآن، بأسعار أقل من السوق السعودي.</p></div>
 <a class="more" href="#products">شوف الكل ←</a></div>
 <div class="shop-layout">
@@ -608,6 +632,13 @@ def build_home():
 <div class="grid" id="product-grid">{''.join(card(p) for p in deals + [x for x in live if x not in deals])}
 <div class="empty-msg">ما لقينا منتج بالبحث ده. جرّب كلمة تانية.</div></div>
 </div></div>
+</div></section>
+
+<div class="wrap">{promo_strip()}</div>
+
+<section class="block tight"><div class="wrap">
+<div class="sec-head"><div><h2>أفضل العروض</h2><p>٤ منتجات بأفضل سعر في المتجر الآن.</p></div></div>
+{deal_banner(live[:4])}
 </div></section>
 
 <section class="block tight"><div class="wrap">

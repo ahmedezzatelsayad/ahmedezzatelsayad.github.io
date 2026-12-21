@@ -528,3 +528,45 @@ footer.site li a:hover{color:#fff}
 .ci-thumb.no-img b{display:block}
 .stock-note.low{color:#8A6A1F;background:#FBF3DF;border-color:#E9DDBB}
 .stock-note.low .pip{background:#C8A24A;box-shadow:0 0 0 4px rgba(200,162,74,.18)}
+
+/* ---------- mobile-first: top bar, promo strip, deal banner ---------- */
+.topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .tb-m{display:none}
+@media (max-width:720px){
+  .topbar{font-size:.8rem;padding:7px 12px}
+  .topbar .tb-d{display:none}
+  .topbar .tb-m{display:inline}
+}
+.promo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 4px}
+.promo{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.promo .pi{width:40px;height:40px;border-radius:12px;background:var(--green-050);color:var(--green);display:grid;place-items:center;flex:none}
+.promo .pi svg{width:20px;height:20px}
+.promo b{display:block;font-size:.9rem}
+.promo span{font-size:.78rem;color:var(--muted)}
+.deal-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.deal-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.deal-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
+.dc-art{aspect-ratio:1/1;background:var(--soft)}
+.dc-art img{width:100%;height:100%;object-fit:cover}
+.dc-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.dc-body .cat{font-size:.72rem;color:var(--green-700);font-weight:600}
+.dc-body b{font-size:.95rem;line-height:1.4}
+.dc-price{font-weight:700;color:var(--green-700);font-size:1.05rem}
+.dc-price small{font-size:.7em;font-weight:500}
+.dc-ship{font-size:.75rem;color:var(--muted)}
+@media (max-width:960px){
+  .promo-strip{grid-template-columns:1fr}
+  .deal-banner{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .deal-banner{grid-template-columns:1fr 1fr;gap:10px}
+  .dc-body{padding:10px}
+  .dc-body b{font-size:.85rem}
+  .cart-count{min-width:22px;height:22px;font-size:.72rem;border-width:2px}
+  .icon-btn{width:46px;height:46px}
+  .add-btn{width:auto;height:42px;border-radius:12px;padding:0 14px;gap:6px}
+  .add-btn::after{content:"أضف";font-size:.85rem;font-weight:600}
+  .card .btn{flex:1;text-align:center}
+  .card .actions{gap:8px}
+  .card .foot{gap:10px}
+}
