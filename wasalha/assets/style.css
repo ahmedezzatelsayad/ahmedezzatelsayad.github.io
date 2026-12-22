@@ -1178,3 +1178,9 @@ body.no-scroll{overflow:hidden}
 .prof input[disabled],.prof-grid input[disabled]{background:var(--soft);color:var(--muted);cursor:not-allowed}
 
 @media (max-width:640px){main{padding-bottom:96px}}
+
+/* Keep the existing small-screen menu outside the sticky header's clip. */
+@media (max-width:720px){
+  header.site:has(nav.main.open){overflow:visible}
+  header.site nav.main.open{position:absolute;inset-block-start:100%;inset-inline:0;margin-inline:0;max-height:calc(100dvh - 72px);overscroll-behavior:contain}
+}
