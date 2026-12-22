@@ -372,6 +372,27 @@ function aiSystem(prodFacts, orderFacts) {
   ].filter(Boolean).join('\n');
 }
 
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+function aiNumsToLatin(s) {
+  return String(s).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+/* أي رقم في رد المساعد لازم يكون من الكتالوج أو من سياسات المتجر — غير كده نستبدل الرد برد مبني على البيانات */
+function aiGroundedReply(reply, products, orderTotal) {
+  const allowed = new Set(['19', '149', '2', '5', '14', '1', '3', '2026']);
+  for (const p of products) allowed.add(String(p[3]));
+  if (orderTotal) allowed.add(String(orderTotal));
+  const body = aiNumsToLatin(String(reply).replace(/WSH[\s-]?\d{6}/gi, ' ').replace(/0\d{9}/g, ' '));
+  const nums = body.match(/\d+/g) || [];
+  const bad = nums.filter((n) => !allowed.has(n));
+  if (!bad.length) return reply;
+  if (products.length) {
+    return 'عندنا ' + products.slice(0, 2).map((p) => p[1] + ' بسعر ' + p[3] + ' ريال').join('، و') + '. تحب أوريك تفاصيل أي واحد فيهم؟';
+  }
+  return 'ما عندي رقم مؤكد لهالسؤال. تقدر تشوف صفحة المنتجات، أو تراسلنا من صفحة «تواصل معنا» وبنرد عليك بالتفاصيل الصحيحة.';
+}
+
 async function chatHandler(request, env) {
   const body = await readJson(request);
   const msgs = Array.isArray(body.messages) ? body.messages : [];
@@ -430,6 +451,8 @@ async function chatHandler(request, env) {
 
   // ممنوع أي كود مورد يظهر للعميل
   reply = reply.replace(/KSA\s?\d{3,}/gi, '').replace(/\s{2,}/g, ' ').trim();
+  const _orderTotal = (orderFacts && /الإجمالي: (\d+)/.exec(orderFacts)) ? /الإجمالي: (\d+)/.exec(orderFacts)[1] : null;
+  reply = aiGroundedReply(reply, products, _orderTotal);
   if (!reply) {
     reply = 'ما قدرت أجاوب على السؤال ده دلوقتي. تقدر تراسلنا من صفحة «تواصل معنا» وبنرد عليك في أسرع وقت.';
   }
