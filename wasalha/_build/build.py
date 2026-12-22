@@ -1074,8 +1074,11 @@ def hero_slider():
                    'ساعة وسماعات في جهاز واحد — إشعارات ومكالمات من المعصم.'),
         prod_slide('KSA4198', 'vacuum-KSA4198', 'مكنسة كهربائية متعددة الاستخدام ٦٠٠ واط',
                    'تنفع للبيت والمكتب والسيارة — برؤوس متعددة.'),
-        prod_slide('KSA4432', 'fryer-KSA4432', 'قلاية هوائية بشاشة لمس',
-                   'اطبخ بدون زيت وبتحكم لمس كامل — بحجم يناسب مطبخك.'),
+        prod_slide('KSA-256', 'jumpstarter-KSA-256', 'مشغّل بطارية سيارة مع منفاخ هواء',
+                   'تشغّل العربية ببطارية فاضية وتنفخ الكاوتش — في شنطة العربية.'),
+        prod_slide('KSA4063', 'icemaker-KSA4063', 'ماكينة مكعبات ثلج',
+                   'مكعبات ثلج جاهزة في دقايق — للبيت والاستراحة.'),
+
         {'desk': 'assets/banners/feature-free-shipping@1x.webp', 'desk2': 'assets/banners/feature-free-shipping@2x.webp',
          'mob': 'assets/banners/feature-free-shipping@1x.webp', 'mob2': 'assets/banners/feature-free-shipping@2x.webp',
          'title': 'شحن مجاني من ١٤٩ ريال',
