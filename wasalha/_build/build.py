@@ -19,6 +19,13 @@ try:
 except Exception:
     DESC = {}
 
+# مواصفات المنتجات (sku -> {label: value}) — بتيجي من وكيل المحتوى؛ الصف الفاضي بيتشال
+try:
+    SPECS = json.load(open(os.path.join(ROOT, 'specs.json'), encoding='utf-8'))
+except Exception:
+    SPECS = {}
+SPEC_ORDER = ['المقاس', 'الوزن', 'المادة', 'اللون', 'المحتوى', 'الطاقة', 'السعة', 'الضمان']
+
 
 # جاليري الصور النضيفة (دفعات وكيل الصور) — مفتاحها SKU من غير رموز
 try:
@@ -31,22 +38,67 @@ def _gal_key(p):
     return re.sub(r'[^A-Z0-9]', '', str(p.get('sku') or p.get('key') or '').upper())
 
 
+GALLERY_ON = False   # مقفول بأمر المستخدم لحد ما المطابقة تتأكد على اللايف
+
+
+def _gal_ok(p, fname):
+    """حماية: ملف الجاليري لازم يكون بتاع نفس الـSKU بالظبط (اسم الملف من غير -NN)."""
+    key = _gal_key(p)
+    if not key or not fname:
+        return False
+    base = re.sub(r'\.jpg$', '', str(fname), flags=re.I)
+    base = re.sub(r'-\d{2}$', '', base)
+    return re.sub(r'[^A-Z0-9]', '', base.upper()) == key
+
+
 def gal_primary(p):
+    if not GALLERY_ON:
+        return ''
     g = GAL.get(_gal_key(p))
     if not g:
         return ''
     f = g.get('primary')
-    if f and f in g.get('files', []):
+    if f and f in g.get('files', []) and _gal_ok(p, f):
         return 'assets/gallery/' + _gal_key(p) + '/' + f
     return ''
 
 
 def gal_of(p, depth=1):
+    if not GALLERY_ON:
+        return []
     g = GAL.get(_gal_key(p))
     pre = '../' * depth if depth else ''
     if g:
-        return [pre + 'assets/gallery/' + _gal_key(p) + '/' + f for f in g.get('gallery', []) if f in g.get('files', [])]
-    return p.get('gallery', [])
+        return [pre + 'assets/gallery/' + _gal_key(p) + '/' + f
+                for f in g.get('gallery', []) if f in g.get('files', []) and _gal_ok(p, f)]
+    return []
+
+
+def specs_of(p):
+    """صفوف المواصفات للعرض: مفتاح->قيمة من specs.json، بدون أي صف فاضي."""
+    key = _gal_key(p)
+    rows = SPECS.get(key) or SPECS.get(str(p.get('sku') or '').strip()) or {}
+    if not isinstance(rows, dict):
+        return []
+    out = []
+    for k in SPEC_ORDER:
+        v = rows.get(k)
+        if v not in (None, '', '-'):
+            out.append((k, str(v)))
+    for k, v in rows.items():
+        if k in SPEC_ORDER or v in (None, '', '-'):
+            continue
+        out.append((str(k), str(v)))
+    return out[:8]
+
+
+def specs_block(p):
+    rows = specs_of(p)
+    if not rows:
+        return ''
+    body = ''.join('<tr><th scope="row">' + e(k) + '</th><td>' + e(v) + '</td></tr>' for k, v in rows)
+    return ('<section class="block tight" id="specs"><div class="sec-head"><h2>المواصفات</h2></div>'
+            '<div class="specs-wrap"><table class="specs-table"><tbody>' + body + '</tbody></table></div></section>')
 
 
 def desc_of(p):
@@ -238,6 +290,14 @@ for p in products:
     p['decision'], p['reason'], p['price'] = decide(p)
     if p['price'] is None:
         p['price'] = p['old_price']
+
+# شيل جملة القالب «منتج عملي مختار من وصلها…» من أي نص بيظهر للعميل
+_TMPL_RE = re.compile(r'منتج عملي مختار من وصلها[^.]*\.\s*')
+for p in products:
+    if p.get('sub'):
+        p['sub'] = _TMPL_RE.sub('', p['sub']).strip()
+    if p.get('desc_ar'):
+        p['desc_ar'] = _TMPL_RE.sub('', p['desc_ar']).strip()
 
 # customer-facing copy normalisation: no stale shipping claims, nothing internal
 _SUB_OLD = 'اطلبه بتوصيل مجاني لجميع مدن المملكة والدفع عند الاستلام.'
@@ -1353,6 +1413,8 @@ def build_product(p):
 </div>
 </div>
 </div>
+
+{specs_block(p)}
 
 <section class="block tight"><div class="sec-head"><h2>تفاصيل المنتج</h2></div>
 <table class="specs">{specs_html}</table></section>

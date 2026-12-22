@@ -948,3 +948,10 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .g-btn:before{content:"";display:inline-block;width:18px;height:18px;margin-left:8px;vertical-align:-3px;background:no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.2h12.5c-.3 2.1-1.7 5.2-4.9 7.3l7.6 5.9c4.5-4.1 6.9-10.2 6.9-17.3z'/%3E%3Cpath fill='%23FBBC05' d='M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.3 0 20 0 24s.9 7.7 2.6 10.8l7.8-6.1z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2.1 1.4-4.8 2.4-7.7 2.4-6.4 0-11.7-3.7-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z'/%3E%3C/svg%3E")}
 .or-sep{display:flex;align-items:center;gap:10px;color:#8a9793;font-size:.8rem;margin:14px 0}
 .or-sep:before,.or-sep:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* جدول المواصفات */
+.specs-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.specs-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.specs-table tr+tr{border-top:1px solid var(--line)}
+.specs-table th{text-align:right;font-weight:600;color:#41524c;background:#f6f9f8;padding:11px 16px;width:38%;white-space:nowrap}
+.specs-table td{padding:11px 16px;color:#22312c}
