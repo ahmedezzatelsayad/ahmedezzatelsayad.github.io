@@ -297,27 +297,51 @@ function arNorm(s) {
     .replace(/ؤ/g, 'و')
     .replace(/ئ/g, 'ي')
     .replace(/ة/g, 'ه')
+    .replace(/[،؛؟٪٫٬۔«»“”"'’\-–—.,!?:;()\[\]\/\\]/g, ' ')
     .replace(/[^\w\u0600-\u06FF\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
+var AI_NORM = null;
+function aiNormAll() {
+  if (!AI_NORM) AI_NORM = AI_CATALOG.map((p) => [arNorm(p[1]), arNorm(p[1] + ' ' + p[2] + ' ' + p[5])]);
+  return AI_NORM;
+}
+
 function aiSearch(q, n) {
   const toks = arNorm(q).split(' ').filter((t) => t.length > 2 && !AR_STOP.includes(t));
   if (!toks.length) return [];
-  const out = [];
-  for (const p of AI_CATALOG) {
-    const name = arNorm(p[1]);
-    const body = arNorm(p[1] + ' ' + p[2] + ' ' + p[5]);
-    let s = 0;
-    for (const t of toks) {
-      if (name.includes(t)) s += 3;
-      else if (body.includes(t)) s += 1;
-    }
-    if (s > 0) out.push([s, p]);
+  const norm = aiNormAll();
+  const N = AI_CATALOG.length;
+  const df = {};
+  for (const t of toks) {
+    let c = 0;
+    for (const x of norm) if (x[1].includes(t)) c++;
+    df[t] = c;
   }
-  out.sort((a, b) => b[0] - a[0]);
-  return out.slice(0, n).map((x) => x[1]);
+  const scored = [];
+  for (let i = 0; i < AI_CATALOG.length; i++) {
+    const nm = norm[i][0];
+    const bd = norm[i][1];
+    let s = 0;
+    let nameHits = 0;
+    for (const t of toks) {
+      const d = df[t] || 0;
+      if (!d) continue;
+      const idf = Math.log(N / (1 + d));
+      if (nm.includes(t)) { s += 2.2 * idf; nameHits++; }
+      else if (bd.includes(t)) { s += idf; }
+    }
+    if (s > 0) scored.push([s, nameHits, AI_CATALOG[i]]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  if (!scored.length) return [];
+  const top = scored[0][0];
+  // لازم تطابق قوي: اسم المنتج اتطابق مع كلمة مميزة، أو مجموع قوي من الوصف
+  const strong = (scored[0][1] >= 1 && top >= 5) || top >= 7;
+  if (!strong) return [];
+  return scored.filter((x) => x[0] >= top * 0.5).slice(0, n).map((x) => x[2]);
 }
 
 function aiSystem(prodFacts, orderFacts) {
