@@ -980,3 +980,9 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
   .catbar-in{padding-inline:12px}
   .catbar-in::before{content:"";flex:0 0 2px}
 }
+
+/* slider mobile: تغليب قوي — الصورة كاملة (contain) بنسبة ٣:٤ */
+@media(max-width:767px){
+  .hero-slider .slide.slide-img picture{position:static;inset:auto;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;max-height:58vh;overflow:hidden;background:#0b3b32}
+  .hero-slider .slide.slide-img picture img{object-fit:contain;object-position:center;width:100%;height:100%}
+}
