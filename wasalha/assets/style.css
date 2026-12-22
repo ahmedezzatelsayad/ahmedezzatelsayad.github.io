@@ -1056,3 +1056,11 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
   .hero-slider .slide.slide-img[data-sku="KSA-256"] picture img{object-position:center 46%!important}
   .hero-slider .slide.slide-img[data-sku="KSA4063"] picture img{object-position:center 52%!important}
 }
+
+/* ضبط نهائي لموضع الكروب على الموبايل (كل منتج ليه موضعه) */
+@media(max-width:767px){
+  .hero-slider .slide.slide-img[data-sku="KSA4063"] picture img{object-position:center 15%!important}
+  .hero-slider .slide.slide-img[data-sku="KSA4198"] picture img{object-position:center 55%!important}
+  .hero-slider .slide.slide-img[data-sku="KSA-221"] picture img{object-position:center 42%!important}
+  .hero-slider .slide.slide-img[data-sku="KSA-256"] picture img{object-position:center 42%!important}
+}
