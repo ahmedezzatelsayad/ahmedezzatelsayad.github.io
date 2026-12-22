@@ -193,6 +193,11 @@ CATSLUG = dict(CATS)
 
 products = CAT['products']
 COMP_OVERRIDE = {'KSA-256': 277.0, 'KSA-205': 140.0, 'KSA-162': 379.0}
+try:  # تحديث أسعار المنافسين الجماعي بيكتب هنا (apply_prices.py)
+    COMP_OVERRIDE.update({str(k): float(v) for k, v in
+                          json.load(open(os.path.join(ROOT, 'comp_override.json'), encoding='utf-8')).items()})
+except Exception:
+    pass
 for p in products:
     if p['sku'] in COMP_OVERRIDE:
         p['comp'] = COMP_OVERRIDE[p['sku']]
