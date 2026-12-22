@@ -1141,8 +1141,8 @@ body.no-scroll{overflow:hidden}
 .ai-x:hover{background:rgba(255,255,255,.22)}
 .ai-body{flex:1;overflow-y:auto;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
 .ai-msg{display:flex}
-.ai-msg.me{justify-content:flex-start}
-.ai-msg.bot{justify-content:flex-end}
+.ai-msg.bot{justify-content:flex-start}
+.ai-msg.me{justify-content:flex-end}
 .ai-bub{max-width:85%;padding:10px 13px;border-radius:14px;font-size:.88rem;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .ai-msg.bot .ai-bub{background:#fff;border:1px solid var(--line);color:var(--ink);border-end-end-radius:5px}
 .ai-msg.me .ai-bub{background:var(--green);color:#fff;border-end-start-radius:5px}
