@@ -11,6 +11,12 @@ def strip_tags(s):
     s = html.unescape(s)
     return re.sub(r'\s+', ' ', s).strip()
 
+live = json.load(open(os.path.join(ROOT, 'live.json'), encoding='utf-8'))
+SUPPLIER = {}
+for _p in live:
+    _pub = 'WS-' + hashlib.md5(str(_p['sku']).encode()).hexdigest()[:6].upper()
+    SUPPLIER[_pub] = str(_p['sku'])
+
 rows = []
 for fn in sorted(os.listdir(P)):
     if not fn.endswith('.html'):
@@ -27,7 +33,7 @@ for fn in sorted(os.listdir(P)):
     desc = strip_tags(dm.group(1)) if dm else ''
     if len(desc) > 320:
         desc = desc[:320].rsplit(' ', 1)[0]
-    rows.append([sku, name, cat, price, fn[:-5], desc])
+    rows.append([sku, name, cat, price, fn[:-5], desc, SUPPLIER.get(sku, '')])
 
 print('products:', len(rows))
 os.makedirs('/tmp', exist_ok=True)
@@ -43,3 +49,14 @@ if n == 0:
 else:
     open(w, 'w', encoding='utf-8').write(new)
     print('spliced catalog:', len(blob), 'bytes')
+
+# ملف السيد الاحتياطي (الـworker بيعمل السيد تلقائيًا من نفس الكتالوج)
+_rows = []
+for r in rows:
+    for k in [r[0], r[6]]:
+        if k:
+            _rows.append((str(k).replace("'", "''"), r[3]))
+open(os.path.join(OUT, '_backend', 'catalog_seed.sql'), 'w', encoding='utf-8').write(
+    'INSERT OR REPLACE INTO catalog (sku, price, active) VALUES ' +
+    ','.join("('%s',%s,1)" % (k, pr) for k, pr in _rows))
+print('catalog_seed.sql rows:', len(_rows))

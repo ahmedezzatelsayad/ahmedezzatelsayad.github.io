@@ -1,3 +1,4 @@
+import sys
 # -*- coding: utf-8 -*-
 """وصلها — static store builder.
 Reads the product catalogue (catalog.json), applies the pricing rule, and writes
@@ -971,12 +972,12 @@ def card(p, depth=0):
     img_html = (f'<img src="{img}" alt="{e(p["name"])}" loading="lazy" decoding="async" width="600" height="600">'
                 if img else '')
     if p['decision'] == 'SELL':
-        action = (f'<a class="btn" href="{pre}p/{p["key"]}.html">اطلب الآن</a>'
+        action = (f'<a class="btn" href="{pre}p/{p["slug2"]}.html">اطلب الآن</a>'
                   f'<button class="add-btn" data-add data-sku="{e(p["sku"])}" data-name="{e(p["name"])}" '
                   f'data-price="{p["price"]}" data-img="{img}" data-cat="{e(p["cat"])}" aria-label="أضف للسلة">{ICONS["cart"]}</button>')
         price_html = price_row(p)
     else:
-        action = f'<a class="btn ghost" href="{pre}p/{p["key"]}.html">التفاصيل</a>'
+        action = f'<a class="btn ghost" href="{pre}p/{p["slug2"]}.html">التفاصيل</a>'
         price_html = ''
     return f'''<article class="card" data-sku="{e(p['sku'] or '')}" data-cat="{e(p['cat2'])}" data-search="{e(p['name'] + ' ' + p['cat'] + ' ' + (p['sku'] or ''))}">
 <a href="{pre}p/{p['slug2']}.html" aria-label="{e(p['name'])}"><div class="art">{img_html}<div class="tags">{tags}</div></div></a>
@@ -991,7 +992,7 @@ def card(p, depth=0):
 def soon_card(p, depth=0):
     pre = '../' if depth else ''
     img = img_url(p, depth)
-    return (f'<a class="soon-card" href="{pre}p/{p["key"]}.html"><img src="{img}" alt="" loading="lazy" width="112" height="112">'
+    return (f'<a class="soon-card" href="{pre}p/{p["slug2"]}.html"><img src="{img}" alt="" loading="lazy" width="112" height="112">'
             f'<div><b>{e(p["name"])}</b><span>قريبًا</span></div></a>') if img else ''
 
 
@@ -1172,7 +1173,7 @@ def deal_banner(items, depth=0):
     out = []
     for p in items[:4]:
         out.append(
-            f'<a class="deal-card" href="{pre}p/{p["key"]}.html">'
+            f'<a class="deal-card" href="{pre}p/{p["slug2"]}.html">'
             f'<div class="dc-art"><img src="{img_url(p, depth)}" alt="{e(p["name"])}" loading="lazy" width="400" height="400"></div>'
             f'<div class="dc-body"><span class="cat">{e(p["cat2"])}</span><b>{e(p["name"])}</b>'
             f'<span class="dc-price">{p["price"]:.0f} <small>ريال</small></span>'
@@ -1733,7 +1734,7 @@ def build_sitemap():
         llms.append(f'- [قسم {c}]({SITE}c/{slug}.html)')
     llms += ['', '## المنتجات المتاحة', '']
     for p in live:
-        llms.append(f'- [{p["name"]}]({SITE}p/{p["key"]}.html) — {p["price"]:.0f} ريال، شحن ١٩ ريال (مجاني من ١٤٩)، دفع عند الاستلام')
+        llms.append(f'- [{p["name"]}]({SITE}p/{p["slug2"]}.html) — {p["price"]:.0f} ريال، شحن ١٩ ريال (مجاني من ١٤٩)، دفع عند الاستلام')
     llms += ['', '## معلومات المتجر', '',
              '- الشحن: ١٩ ريال على الطلبات الأقل من ١٤٩ ريال، ومجاني من ١٤٩ ريال وأعلى، ٢–٥ أيام عمل.',
              '- الدفع: عند الاستلام (COD) — لا دفع مقدم.',
@@ -1862,3 +1863,11 @@ try:
     print('copy fixes applied:', _hits, 'in', _files, 'files')
 except Exception as _e:
     print('copy fixes skipped:', _e)
+
+
+# كتالوج المساعد + ملف أسعار الكتالوج بيتولّدوا مع كل بناء
+try:
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, 'make_ai_catalog.py')], check=False)
+except Exception as _e:
+    print('ai catalog skipped:', _e)
