@@ -411,6 +411,33 @@
     })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
+        /* السيرفر بيرفض لو السعر اتغيّر أو منتج مش متاح — بنحدّث السلة ونطلب تأكيد تاني */
+        if (res.status === 409 && res.body && res.body.error) {
+          var its = res.body.items || [];
+          if (res.body.error === "price_changed") {
+            var by = {}, names = [];
+            its.forEach(function (i) { by[i.sku] = i.price; if (i.name) names.push(i.name); });
+            var c = cart(), hit = false;
+            c.forEach(function (it) {
+              if (by[it.sku] != null && it.price !== by[it.sku]) { it.price = by[it.sku]; hit = true; }
+            });
+            if (hit) saveCart(c);
+            msg.className = "form-msg bad";
+            msg.textContent = "السعر اتحدّث على " + (names.slice(0, 3).join("، ") || "بعض المنتجات") +
+              ". حدّثنا سلتك بالسعر الجديد — راجعها وأكّد الطلب تاني.";
+            btn.disabled = false;
+            btn.textContent = btn.dataset.label || "تأكيد الطلب — الدفع عند الاستلام";
+            if (onDone) onDone(false);
+            setTimeout(function () { location.reload(); }, 2200);
+            return;
+          }
+          msg.className = "form-msg bad";
+          msg.textContent = res.body.message || "بعض المنتجات مش متاحة الحين. عدّل سلتك وجرّب تاني.";
+          btn.disabled = false;
+          btn.textContent = btn.dataset.label || "تأكيد الطلب — الدفع عند الاستلام";
+          if (onDone) onDone(false);
+          return;
+        }
         if (res.status >= 200 && res.status < 300 && res.body && res.body.code) {
           orderRecord.code = res.body.code;
           orderRecord.status = "تم استلام الطلب";

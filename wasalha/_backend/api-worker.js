@@ -513,6 +513,20 @@ async function route(request, env, url) {
 }
 
 /* ---------------- orders (public) ---------------- */
+const SHIP_FEE = 19;
+const FREE_SHIP_FROM = 149;
+
+/* أسعار الكتالوج من D1 — لو الجدول مش موجود أو فاضي بنرفض الطلب بدل ما نثق في المتصفح */
+async function catalogPrices(env, skus) {
+  const map = {};
+  const uniq = Array.from(new Set(skus.filter(Boolean)));
+  if (!uniq.length) return map;
+  const ph = uniq.map(() => '?').join(',');
+  const r = await env.DB.prepare('SELECT sku, price, active FROM catalog WHERE sku IN (' + ph + ')').bind(...uniq).all();
+  for (const row of (r.results || [])) map[row.sku] = { price: Number(row.price), active: Number(row.active) };
+  return map;
+}
+
 async function createOrder(request, env) {
   const body = await readJson(request);
   const name = String(body.name || '').trim();
@@ -533,13 +547,41 @@ async function createOrder(request, env) {
     kind: i.kind === 'bump' ? 'bump' : 'item',
     vendor: String(i.vendor || body.vendor || 'ksadrop').slice(0, 20)
   })).filter((i) => i.sku);
+  if (!clean.length) throw bad('no items');
+
+  /* ---------- السعر من عندنا بس: الكتالوج في D1 هو المصدر الوحيد ---------- */
+  const cat = await catalogPrices(env, clean.map((i) => i.sku));
+  const unavailable = [];
+  const changed = [];
+  for (const it of clean) {
+    const c = cat[it.sku];
+    if (!c || !c.active) { unavailable.push(it.name || it.sku); continue; }
+    if (Math.abs(c.price - it.price) > 0.5) {
+      changed.push({ sku: it.sku, name: it.name, price: c.price, sent: it.price });
+    }
+    it.price = c.price;   /* السعر اللي بيتخزن واللي بيتحسب هو سعر الكتالوج */
+  }
+  if (unavailable.length) {
+    return json({
+      error: 'unavailable',
+      message: 'بعض المنتجات في طلبك مش متاحة الحين. شيلها من السلة وجرّب تاني.',
+      items: unavailable.slice(0, 5)
+    }, 409);
+  }
+  if (changed.length) {
+    return json({
+      error: 'price_changed',
+      message: 'السعر اتحدّث على بعض المنتجات. راجع السلة بالسعر الجديد وأكّد الطلب تاني.',
+      items: changed.slice(0, 10)
+    }, 409);
+  }
 
   const subtotal = clean.reduce((a, i) => a + i.price * i.qty, 0);
-  // الخصم والشحن بيتحسبوا على السيرفر — مفيش ثقة في أرقام جاية من المتصفح
+  // الشحن والخصم بيتحسبوا هنا بس — أي رقم جاي من المتصفح بيتجاهل
   const coupon = String(body.coupon || '').toUpperCase().slice(0, 40);
   const freeShipCoupons = String(env.FREE_SHIP_COUPONS || 'SHIP19').split(',').map((c) => c.trim().toUpperCase());
   const discount = 0;
-  const shipping = (freeShipCoupons.includes(coupon) || subtotal - discount >= 149) ? 0 : 19;
+  const shipping = (freeShipCoupons.includes(coupon) || subtotal - discount >= FREE_SHIP_FROM) ? 0 : SHIP_FEE;
   const total = Math.max(0, subtotal - discount) + shipping;
 
   // حساب العميل: يتعمل تلقائيًا من بيانات الطلب — الطلب ما بيتوقفش على تسجيل دخول أبدًا

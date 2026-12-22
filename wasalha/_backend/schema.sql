@@ -172,3 +172,12 @@ CREATE TABLE IF NOT EXISTS chat_hits (
   ts TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_chat_hits_ip ON chat_hits(ip, ts);
+
+
+-- أسعار المتجر (المصدر الوحيد لحساب الطلبات) — sku قد يكون كود المورد أو المعرّف العام WS-XXXXXX
+CREATE TABLE IF NOT EXISTS catalog (
+  sku        TEXT PRIMARY KEY,
+  price      REAL NOT NULL,
+  active     INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
