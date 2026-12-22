@@ -1,0 +1,221 @@
+/* وصلها — صفحة الملف الشخصي: صورة ٤٠٠×٤٠٠ + بيانات + عناوين */
+(function () {
+  var root = document.querySelector('[data-profile]');
+  if (!root) return;
+  var A = window.wasalhaAuth;
+  if (!A || !A.tok()) { location.href = 'login.html'; return; }
+  var API = 'https://wasalha-api.awn-chat-eg.workers.dev';
+
+  function $(s, r) { return (r || root).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function msg(el, t, bad) { if (!el) return; el.textContent = t; el.className = 'form-msg ' + (bad ? 'bad' : 'ok'); }
+
+  var PHONE_ST = { none: 'الرقم غير موثّق', manual: 'موثّق يدويًا', otp: 'موثّق برمز SMS' };
+  var state = { user: null, addresses: [] };
+
+  /* ---------- تحميل البيانات ---------- */
+  function load() {
+    return A.api('/api/account/me').then(function (r) {
+      if (!r.ok) { A.setTok(''); location.href = 'login.html'; return; }
+      var b = r.body || {};
+      state.user = b.user || {};
+      state.addresses = b.addresses || [];
+      paintUser();
+      paintAddresses();
+    });
+  }
+
+  function paintUser() {
+    var u = state.user;
+    var img = $('[data-ava-img]'), ini = $('[data-ava-initial]');
+    if (u.has_avatar && u.avatar_url) {
+      img.src = API + u.avatar_url;
+      img.hidden = false; ini.hidden = true;
+    } else {
+      img.hidden = true; ini.hidden = false;
+      ini.textContent = (u.name || u.phone || '؟').trim().charAt(0) || '؟';
+    }
+    $('[data-prof-name]').textContent = u.name || 'بدون اسم';
+    $('[data-prof-phone]').textContent = u.phone ? ('0' + String(u.phone).replace(/^966/, '')) : '—';
+    var badge = $('[data-phone-badge]');
+    var st = u.phone_status || 'none';
+    badge.textContent = PHONE_ST[st] || PHONE_ST.none;
+    badge.className = 'vbadge ' + (st === 'none' ? 'v-none' : 'v-ok');
+    var f = $('[data-profile-form]');
+    f.elements.name.value = u.name || '';
+    f.elements.email.value = u.email || '';
+    f.elements.phone.value = u.phone ? ('0' + String(u.phone).replace(/^966/, '')) : '';
+  }
+
+  /* ---------- حفظ البيانات ---------- */
+  var pf = $('[data-profile-form]');
+  pf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = $('[data-profile-msg]'), btn = pf.querySelector('[type=submit]');
+    var name = pf.elements.name.value.trim(), email = pf.elements.email.value.trim();
+    if (name.length < 3) return msg(m, 'اكتب اسمك كامل (٣ حروف على الأقل).', true);
+    btn.disabled = true; msg(m, 'جارٍ الحفظ…');
+    A.api('/api/account/profile', { name: name, email: email }, 'PATCH').then(function (r) {
+      btn.disabled = false;
+      if (r.ok) { state.user.name = name; state.user.email = email; paintUser(); msg(m, 'تم حفظ بياناتك.'); }
+      else msg(m, (r.body && r.body.error) || 'ما قدرنا نحفظ — جرّب مرة ثانية.', true);
+    }).catch(function () { btn.disabled = false; msg(m, 'مشكلة اتصال.', true); });
+  });
+
+  /* ---------- الصورة الشخصية: قص مربع ٤٠٠×٤٠٠ + ضغط webp ---------- */
+  var file = $('[data-ava-file]');
+  file.addEventListener('change', function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var m = $('[data-ava-msg]');
+    if (!/^image\//.test(f.type)) return msg(m, 'اختَر صورة (jpg أو png).', true);
+    if (f.size > 8 * 1024 * 1024) return msg(m, 'الصورة كبيرة — ٨ ميجا أقصى.', true);
+    msg(m, 'جارٍ تجهيز الصورة…');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var S = 400, c = document.createElement('canvas');
+        c.width = S; c.height = S;
+        var side = Math.min(im.width, im.height);
+        var sx = (im.width - side) / 2, sy = (im.height - side) / 2;
+        c.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, S, S);
+        var data = c.toDataURL('image/webp', 0.82);
+        if (data.indexOf('data:image/webp') !== 0) data = c.toDataURL('image/jpeg', 0.85);
+        A.api('/api/account/avatar', { image: data }).then(function (r) {
+          if (r.ok) {
+            var img = $('[data-ava-img]');
+            img.src = API + r.body.url;
+            img.hidden = false; $('[data-ava-initial]').hidden = true;
+            state.user.has_avatar = 1;
+            msg(m, 'تم تحديث صورتك.');
+          } else msg(m, (r.body && r.body.error) || 'ما قدرنا نرفع الصورة.', true);
+        }).catch(function () { msg(m, 'مشكلة اتصال أثناء الرفع.', true); });
+      };
+      im.onerror = function () { msg(m, 'ما قدرنا نقرأ الصورة.', true); };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+
+  /* ---------- العناوين ---------- */
+  function addrLine(a) {
+    return [a.district, a.street, a.building ? ('مبنى ' + a.building) : '', a.city, a.region].filter(Boolean).join(' — ');
+  }
+
+  function paintAddresses() {
+    var box = $('[data-addr-list]');
+    if (!state.addresses.length) {
+      box.innerHTML = '<div class="acc-empty"><p class="muted">ما عندك عنوان محفوظ بعد.</p>' +
+        '<button type="button" class="btn" data-addr-new>أضف عنوانك الأول</button></div>';
+      return;
+    }
+    box.innerHTML = state.addresses.map(function (a) {
+      return '<div class="addr-card' + (a.is_default ? ' is-def' : '') + '">' +
+        '<div class="addr-top"><b>' + esc(a.label || 'العنوان') + '</b>' +
+        (a.is_default ? '<span class="vbadge v-ok">الافتراضي</span>' : '') + '</div>' +
+        '<p class="addr-line">' + esc(addrLine(a)) + '</p>' +
+        (a.extra ? '<p class="addr-extra">' + esc(a.extra) + '</p>' : '') +
+        '<div class="addr-acts">' +
+        '<button type="button" class="link-btn" data-addr-edit="' + esc(a.id) + '">تعديل</button>' +
+        (a.is_default ? '' : '<button type="button" class="link-btn" data-addr-def="' + esc(a.id) + '">اجعله افتراضي</button>') +
+        '<button type="button" class="link-btn danger" data-addr-del="' + esc(a.id) + '">حذف</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  var modal = $('[data-addr-modal]'), af = $('[data-addr-form]');
+  var regionSel = af.elements.region, citySel = af.elements.city;
+
+  function fillRegions(sel) {
+    var R = window.SA_REGIONS || {};
+    regionSel.innerHTML = '<option value="">اختر المنطقة</option>' + Object.keys(R).map(function (k) {
+      return '<option' + (k === sel ? ' selected' : '') + '>' + esc(k) + '</option>';
+    }).join('');
+    fillCities(sel, '');
+  }
+  function fillCities(region, sel) {
+    var R = window.SA_REGIONS || {};
+    var list = R[region] || [];
+    citySel.innerHTML = '<option value="">اختر المدينة</option>' + list.map(function (c) {
+      return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+  }
+  regionSel.addEventListener('change', function () { fillCities(regionSel.value, ''); });
+
+  function openAddr(a) {
+    af.reset();
+    af.dataset.id = a ? a.id : '';
+    $('[data-addr-title]').textContent = a ? 'تعديل العنوان' : 'عنوان جديد';
+    fillRegions(a ? a.region : '');
+    if (a && a.region) fillCities(a.region, a.city);
+    if (a) {
+      af.elements.label.value = a.label || '';
+      af.elements.district.value = a.district || '';
+      af.elements.street.value = a.street || '';
+      af.elements.building.value = a.building || '';
+      af.elements.extra.value = a.extra || '';
+      af.elements.is_default.checked = !!a.is_default;
+    }
+    msg($('[data-addr-msg]'), '');
+    modal.hidden = false;
+    document.body.classList.add('no-scroll');
+  }
+  function closeAddr() { modal.hidden = true; document.body.classList.remove('no-scroll'); }
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-addr-new],[data-addr-edit],[data-addr-del],[data-addr-def]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-addr-new')) return openAddr(null);
+    var id = t.getAttribute('data-addr-edit') || t.getAttribute('data-addr-del') || t.getAttribute('data-addr-def');
+    var a = state.addresses.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    if (t.hasAttribute('data-addr-edit')) return openAddr(a);
+    if (t.hasAttribute('data-addr-def')) {
+      var body = { label: a.label, region: a.region, city: a.city, district: a.district, street: a.street, building: a.building, extra: a.extra, is_default: 1 };
+      A.api('/api/account/address/' + encodeURIComponent(id), body, 'PATCH').then(load);
+      return;
+    }
+    if (t.hasAttribute('data-addr-del')) {
+      if (!confirm('تحذف العنوان «' + (a.label || 'العنوان') + '»؟')) return;
+      A.api('/api/account/address/' + encodeURIComponent(id), null, 'DELETE').then(load);
+    }
+  });
+
+  $('[data-addr-close]').addEventListener('click', closeAddr);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeAddr(); });
+
+  af.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = $('[data-addr-msg]');
+    var body = {
+      label: af.elements.label.value.trim(),
+      region: regionSel.value,
+      city: citySel.value,
+      district: af.elements.district.value.trim(),
+      street: af.elements.street.value.trim(),
+      building: af.elements.building.value.trim(),
+      extra: af.elements.extra.value.trim(),
+      is_default: af.elements.is_default.checked ? 1 : 0
+    };
+    if (!body.region || !body.city) return msg(m, 'اختر المنطقة والمدينة.', true);
+    if (!body.district || !body.street) return msg(m, 'اكتب الحي والشارع.', true);
+    var id = af.dataset.id;
+    var p = id ? A.api('/api/account/address/' + encodeURIComponent(id), body, 'PATCH')
+               : A.api('/api/account/address', body);
+    var btn = af.querySelector('[type=submit]');
+    btn.disabled = true; msg(m, 'جارٍ الحفظ…');
+    p.then(function (r) {
+      btn.disabled = false;
+      if (r.ok) { closeAddr(); load(); }
+      else msg(m, (r.body && r.body.error) || 'ما قدرنا نحفظ العنوان.', true);
+    }).catch(function () { btn.disabled = false; msg(m, 'مشكلة اتصال.', true); });
+  });
+
+  $$('[data-logout]').forEach(function (b) {
+    b.addEventListener('click', function () { A.setTok(''); location.href = 'index.html'; });
+  });
+
+  load();
+})();

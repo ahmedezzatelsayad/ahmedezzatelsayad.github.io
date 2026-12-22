@@ -305,6 +305,7 @@ async function route(request, env, url) {
   if (p === '/api/admin/stats' && m === 'GET') return stats(request, env);
   if (p === '/api/admin/products' && m === 'GET') return listProducts(request, env, url);
   if (p.startsWith('/api/admin/orders/') && m === 'GET') return orderDetail(request, env, p.split('/')[4]);
+  if (p.startsWith('/api/admin/customers/') && p.endsWith('/phone') && m === 'PATCH') return adminPhoneStatus(request, env, p.split('/')[4]);
   if (p === '/api/admin/users' && m === 'GET') return listUsers(request, env);
   if (p === '/api/admin/users' && m === 'POST') return createUser(request, env);
   if (p.startsWith('/api/admin/users/') && m === 'PATCH') return patchUser(request, env, p.split('/')[4]);
@@ -601,15 +602,15 @@ async function customerMe(request, env) {
     addresses = await env.DB.prepare('SELECT * FROM addresses WHERE account_id = ? ORDER BY is_default DESC, created_at DESC')
       .bind(sess.account_id).all();
   } catch (e) { addresses = { results: [] }; }
-  let extra = { has_avatar: 0, phone_verified: 0, avatar_v: 0 };
+  let extra = { has_avatar: 0, phone_status: 'none', avatar_v: 0 };
   try {
-    const acc = await env.DB.prepare("SELECT avatar_mime, phone_verified, COALESCE(avatar_v, 0) AS avatar_v FROM accounts WHERE id = ?")
+    const acc = await env.DB.prepare("SELECT avatar_mime, phone_status, COALESCE(avatar_v, 0) AS avatar_v FROM accounts WHERE id = ?")
       .bind(sess.account_id).first();
-    if (acc) extra = { has_avatar: acc.avatar_mime ? 1 : 0, phone_verified: Number(acc.phone_verified) || 0, avatar_v: Number(acc.avatar_v) || 0 };
+    if (acc) extra = { has_avatar: acc.avatar_mime ? 1 : 0, phone_status: acc.phone_status || 'none', avatar_v: Number(acc.avatar_v) || 0 };
   } catch (e) { /* الأعمدة الجديدة لسه مش موجودة */ }
   return json({ user: {
       id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email,
-      has_avatar: extra.has_avatar, phone_verified: extra.phone_verified,
+      has_avatar: extra.has_avatar, phone_status: extra.phone_status,
       avatar_url: extra.has_avatar ? '/api/account/avatar/' + sess.account_id + '?v=' + extra.avatar_v : null
     },
     orders: list, addresses: addresses.results || [] });
@@ -932,6 +933,19 @@ async function patchUser(request, env, id) {
   await env.DB.prepare('UPDATE accounts SET role = ?, status = ? WHERE id = ?').bind(role, status, id).run();
   await audit(env, actor, 'user.update', id, { role: before.role, status: before.status }, { role, status }, request);
   return json({ ok: true });
+}
+
+/* توكيد الجوال يدويًا من الدعم: none | manual | otp */
+async function adminPhoneStatus(request, env, id) {
+  const actor = await requireRole(request, env, 'orders');
+  const body = await readJson(request);
+  const st = String(body.status || '');
+  if (!['none', 'manual', 'otp'].includes(st)) throw bad('status must be none|manual|otp', 400);
+  const acc = await env.DB.prepare("SELECT id, phone, phone_status FROM accounts WHERE id = ? AND kind = 'customer'").bind(id).first();
+  if (!acc) throw bad('customer not found', 404);
+  await env.DB.prepare('UPDATE accounts SET phone_status = ? WHERE id = ?').bind(st, id).run();
+  await audit(env, actor, 'account.phone_status', id, { phone_status: acc.phone_status }, { phone_status: st }, request);
+  return json({ ok: true, id: id, phone_status: st });
 }
 
 async function listAudit(request, env, url) {

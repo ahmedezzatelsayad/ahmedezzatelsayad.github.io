@@ -157,7 +157,8 @@ CREATE INDEX IF NOT EXISTS idx_addresses_account ON addresses(account_id);
 ALTER TABLE accounts ADD COLUMN avatar TEXT;                 -- base64 لصورة ٤٠٠×٤٠٠ webp (٤٠٠ كيلوبايت أقصى)
 ALTER TABLE accounts ADD COLUMN avatar_mime TEXT;
 ALTER TABLE accounts ADD COLUMN avatar_v INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE accounts ADD COLUMN phone_verified INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE accounts ADD COLUMN phone_verified INTEGER NOT NULL DEFAULT 0; -- قديم
+ALTER TABLE accounts ADD COLUMN phone_status TEXT NOT NULL DEFAULT 'none'; -- none | manual | otp
 
 -- ربط طلب المتجر بطلب KSA Drop للتتبع
 ALTER TABLE orders ADD COLUMN ksa_order_id TEXT;

@@ -867,6 +867,7 @@ def header(depth=0, active=''):
 {a('index.html','الرئيسية','home')}
 {a('index.html#products','المنتجات','products')}
 {a('track.html','تتبع الطلب','track')}
+{a('profile.html','ملفي الشخصي','profile')}
 {a('contact.html','تواصل معنا','contact')}
 </nav>
 <div class="head-actions">
@@ -1675,12 +1676,20 @@ AUTH_PAGES = {
 }
 
 
+PROFILE_BODY = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'profile_body.html'), encoding='utf-8').read()
+AUTH_PAGES['profile.html'] = ("ملفي الشخصي | وصلها", "صورتك وبياناتك وعناوينك في وصلها.", PROFILE_BODY)
+
+
 def build_auth():
     for fn, (title, desc, body) in AUTH_PAGES.items():
         out = head(title, desc, fn, 0)
         out += header(0, '') + '<main>' + body + '</main>' + footer(0)
         _authv = _ver(os.path.join(OUT, 'assets', 'auth.js'))
-        out = out.replace('</body>', '<script src="assets/auth.js?v=' + _authv + '" defer></script></body>')
+        extra = ''
+        if fn == 'profile.html':
+            extra = '<script>window.SA_REGIONS=' + REGIONS_JSON + ';</script>'
+            extra += '<script src="assets/profile.js?v=' + _ver(os.path.join(OUT, 'assets', 'profile.js')) + '" defer></script>'
+        out = out.replace('</body>', '<script src="assets/auth.js?v=' + _authv + '" defer></script>' + extra + '</body>')
         open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(out)
 
 

@@ -1,0 +1,57 @@
+<div class="wrap"><div class="prof" data-profile>
+<div class="prof-head">
+<div class="prof-ava">
+<img data-ava-img alt="صورتك الشخصية" hidden>
+<span class="prof-ava-ini" data-ava-initial>؟</span>
+<label class="prof-ava-edit" for="ava-file">تغيير الصورة</label>
+<input id="ava-file" type="file" accept="image/*" data-ava-file hidden>
+</div>
+<div class="prof-id">
+<h1 data-prof-name>—</h1>
+<p class="prof-phone"><span dir="ltr" data-prof-phone>—</span> <span class="vbadge v-none" data-phone-badge>الرقم غير موثّق</span></p>
+<p class="prof-hint">نتأكد من رقمك مع فريقنا وقت تأكيد الطلب قبل الشحن.</p>
+<div class="form-msg" data-ava-msg role="status"></div>
+</div>
+</div>
+<div class="prof-grid">
+<section class="prof-card">
+<h2>بياناتي</h2>
+<form data-profile-form novalidate>
+<div class="field"><label for="p-name">الاسم</label><input id="p-name" name="name" autocomplete="name"></div>
+<div class="field"><label for="p-email">الإيميل (اختياري)</label><input id="p-email" name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label for="p-phone">رقم الجوال</label><input id="p-phone" name="phone" dir="ltr" disabled></div>
+<button type="submit" class="btn block">حفظ التعديلات</button>
+<div class="form-msg" data-profile-msg role="status"></div>
+</form>
+</section>
+<section class="prof-card">
+<div class="prof-card-head"><h2>عناويني</h2><button type="button" class="btn ghost sm" data-addr-new>+ عنوان جديد</button></div>
+<div data-addr-list><p class="muted">جارٍ التحميل…</p></div>
+</section>
+</div>
+<div class="prof-links"><a class="btn ghost" href="account.html">طلباتي</a><a class="btn ghost" href="track.html">تتبع طلب</a><button type="button" class="btn ghost" data-logout>تسجيل خروج</button></div>
+</div></div>
+<div class="addr-modal" data-addr-modal hidden>
+<div class="addr-card-modal" role="dialog" aria-modal="true">
+<button type="button" class="addr-x" data-addr-close aria-label="إغلاق">×</button>
+<h2 data-addr-title>عنوان جديد</h2>
+<form data-addr-form novalidate>
+<div class="field"><label for="a-label">اسم العنوان</label><input id="a-label" name="label" placeholder="البيت / العمل" maxlength="24"></div>
+<div class="addr-2">
+<div class="field"><label for="a-region">المنطقة</label><select id="a-region" name="region"></select></div>
+<div class="field"><label for="a-city">المدينة</label><select id="a-city" name="city"></select></div>
+</div>
+<div class="addr-2">
+<div class="field"><label for="a-district">الحي</label><input id="a-district" name="district" autocomplete="address-level3"></div>
+<div class="field"><label for="a-street">الشارع</label><input id="a-street" name="street" autocomplete="address-line1"></div>
+</div>
+<div class="addr-2">
+<div class="field"><label for="a-building">رقم المبنى</label><input id="a-building" name="building" inputmode="numeric" autocomplete="street-address"></div>
+<div class="field"><label for="a-extra">علامة مميزة</label><input id="a-extra" name="extra" placeholder="أقرب معلم، الدور…"></div>
+</div>
+<label class="addr-def"><input type="checkbox" name="is_default"> اجعله العنوان الافتراضي</label>
+<button type="submit" class="btn block">حفظ العنوان</button>
+<div class="form-msg" data-addr-msg role="status"></div>
+</form>
+</div>
+</div>
