@@ -991,3 +991,16 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .hero-slider .slide.slide-img{aspect-ratio:auto!important;display:block;min-height:0;height:auto;overflow:hidden}
 .hero-slider .slide.slide-img picture{position:relative!important;inset:auto!important;display:block;width:100%;height:auto;max-height:none!important;overflow:visible}
 .hero-slider .slide.slide-img picture img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}
+
+/* ---------- موبايل: الصورة كاملة فوق والنص تحتها (مفيش تدرّج بيغطي المنتج) ---------- */
+@media(max-width:767px){
+  .hero-slider .slide.slide-img{display:flex!important;flex-direction:column;background:#0b3b32;overflow:hidden}
+  .hero-slider .slide.slide-img picture{position:relative!important;inset:auto!important;width:100%;height:auto;max-height:none!important;overflow:visible;background:#0b3b32}
+  .hero-slider .slide.slide-img picture img{width:100%;height:auto;display:block;object-fit:contain}
+  .hero-slider .slide.slide-img::after{display:none!important}
+  .hero-slider .slide.slide-img .slide-in{position:static!important;inset:auto!important;background:#0b3b32;padding:14px 18px 34px;max-width:none;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:right}
+  .hero-slider .slide.slide-img .slide-in h2{font-size:1.15rem;margin:0}
+  .hero-slider .slide.slide-img .slide-in p{font-size:.86rem;margin:0;color:#DCEDE7}
+  .hero-slider .slide.slide-img .slide-in .btn{padding:10px 22px;font-size:.9rem}
+  .hero-slider .s-dots{bottom:8px}
+}
