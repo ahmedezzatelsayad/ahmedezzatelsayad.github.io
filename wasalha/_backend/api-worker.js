@@ -132,7 +132,7 @@ function corsHeaders(origin) {
   return {
     'access-control-allow-origin': allow,
     'access-control-allow-headers': 'content-type, authorization, x-store-session',
-    'access-control-allow-methods': 'GET, POST, PATCH, PUT, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
     'access-control-allow-credentials': 'true',
     'vary': 'origin'
   };
