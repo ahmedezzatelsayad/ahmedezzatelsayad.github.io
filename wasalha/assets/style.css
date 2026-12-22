@@ -986,3 +986,8 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
   .hero-slider .slide.slide-img picture{position:static;inset:auto;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;max-height:58vh;overflow:hidden;background:#0b3b32}
   .hero-slider .slide.slide-img picture img{object-fit:contain;object-position:center;width:100%;height:100%}
 }
+
+/* ---------- قاعدة نهائية للسلايدر: الصورة كاملة دايمًا، مقاسها هي اللي بيحدد الكادر ---------- */
+.hero-slider .slide.slide-img{aspect-ratio:auto!important;display:block;min-height:0;height:auto;overflow:hidden}
+.hero-slider .slide.slide-img picture{position:relative!important;inset:auto!important;display:block;width:100%;height:auto;max-height:none!important;overflow:visible}
+.hero-slider .slide.slide-img picture img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center}

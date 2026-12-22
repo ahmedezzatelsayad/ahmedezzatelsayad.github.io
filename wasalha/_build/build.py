@@ -1082,18 +1082,15 @@ def hero_slider():
          'sub': 'الشحن ١٩ ريال على الطلبات الأقل، وتوصيل ٢–٥ أيام عمل لكل مدن المملكة.',
          'price': None, 'href': 'index.html#products', 'cta': 'تسوّق الآن'},
     ]
-    # ٥ شرائح كلها منتجات حقيقية بصورها (مفيش رسوم)
-    _sl = [s for s in slides if s.get('href', '').startswith('p/')]
-    for _p in live:
-        if len(_sl) >= 5:
-            break
-        if any(s.get('href') == 'p/' + _p['slug2'] + '.html' for s in _sl):
-            continue
-        _im = img_url(_p)
-        _sl.append({'desk': _im, 'desk2': _im, 'mob': _im, 'mob2': _im,
-                    'title': _p['name'], 'sub': _p.get('sub') or '',
-                    'price': _p.get('price'), 'href': 'p/' + _p['slug2'] + '.html', 'cta': 'اطلب الآن'})
-    slides = _sl[:5]
+    # شرائح المنتجات بس، وكل شريحة لازم بانر حقيقي موجود على الديسك:
+    # 900×1200 للموبايل و1600×600 للديسكتوب. ممنوع صورة منتج خام في كادر بانر —
+    # الشريحة اللي ملهاش بانر بتتشال خالص بدل ما تتعرض مقصوصة.
+    _BAN = os.path.join(os.path.dirname(ROOT), 'assets', 'banners')
+    def _has_banner(sl):
+        return all(os.path.exists(os.path.join(_BAN, os.path.basename(x)))
+                   for x in (sl['desk'], sl['desk2'], sl['mob'], sl['mob2']))
+    slides = [s for s in slides if s.get('href', '').startswith('p/') and _has_banner(s)]
+    slides = slides[:5]
     out = ['<section class="hero-slider" data-slider aria-label="عروض ومميزات وصلها"><div class="slides">']
     for i, sl in enumerate(slides):
         eager = ' loading="eager" fetchpriority="high"' if i == 0 else ' loading="lazy"'
