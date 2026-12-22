@@ -830,7 +830,8 @@ async function customerAddressAdd(request, env) {
 async function customerAddressDelete(request, env, id) {
   const sess = await customerSession(request, env);
   if (!sess) throw bad('unauthorized', 401);
-  await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).run();
+  const res = await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).run();
+  if (!res || !res.meta || !res.meta.changes) throw bad('العنوان غير موجود', 404);
   return json({ ok: true });
 }
 
