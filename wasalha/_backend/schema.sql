@@ -163,3 +163,12 @@ ALTER TABLE accounts ADD COLUMN phone_status TEXT NOT NULL DEFAULT 'none'; -- no
 -- ربط طلب المتجر بطلب KSA Drop للتتبع
 ALTER TABLE orders ADD COLUMN ksa_order_id TEXT;
 ALTER TABLE orders ADD COLUMN ksa_order_number TEXT;
+
+
+-- عدّاد رسائل المساعد الذكي (حد لكل IP في الساعة)
+CREATE TABLE IF NOT EXISTS chat_hits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ip TEXT,
+  ts TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_chat_hits_ip ON chat_hits(ip, ts);

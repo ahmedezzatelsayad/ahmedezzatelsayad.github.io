@@ -738,6 +738,7 @@ def _ver(path):
 
 CSSV = _ver(os.path.join(OUT, 'assets', 'style.css'))
 JSV = _ver(os.path.join(OUT, 'assets', 'app.js'))
+AIV = _ver(os.path.join(OUT, 'assets', 'assistant.js'))
 
 
 def e(s):
@@ -935,6 +936,7 @@ def footer(depth=0):
 </div>
 <script>window.SA_REGIONS={REGIONS_JSON};</script>
 <script src="{pre}assets/app.js?v={JSV}" defer></script>
+<script src="{pre}assets/assistant.js?v={AIV}" defer></script>
 </body>
 </html>
 '''

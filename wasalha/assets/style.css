@@ -1115,3 +1115,62 @@ body.no-scroll{overflow:hidden}
 /* الصورة الشخصية: احترام hidden */
 .prof-ava img[hidden]{display:none!important}
 .prof-ava-ini[hidden]{display:none!important}
+
+/* ---------- المساعد الذكي ---------- */
+.ai-root{--ai-bottom:16px;position:relative;z-index:150}
+.ai-fab{
+  position:fixed;inset-inline-end:16px;bottom:var(--ai-bottom);z-index:150;
+  display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 18px;border:0;border-radius:999px;
+  background:var(--green);color:#fff;font:600 .92rem/1 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;
+  box-shadow:0 8px 24px rgba(14,124,102,.32);transition:transform .16s ease,background .16s ease;
+}
+.ai-fab:hover{background:var(--green-700);transform:translateY(-1px)}
+.ai-fab svg{flex:none}
+.ai-root.open .ai-fab{display:none}
+.ai-panel{
+  position:fixed;inset-inline-end:16px;bottom:var(--ai-bottom);z-index:151;
+  width:376px;max-width:calc(100vw - 24px);height:min(560px,72vh);display:none;flex-direction:column;
+  background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(9,38,31,.22);overflow:hidden;
+}
+.ai-root.open .ai-panel{display:flex}
+.ai-head{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--green-900);color:#fff}
+.ai-head-t{display:flex;flex-direction:column;gap:2px;flex:1}
+.ai-head-t b{font-size:.98rem}
+.ai-head-t span{font-size:.76rem;color:#A9C6BC}
+.ai-x{width:32px;height:32px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:1.25rem;line-height:1;cursor:pointer}
+.ai-x:hover{background:rgba(255,255,255,.22)}
+.ai-body{flex:1;overflow-y:auto;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}
+.ai-msg{display:flex}
+.ai-msg.me{justify-content:flex-start}
+.ai-msg.bot{justify-content:flex-end}
+.ai-bub{max-width:85%;padding:10px 13px;border-radius:14px;font-size:.88rem;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.ai-msg.bot .ai-bub{background:#fff;border:1px solid var(--line);color:var(--ink);border-end-end-radius:5px}
+.ai-msg.me .ai-bub{background:var(--green);color:#fff;border-end-start-radius:5px}
+.ai-typing .ai-bub{display:flex;gap:4px;align-items:center;padding:13px}
+.ai-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.45;animation:aidot 1.1s infinite}
+.ai-typing i:nth-child(2){animation-delay:.15s}
+.ai-typing i:nth-child(3){animation-delay:.3s}
+@keyframes aidot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:.9;transform:translateY(-3px)}}
+.ai-prods{display:flex;flex-direction:column;gap:7px;margin:2px 0 4px}
+.ai-prod{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink)}
+.ai-prod:hover{border-color:var(--green);background:var(--green-050)}
+.ai-prod b{font-size:.85rem;font-weight:600}
+.ai-prod span{font-size:.82rem;color:var(--green-700);font-weight:700;flex:none}
+.ai-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px;background:var(--soft)}
+.ai-chips[hidden]{display:none}
+.ai-chip{border:1px solid var(--line);background:#fff;color:var(--ink-2);font:500 .78rem/1 'IBM Plex Sans Arabic',sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}
+.ai-chip:hover{border-color:var(--green);color:var(--green-700)}
+.ai-form{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.ai-in{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:400 .88rem/1.4 'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:var(--soft)}
+.ai-in:focus{outline:2px solid var(--green-050);border-color:var(--green)}
+.ai-send{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ai-send:hover{background:var(--green-700)}
+.ai-send:disabled{opacity:.5;cursor:default}
+.ai-foot{padding:0 12px 10px;font-size:.7rem;color:var(--muted);text-align:center;background:#fff}
+.ai-foot a{color:var(--green-700);text-decoration:underline}
+@media (max-width:640px){
+  .ai-fab{padding:0;width:54px;height:54px;justify-content:center}
+  .ai-fab-txt{display:none}
+  .ai-panel{inset-inline:0;bottom:0;width:100%;max-width:100%;height:80vh;border-radius:20px 20px 0 0;border-bottom:0}
+  .ai-panel .ai-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
