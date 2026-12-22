@@ -1111,3 +1111,7 @@ body.no-scroll{overflow:hidden}
   .addr-2{grid-template-columns:1fr}
   .prof-links .btn{flex:1 1 auto;text-align:center}
 }
+
+/* الصورة الشخصية: احترام hidden */
+.prof-ava img[hidden]{display:none!important}
+.prof-ava-ini[hidden]{display:none!important}

@@ -125,7 +125,7 @@
     }).join('');
   }
 
-  var modal = $('[data-addr-modal]'), af = $('[data-addr-form]');
+  var modal = document.querySelector('[data-addr-modal]'), af = document.querySelector('[data-addr-form]');
   var regionSel = af.elements.region, citySel = af.elements.city;
 
   function fillRegions(sel) {
@@ -147,7 +147,7 @@
   function openAddr(a) {
     af.reset();
     af.dataset.id = a ? a.id : '';
-    $('[data-addr-title]').textContent = a ? 'تعديل العنوان' : 'عنوان جديد';
+    document.querySelector('[data-addr-title]').textContent = a ? 'تعديل العنوان' : 'عنوان جديد';
     fillRegions(a ? a.region : '');
     if (a && a.region) fillCities(a.region, a.city);
     if (a) {
@@ -158,7 +158,7 @@
       af.elements.extra.value = a.extra || '';
       af.elements.is_default.checked = !!a.is_default;
     }
-    msg($('[data-addr-msg]'), '');
+    msg(document.querySelector('[data-addr-msg]'), '');
     modal.hidden = false;
     document.body.classList.add('no-scroll');
   }
@@ -183,12 +183,12 @@
     }
   });
 
-  $('[data-addr-close]').addEventListener('click', closeAddr);
+  document.querySelector('[data-addr-close]').addEventListener('click', closeAddr);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeAddr(); });
 
   af.addEventListener('submit', function (e) {
     e.preventDefault();
-    var m = $('[data-addr-msg]');
+    var m = document.querySelector('[data-addr-msg]');
     var body = {
       label: af.elements.label.value.trim(),
       region: regionSel.value,
@@ -213,7 +213,7 @@
     }).catch(function () { btn.disabled = false; msg(m, 'مشكلة اتصال.', true); });
   });
 
-  $$('[data-logout]').forEach(function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-logout]'), function (b) {
     b.addEventListener('click', function () { A.setTok(''); location.href = 'index.html'; });
   });
 
