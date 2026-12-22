@@ -959,3 +959,24 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
 .specs-table tr+tr{border-top:1px solid var(--line)}
 .specs-table th{text-align:right;font-weight:600;color:#41524c;background:#f6f9f8;padding:11px 16px;width:38%;white-space:nowrap}
 .specs-table td{padding:11px 16px;color:#22312c}
+
+/* ---------- slider: mobile fixes (نص ملتف بالكامل + منتج غير مقصوص) ---------- */
+@media(max-width:767px){
+  .slide.slide-img .slide-in{align-items:stretch;text-align:right}
+  .slide.slide-img .slide-in h2,
+  .slide.slide-img .slide-in p{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+  .slide.slide-img .slide-in .btn{align-self:flex-start;width:auto}
+  .slide.slide-img .slide-in .slide-price{align-self:flex-start}
+  /* الصورة كاملة من غير قص: نسبة الصورة الأصلية + contain على خلفية الشريحة */
+  .slide.slide-img picture{aspect-ratio:3/4;max-height:58vh;background:#0b3b32;display:flex;align-items:center;justify-content:center}
+  .slide.slide-img img{object-fit:contain;width:100%;height:100%}
+}
+.slide-in p,.slide-in h2{overflow-wrap:anywhere}
+
+/* شريط الأقسام: سكرول أفقي نظيف بدون قص نص */
+.catbar-in{scroll-snap-type:x proximity;scroll-padding-inline:12px}
+.catbar-link{scroll-snap-align:start}
+@media(max-width:720px){
+  .catbar-in{padding-inline:12px}
+  .catbar-in::before{content:"";flex:0 0 2px}
+}
