@@ -1176,3 +1176,5 @@ body.no-scroll{overflow:hidden}
 }
 
 .prof input[disabled],.prof-grid input[disabled]{background:var(--soft);color:var(--muted);cursor:not-allowed}
+
+@media (max-width:640px){main{padding-bottom:96px}}

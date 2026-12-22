@@ -401,7 +401,7 @@ async function chatHandler(request, env) {
     .slice(-8)
     .map((m) => ({ role: m.role, content: String(m.content).slice(0, 600) }));
   if (!clean.length || clean[clean.length - 1].role !== 'user') throw bad('message required');
-  if (!env.AI) return json({ reply: 'المساعد مش متاح دلوقتي. راسلنا من صفحة «تواصل معنا» وبنرد عليك.', escalate: true, products: [] }, 200);
+  if (!env.AI) return json({ reply: 'المساعد مو متاح الحين. راسلنا من صفحة «تواصل معنا» ونرد عليك.', escalate: true, products: [] }, 200);
 
   const ip = request.headers.get('cf-connecting-ip') || 'na';
   const hourAgo = new Date(Date.now() - 3600e3).toISOString();
@@ -454,7 +454,7 @@ async function chatHandler(request, env) {
   const _orderTotal = (orderFacts && /الإجمالي: (\d+)/.exec(orderFacts)) ? /الإجمالي: (\d+)/.exec(orderFacts)[1] : null;
   reply = aiGroundedReply(reply, products, _orderTotal);
   if (!reply) {
-    reply = 'ما قدرت أجاوب على السؤال ده دلوقتي. تقدر تراسلنا من صفحة «تواصل معنا» وبنرد عليك في أسرع وقت.';
+    reply = 'ما قدرت أجاوب على سؤالك الحين. راسلنا من صفحة «تواصل معنا» ونرد عليك بأسرع وقت.';
   }
 
   return json({

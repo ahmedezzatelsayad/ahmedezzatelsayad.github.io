@@ -9,7 +9,7 @@
   try { hist = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { hist = []; }
   if (!Array.isArray(hist)) hist = [];
 
-  var CHIPS = ["كم الشحن؟", "مدة التوصيل كام يوم؟", "أبغى هدية للمطبخ", "وين طلبي؟", "سياسة الاسترجاع"];
+  var CHIPS = ["كم الشحن؟", "كم مدة التوصيل؟", "أبغى هدية للمطبخ", "وين طلبي؟", "كيف أرجّع منتج؟"];
 
   function el(tag, cls, txt) {
     var n = document.createElement(tag);
@@ -21,6 +21,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(hist.slice(-MAX))); } catch (e) {}
   }
 
+  var SKIP = /(profile|cart|login|register|thanks)\.html$/.test(location.pathname);
+  if (SKIP) return;
+
   var root = el("div", "ai-root");
   var fab = el("button", "ai-fab");
   fab.type = "button";
@@ -31,7 +34,7 @@
   panel.setAttribute("aria-label", "مساعد وصلها");
   panel.innerHTML =
     '<header class="ai-head">' +
-      '<div class="ai-head-t"><b>مساعد وصلها</b><span>اسألني عن أي منتج أو عن طلبك</span></div>' +
+      '<div class="ai-head-t"><b>مساعد وصلها</b><span>اسألني عن أي منتج أو عن حالة طلبك</span></div>' +
       '<button type="button" class="ai-x" aria-label="إغلاق">×</button>' +
     '</header>' +
     '<div class="ai-body" data-ai-body></div>' +
@@ -151,7 +154,7 @@
       })
       .catch(function () {
         typing(false);
-        var msg = "ما قدرت أوصل للمساعد دلوقتي. تحقق من الاتصال، أو راسلنا من صفحة «تواصل معنا» وبنرد عليك.";
+        var msg = "ما قدرت أوصل للمساعد الحين. تأكد من اتصالك، أو راسلنا من صفحة «تواصل معنا» ونرد عليك.";
         addMsg("bot", msg);
         hist.push({ role: "assistant", content: msg });
         save();
