@@ -276,7 +276,7 @@ async function audit(env, actor, action, target, before, after, request) {
 /* ---------------- المساعد الذكي (Workers AI) ---------------- */
 const AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const AI_FALLBACK = '@cf/meta/llama-3.1-8b-instruct';
-const SITE_URL = 'https://ahmedezzatelsayad.github.io/wasalha/';
+const AI_SITE = 'https://ahmedezzatelsayad.github.io/wasalha/';
 
 const ORDER_AR = {
   new: 'تم استلام الطلب وبنأكده معك بالاتصال',
@@ -386,7 +386,7 @@ async function chatHandler(request, env) {
   }
 
   const prodFacts = products.length
-    ? products.map((p) => '- ' + p[1] + ' | ' + p[3] + ' ريال | قسم: ' + p[2] + ' | ' + SITE_URL + 'p/' + p[4] + '.html | ' + String(p[5] || '').slice(0, 150)).join('\n')
+    ? products.map((p) => '- ' + p[1] + ' | ' + p[3] + ' ريال | قسم: ' + p[2] + ' | ' + AI_SITE + 'p/' + p[4] + '.html | ' + String(p[5] || '').slice(0, 150)).join('\n')
     : '';
 
   const messages = [{ role: 'system', content: aiSystem(prodFacts, orderFacts) }].concat(clean);
