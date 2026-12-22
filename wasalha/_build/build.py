@@ -1102,7 +1102,7 @@ def hero_slider():
                '<img src="' + sl['desk'] + '" srcset="' + sl['desk'] + ' 1x, ' + sl['desk2'] + ' 2x"'
                ' width="1600" height="600" alt="' + e(sl['title']) + '"' + eager + '></picture>')
         price = ('<span class="slide-price">' + f"{sl['price']:.0f}" + ' <small>ريال</small></span>') if sl.get('price') else ''
-        out.append('<article class="slide slide-img">' + pic +
+        out.append('<article class="slide slide-img" style="--b:url(\'' + sl['mob'] + '\')">' + pic +
                    '<div class="slide-in"><h2>' + e(sl['title']) + '</h2><p>' + e(sl['sub']) + '</p>'
                    + '<div class="slide-cta">' + price + '<a class="btn" href="' + sl['href'] + '">' + e(sl['cta']) + '</a></div></div></article>')
     out.append('</div><button class="s-nav prev" type="button" aria-label="السابق">‹</button>'

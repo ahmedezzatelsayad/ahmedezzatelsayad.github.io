@@ -1023,3 +1023,16 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
   .hero-slider .slide.slide-img .slide-in .btn{padding:8px 18px!important;font-size:.85rem!important;line-height:1.1!important;white-space:nowrap!important}
   .hero-slider .s-dots{bottom:6px!important}
 }
+
+
+/* ================= سلايدر الموبايل: الكادر ممتلئ بلون البراند (بلور من نفس البانر) ================= */
+@media(max-width:767px){
+  .hero-slider .slide.slide-img{position:relative!important;isolation:isolate}
+  .hero-slider .slide.slide-img::before{content:"";position:absolute;inset:0;background-image:var(--b);background-size:cover;background-position:center;filter:blur(26px) brightness(.62) saturate(1.05);transform:scale(1.3);z-index:0;pointer-events:none}
+  .hero-slider .slide.slide-img picture{position:relative!important;z-index:1;height:30vh!important;max-height:30vh!important;background:transparent!important}
+  .hero-slider .slide.slide-img .slide-in{position:relative!important;z-index:1}
+  /* عنوان القسم: مضغوط على الموبايل عشان أول صف منتجات يبان من غير سكرول */
+  #products .sec-head{margin-bottom:10px!important;padding:0!important;min-height:0!important}
+  #products .sec-head h2{font-size:1.1rem!important;line-height:1.25!important;margin:0 0 2px!important}
+  #products .sec-head p{font-size:.76rem!important;line-height:1.35!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+}
