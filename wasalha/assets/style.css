@@ -449,8 +449,11 @@ footer.site li a:hover{color:#fff}
 }
 @media (max-width:960px){
   .p-hero{grid-template-columns:1fr;gap:18px}
-  .p-art{order:1;position:static;width:100%;aspect-ratio:1/1}
+  .p-art{order:1;position:static;width:min(100%,70vw);margin-inline:auto;aspect-ratio:1/1}
   .p-info{order:2}
+  /* مسافة تحت المحتوى قد الشريط الثابت عشان ما يغطيش آخر الوصف */
+  main.p-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  footer.site{margin-bottom:0}
 }
 
 /* ---------- landing page ---------- */

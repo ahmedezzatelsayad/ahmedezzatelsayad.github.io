@@ -1456,7 +1456,7 @@ def build_product(p):
         {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['slug2'] + '.html'}]}
     out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
                schema={"@graph": [schema, crumb_schema, faq_schema()]})
-    out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
+    out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1)
     open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)
     if p['key'] != p['slug2']:
         _tgt = p['slug2'] + '.html'
@@ -1622,7 +1622,7 @@ def build_category(name, slug):
 '''
     title = f'{name} | وصلها'
     out = head(title, f'تسوّق {name} من وصلها — شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام في كل مدن المملكة.', 'c/' + slug + '.html', 1)
-    out += header(1, 'products') + '<main>' + body + '</main>' + footer(1)
+    out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1)
     open(os.path.join(OUT, 'c', slug + '.html'), 'w', encoding='utf-8').write(out)
 
 
