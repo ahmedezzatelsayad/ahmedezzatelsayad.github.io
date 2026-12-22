@@ -1101,7 +1101,7 @@ def hero_slider():
         price = ('<span class="slide-price">' + f"{sl['price']:.0f}" + ' <small>ريال</small></span>') if sl.get('price') else ''
         out.append('<article class="slide slide-img">' + pic +
                    '<div class="slide-in"><h2>' + e(sl['title']) + '</h2><p>' + e(sl['sub']) + '</p>'
-                   + price + '<a class="btn" href="' + sl['href'] + '">' + e(sl['cta']) + '</a></div></article>')
+                   + '<div class="slide-cta">' + price + '<a class="btn" href="' + sl['href'] + '">' + e(sl['cta']) + '</a></div></div></article>')
     out.append('</div><button class="s-nav prev" type="button" aria-label="السابق">‹</button>'
                '<button class="s-nav next" type="button" aria-label="التالي">›</button>'
                '<div class="s-dots" data-dots></div></section>')
