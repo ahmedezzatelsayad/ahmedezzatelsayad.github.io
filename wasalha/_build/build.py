@@ -25,6 +25,7 @@ try:
 except Exception:
     SPECS = {}
 SPEC_ORDER = ['المقاس', 'الوزن', 'المادة', 'اللون', 'المحتوى', 'الطاقة', 'السعة', 'الضمان']
+SPEC_SKIP = {'الفئة', 'التصنيف', 'الماركة', 'العلامة التجارية', 'الحالة', 'الشحن', 'الدفع', 'السعر', 'SKU', 'الكود'}
 
 
 # جاليري الصور النضيفة (دفعات وكيل الصور) — مفتاحها SKU من غير رموز
@@ -87,7 +88,7 @@ def specs_of(p):
         if v not in (None, '', '-'):
             out.append((k, str(v)))
     for k, v in rows.items():
-        if k in SPEC_ORDER or v in (None, '', '-'):
+        if k in SPEC_ORDER or k in SPEC_SKIP or v in (None, '', '-'):
             continue
         out.append((str(k), str(v)))
     return out[:8]
@@ -95,7 +96,7 @@ def specs_of(p):
 
 def specs_block(p):
     rows = specs_of(p)
-    if len(rows) < 3:      # صف واحد أو اتنين مش جدول — القسم يتشال
+    if len(rows) < 2:      # صف واحد مش جدول — القسم يتشال
         return ''
     body = ''.join('<tr><th scope="row">' + e(k) + '</th><td>' + e(v) + '</td></tr>' for k, v in rows)
     return ('<section class="block tight" id="specs"><div class="sec-head"><h2>المواصفات</h2></div>'
