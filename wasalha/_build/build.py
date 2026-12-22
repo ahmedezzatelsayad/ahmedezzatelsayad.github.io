@@ -1670,7 +1670,7 @@ AUTH_PAGES = {
 <button type="button" class="acc-tab" data-acc-tab="addr" role="tab">عنواني</button>
 </div>
 <div data-acc-body class="acc-body"><div class="acc-pane is-on" data-acc-pane="orders"><p class="muted">جارٍ التحميل…</p></div><div class="acc-pane" data-acc-pane="profile"></div><div class="acc-pane" data-acc-pane="addr"></div></div>
-<div class="acc-links"><a class="btn ghost" href="track.html">طلباتي وتتبعها</a>
+<div class="acc-links"><a class="btn ghost" href="profile.html">ملفي الشخصي</a><a class="btn ghost" href="track.html">طلباتي وتتبعها</a>
 <button type="button" class="btn ghost" data-logout>تسجيل خروج</button></div></div>
 </div></div>'''),
 }
