@@ -286,7 +286,11 @@ async function route(request, env, url) {
   if (p === '/api/account/register' && m === 'POST') return customerRegister(request, env);
   if (p === '/api/account/login' && m === 'POST') return customerLogin(request, env);
   if (p === '/api/account/me' && m === 'GET') return customerMe(request, env);
+  if (p === '/api/account/profile' && m === 'PATCH') return customerProfileUpdate(request, env);
+  if (p === '/api/account/avatar' && m === 'POST') return customerAvatarSet(request, env);
+  if (p.startsWith('/api/account/avatar/') && m === 'GET') return avatarGet(env, p.split('/')[4]);
   if (p === '/api/account/address' && m === 'POST') return customerAddressAdd(request, env);
+  if (p.startsWith('/api/account/address/') && m === 'PATCH') return customerAddressUpdate(request, env, p.split('/')[4]);
   if (p.startsWith('/api/account/address/') && m === 'DELETE') return customerAddressDelete(request, env, p.split('/')[4]);
   if (p === '/api/account/google/start') return googleStart(request, env);
   if (p === '/api/account/google/callback') return googleCallback(request, env);
@@ -597,7 +601,17 @@ async function customerMe(request, env) {
     addresses = await env.DB.prepare('SELECT * FROM addresses WHERE account_id = ? ORDER BY is_default DESC, created_at DESC')
       .bind(sess.account_id).all();
   } catch (e) { addresses = { results: [] }; }
-  return json({ user: { id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email },
+  let extra = { has_avatar: 0, phone_verified: 0, avatar_v: 0 };
+  try {
+    const acc = await env.DB.prepare("SELECT avatar_mime, phone_verified, COALESCE(avatar_v, 0) AS avatar_v FROM accounts WHERE id = ?")
+      .bind(sess.account_id).first();
+    if (acc) extra = { has_avatar: acc.avatar_mime ? 1 : 0, phone_verified: Number(acc.phone_verified) || 0, avatar_v: Number(acc.avatar_v) || 0 };
+  } catch (e) { /* الأعمدة الجديدة لسه مش موجودة */ }
+  return json({ user: {
+      id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email,
+      has_avatar: extra.has_avatar, phone_verified: extra.phone_verified,
+      avatar_url: extra.has_avatar ? '/api/account/avatar/' + sess.account_id + '?v=' + extra.avatar_v : null
+    },
     orders: list, addresses: addresses.results || [] });
 }
 
@@ -621,6 +635,72 @@ async function customerAddressDelete(request, env, id) {
   if (!sess) throw bad('unauthorized', 401);
   await env.DB.prepare('DELETE FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).run();
   return json({ ok: true });
+}
+
+/* ---------------- الملف الشخصي: تعديل البيانات + الصورة + تعديل العنوان ---------------- */
+const AVATAR_MAX = 400 * 1024; /* ٤٠٠ كيلوبايت كافية لصورة ٤٠٠×٤٠٠ webp */
+
+async function customerProfileUpdate(request, env) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  const b = await readJson(request);
+  const name = String(b.name || '').trim().replace(/\s+/g, ' ');
+  if (name.length < 3) throw bad('اكتب اسمك كامل (٣ حروف على الأقل)', 400);
+  if (name.length > 60) throw bad('الاسم طويل — ٦٠ حرف أقصى', 400);
+  const email = String(b.email || '').trim().toLowerCase();
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) throw bad('الإيميل غير صحيح', 400);
+  if (email) {
+    const dup = await env.DB.prepare('SELECT id FROM accounts WHERE email = ? AND id <> ?').bind(email, sess.account_id).first();
+    if (dup) throw bad('الإيميل مستخدم في حساب ثاني', 409);
+  }
+  await env.DB.prepare('UPDATE accounts SET name = ?, email = ? WHERE id = ?')
+    .bind(name, email || null, sess.account_id).run();
+  await audit(env, { id: sess.account_id, name: name }, 'account.profile', sess.account_id, null, { name: name, email: email }, request);
+  return json({ ok: true, user: { id: sess.account_id, name: name, email: email, phone: sess.phone } });
+}
+
+async function customerAvatarSet(request, env) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  const b = await readJson(request);
+  const raw = String(b.image || '');
+  const m = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(raw);
+  if (!m) throw bad('الصورة لازم تكون webp أو jpg أو png', 400);
+  const bytes = Math.floor(m[2].length * 3 / 4);
+  if (bytes > AVATAR_MAX) throw bad('الصورة كبيرة — أقصى حجم ٤٠٠ كيلوبايت', 413);
+  if (bytes < 600) throw bad('الصورة فاضية — جرّب صورة ثانية', 400);
+  await env.DB.prepare('UPDATE accounts SET avatar = ?, avatar_mime = ?, avatar_v = COALESCE(avatar_v, 0) + 1 WHERE id = ?')
+    .bind(m[2], m[1], sess.account_id).run();
+  const row = await env.DB.prepare('SELECT COALESCE(avatar_v, 0) AS v FROM accounts WHERE id = ?').bind(sess.account_id).first();
+  return json({ ok: true, url: '/api/account/avatar/' + sess.account_id + '?v=' + (row ? row.v : Date.now()), bytes: bytes });
+}
+
+async function avatarGet(env, id) {
+  if (!/^acc_[A-Za-z0-9-]{6,}$/.test(String(id || ''))) return new Response('', { status: 404 });
+  const row = await env.DB.prepare('SELECT avatar, avatar_mime FROM accounts WHERE id = ?').bind(id).first();
+  if (!row || !row.avatar) return new Response('', { status: 404 });
+  const bin = Uint8Array.from(atob(row.avatar), (c) => c.charCodeAt(0));
+  return new Response(bin, {
+    status: 200,
+    headers: { 'content-type': row.avatar_mime || 'image/webp', 'cache-control': 'public, max-age=86400' }
+  });
+}
+
+async function customerAddressUpdate(request, env, id) {
+  const sess = await customerSession(request, env);
+  if (!sess) throw bad('unauthorized', 401);
+  const own = await env.DB.prepare('SELECT id FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).first();
+  if (!own) throw bad('العنوان غير موجود', 404);
+  const b = await readJson(request);
+  const isDef = b.is_default ? 1 : 0;
+  if (isDef) await env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id).run();
+  await env.DB.prepare(
+    `UPDATE addresses SET label = ?, region = ?, city = ?, district = ?, street = ?, building = ?, zip = ?, extra = ?, is_default = ?
+     WHERE id = ? AND account_id = ?`
+  ).bind(String(b.label || ''), String(b.region || ''), String(b.city || ''), String(b.district || ''),
+    String(b.street || ''), String(b.building || ''), String(b.zip || ''), String(b.extra || ''), isDef,
+    id, sess.account_id).run();
+  return json({ ok: true, id: id });
 }
 
 async function otpRequest(request, env) {

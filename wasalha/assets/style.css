@@ -1036,3 +1036,10 @@ header.site .header-in .burger{flex:0 0 auto;margin:0}
   #products .sec-head h2{font-size:1.1rem!important;line-height:1.25!important;margin:0 0 2px!important}
   #products .sec-head p{font-size:.76rem!important;line-height:1.35!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
 }
+
+/* ================= سلايدر الموبايل — الصورة بعرض الكادر كامل (cover) ================= */
+@media(max-width:767px){
+  .hero-slider .slide.slide-img::before{display:none!important;background:none!important;filter:none!important}
+  .hero-slider .slide.slide-img picture{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:253px!important;max-height:253px!important;aspect-ratio:auto!important;overflow:hidden!important;background:#0b3b32!important;padding:0!important}
+  .hero-slider .slide.slide-img picture img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important}
+}
