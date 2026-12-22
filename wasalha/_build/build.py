@@ -38,7 +38,8 @@ def _gal_key(p):
     return re.sub(r'[^A-Z0-9]', '', str(p.get('sku') or p.get('key') or '').upper())
 
 
-GALLERY_ON = False   # مقفول بأمر المستخدم لحد ما المطابقة تتأكد على اللايف
+GALLERY_ON = True    # الصورة الأساسية النضيفة (-01) تظهر كصورة رئيسية
+GALLERY_THUMBS = False  # شريط الجاليري نفسه مقفول بأمر المستخدم
 
 
 def _gal_ok(p, fname):
@@ -64,7 +65,7 @@ def gal_primary(p):
 
 
 def gal_of(p, depth=1):
-    if not GALLERY_ON:
+    if not (GALLERY_ON and GALLERY_THUMBS):
         return []
     g = GAL.get(_gal_key(p))
     pre = '../' * depth if depth else ''
@@ -94,7 +95,7 @@ def specs_of(p):
 
 def specs_block(p):
     rows = specs_of(p)
-    if not rows:
+    if len(rows) < 3:      # صف واحد أو اتنين مش جدول — القسم يتشال
         return ''
     body = ''.join('<tr><th scope="row">' + e(k) + '</th><td>' + e(v) + '</td></tr>' for k, v in rows)
     return ('<section class="block tight" id="specs"><div class="sec-head"><h2>المواصفات</h2></div>'
@@ -1396,7 +1397,7 @@ def build_product(p):
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
-{(f'<div class="p-desc-wrap"><div class="p-desc" data-desc>{e(desc_of(p))}</div>' + ('<button type="button" class="desc-more" data-desc-more>اقرأ المزيد</button>' if len(desc_of(p)) > 170 else '') + '</div>' if desc_of(p) else '')}
+{(f'<div class="p-desc-wrap"><div class="p-desc open" data-desc>{e(desc_of(p))}</div></div>' if desc_of(p) else '')}
 {price_html}
 {stock}
 <div class="perks">
