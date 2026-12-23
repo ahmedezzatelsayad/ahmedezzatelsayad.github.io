@@ -51,10 +51,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
    fn=out/(('live-' if live else 'review-')+label+'.png');fn.write_bytes(base64.b64decode(call('Page.captureScreenshot',format='png',fromSurface=True)['data']));print(fn)
   def ready(sel):
    assert js("new Promise(resolve=>{let n=0;const done=()=>{if(document.querySelector("+json.dumps(sel)+"))return resolve(true);if(++n>80)return resolve(false);setTimeout(done,50)};done()})"),sel
+  call('Page.addScriptToEvaluateOnNewDocument',source="""const f=window.fetch;window.fetch=(u,o)=>{if(String(u).includes('/api/account/me?view=delivery'))return Promise.resolve(new Response(JSON.stringify({user:{name:'Fixture Shopper',phone:'0500001111'},addresses:[{region:'الرياض',city:'الرياض',district:'حي النرجس',street:'شارع الأمير فيصل',building:'1234',zip:'12345',is_default:1}]}),{status:200}));return f(u,o);};""")
   dims(390,844,True)
   visit('p/ws-5143d8.html');ready('.cta-add');js("document.querySelector('.cta-add').click()")
   visit('cart.html#checkout');ready('[data-single-address] option:nth-child(2)')
   check('single field and real city options',"!!document.querySelector('#checkout textarea[name=address]') && document.querySelector('#checkout select[name=city]').options.length>20 && !document.querySelector('#checkout [name=street],#checkout [name=building],#checkout [name=zip],#checkout [name=extra],#checkout [name=district]') && !document.querySelector('#checkout [name=national_code]').required")
+  js("localStorage.setItem('wasalha_token','offline_fixture_only')");visit('cart.html?fixture=saved#checkout');ready('.cust-choices select:not([hidden])')
+  check('saved address prefills city and one editable address without inventing a code',"document.querySelector('#checkout [name=city]').value==='الرياض' && document.querySelector('#checkout textarea[name=address]').value.includes('حي النرجس') && document.querySelector('#checkout textarea[name=address]').value.includes('12345') && document.querySelector('#checkout [name=national_code]').value==='' && document.querySelector('#checkout [name=name]').value==='Fixture Shopper'")
   snap('single-address-checkout-mobile','[data-single-address]');check('no order submitted',"!JSON.parse(localStorage.getItem('wasalha_orders')||'[]').length")
  finally:
   p.terminate()
