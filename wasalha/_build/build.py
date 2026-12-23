@@ -1823,6 +1823,8 @@ def main():
         build_category(name, slug)
     build_free_shipping()
     build_sitemap()
+    from recommendations import build as add_recommendations
+    add_recommendations()
     print('live:', [(p['sku'], p['price'], p['old_price'], p['comp']) for p in live])
     print('soon:', [p['sku'] for p in soon])
     print('repriced:', len(REPRICED))

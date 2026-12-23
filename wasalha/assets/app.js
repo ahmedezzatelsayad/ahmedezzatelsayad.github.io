@@ -415,9 +415,13 @@
   function submitOrder(form, payload, orderRecord, onDone, endpoint) {
     var btn = $("[type=submit]", form), msg = $(".form-msg", form);
     btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب…";
-    fetch(endpoint || ORDER_URL, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-    })
+    var headers = {"Content-Type":"application/json"};
+    // Only opt-in customers share the existing session with the first-party order API.
+    var target = endpoint || ORDER_URL;
+    if (document.documentElement.dataset.wasalhaRecOrder === "allowed" && /^https:\/\/wasalha-api\.awn-chat-eg\.workers\.dev\/api\/(order|homepage-offers\/order)$/.test(target)) {
+      try { var recToken=localStorage.getItem("wasalha_token"); if(recToken) headers.Authorization="Bearer "+recToken; } catch(_) {}
+    }
+    fetch(target, { method:"POST", headers:headers, body:JSON.stringify(payload), redirect:"error" })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
       .then(function (res) {
         /* السيرفر بيرفض لو السعر اتغيّر أو منتج مش متاح — بنحدّث السلة ونطلب تأكيد تاني */
@@ -452,6 +456,9 @@
           orderRecord.status = "تم استلام الطلب";
           orderRecord.date = new Date().toISOString();
           saveOrder(orderRecord);
+          if (document.querySelector('[data-recommendations]')) {
+            window.dispatchEvent(new CustomEvent('wasalha:recommendation-order',{detail:(payload.items||[]).map(function(item){return item.sku;})}));
+          }
           grantCoupon("SHIP19", 60);                 /* كوبون واحد بمدة واحدة: ٦٠ دقيقة */
           if (onDone) onDone(true, orderRecord);
           setTimeout(function () { window.location.href = (form.dataset.thanksHref || "thanks.html"); }, 500);

@@ -110,6 +110,9 @@ async function trackLookup(request, env, url) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(env.DB.prepare('DELETE FROM recommendation_events WHERE seen_at<?').bind(recCutoff()).run());
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('origin') || '';
@@ -472,11 +475,107 @@ for (const p of AI_CATALOG) {
   if (APPROVED_DESCRIPTIONS.has(p[6])) p[5] = APPROVED_DESCRIPTIONS.get(p[6]);
 }
 
+// Level 1: optional, first-party signals. Do not reuse Ads or Google data.
+const REC_NOTICE = 'recommendations-v1';
+const REC_DAYS = 30;
+const REC_KEEP = 60;
+const REC_ACTIVE = 'recommendations_enabled';
+const REC_SAFE = new Set(['عطور','ساعات','إلكترونيات','سيارة','مطبخ','أدوات']);
+const REC_KEYS = new Map(AI_CATALOG.flatMap(p => [[p[0],p],[p[6],p]]).filter(([id]) => id));
+const recPrivate = body => json(body,200,{'cache-control':'private, no-store','x-content-type-options':'nosniff'});
+const recNow = () => Math.floor(Date.now()/1000);
+const recCutoff = () => recNow()-REC_DAYS*86400;
+async function recEnabled(env) {
+  const row=await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(REC_ACTIVE).first();
+  return row?.value==='1';
+}
+async function recAccount(request,env) {
+  const token=bearer(request);
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(token)) return null;
+  return env.DB.prepare("SELECT s.account_id FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token=? AND s.kind='customer' AND a.kind='customer' AND a.status='active' AND julianday(s.expires_at)>julianday('now')").bind(await sha256(token)).first();
+}
+async function recState(env,accountId) {
+  const row=await env.DB.prepare('SELECT notice FROM recommendation_consent WHERE account_id=?').bind(accountId).first();
+  return row?.notice===REC_NOTICE;
+}
+function recCanonical(sku) {
+  const p=REC_KEYS.get(String(sku||''));
+  return p && REC_SAFE.has(p[2]) ? p[6]||p[0] : '';
+}
+async function recRecord(env,accountId,action,skus) {
+  const keys=[...new Set(skus.map(recCanonical).filter(Boolean))].slice(0,8);
+  if (!keys.length) return;
+  const now=recNow();
+  const stmt="INSERT INTO recommendation_events (account_id,sku,action,seen_at) SELECT account_id,?,?,? FROM recommendation_consent WHERE account_id=? AND notice=? ON CONFLICT (account_id,sku,action) DO UPDATE SET seen_at=excluded.seen_at WHERE excluded.seen_at-recommendation_events.seen_at>=60";
+  await env.DB.batch([...keys.map(sku=>env.DB.prepare(stmt).bind(sku,action,now,accountId,REC_NOTICE)),env.DB.prepare('DELETE FROM recommendation_events WHERE account_id=? AND (seen_at<? OR rowid IN (SELECT rowid FROM recommendation_events WHERE account_id=? ORDER BY seen_at DESC,rowid DESC LIMIT -1 OFFSET ?))').bind(accountId,recCutoff(),accountId,REC_KEEP)]);
+}
+async function recCaptureOrder(request,env,items) {
+  // Authenticated only, no delivery contact matching, no historic backfill.
+  if (!bearer(request) || !(await recEnabled(env))) return;
+  const a=await recAccount(request,env);
+  if (a) await recRecord(env,a.account_id,'order',items.map(x=>x.sku));
+}
+let recPopularCache=null;
+async function recPopular(env) {
+  const now=recNow();
+  if (recPopularCache?.until>now) return recPopularCache.rows;
+  // Only delivered orders, a minimum cohort of 3, no names, quantities or order IDs in the response.
+  const r=await env.DB.prepare("SELECT oi.sku, SUM(oi.qty) AS units FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='delivered' AND o.created_at>=datetime('now','-90 days') GROUP BY oi.sku HAVING COUNT(DISTINCT o.id)>=3 ORDER BY units DESC,oi.sku ASC LIMIT 80").bind().all();
+  const candidates=[...new Set((r.results||[]).map(x=>recCanonical(x.sku)).filter(Boolean))];
+  const prices=await catalogPrices(env,candidates);
+  const rows=candidates.filter(sku=>prices[sku]?.active);
+  recPopularCache={until:now+300,rows};return rows;
+}
+async function recRoute(request,env,p) {
+  const origin=request.headers.get('origin');
+  if (origin && !CORS_ORIGINS.includes(origin)) return recPrivate({available:false});
+  const m=request.method;
+  const authPresent=!!bearer(request);
+  const a=authPresent?await recAccount(request,env):null;
+  // Withdrawal works even when the feature flag is off.
+  if (p==='/api/recommendations/consent' && m==='DELETE') {
+    if (!a) throw bad('customer session required',401);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM recommendation_events WHERE account_id=?').bind(a.account_id),
+      env.DB.prepare('DELETE FROM recommendation_consent WHERE account_id=?').bind(a.account_id)]);
+    return recPrivate({enabled:false});
+  }
+  if (!(await recEnabled(env))) return recPrivate({available:false});
+  if (p==='/api/recommendations' && m==='GET') {
+    if (authPresent && !a) throw bad('customer session required',401);
+    const enabled=!!a && await recState(env,a.account_id);
+    const history=enabled ? (await env.DB.prepare('SELECT sku,action,seen_at FROM recommendation_events WHERE account_id=? AND seen_at>=? ORDER BY seen_at DESC,rowid DESC LIMIT ?').bind(a.account_id,recCutoff(),REC_KEEP).all()).results||[] : [];
+    return recPrivate({available:true,enabled,history,best:await recPopular(env)});
+  }
+  if (!a) throw bad('customer session required',401);
+  const size=Number(request.headers.get('content-length')||0);
+  if (size>1024) throw bad('body too large',413);
+  const bytes=await request.text();
+  if (bytes.length>1024) throw bad('body too large',413);
+  let body;try {body=JSON.parse(bytes);} catch (_) {throw bad('invalid body');}
+  if (p==='/api/recommendations/consent' && m==='POST') {
+    if (body?.notice!==REC_NOTICE || body?.enable!==true) throw bad('explicit consent required');
+    await env.DB.prepare('INSERT INTO recommendation_consent(account_id,notice,enabled_at) VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET notice=excluded.notice,enabled_at=excluded.enabled_at WHERE recommendation_consent.notice<>excluded.notice').bind(a.account_id,REC_NOTICE,recNow()).run();
+    return recPrivate({enabled:true});
+  }
+  if (p==='/api/recommendations/events' && m==='POST') {
+    if (!['view','add'].includes(body?.action) || typeof body?.sku!=='string' || body.sku.length>48 || !recCanonical(body.sku)) throw bad('invalid recommendation signal');
+    if (!(await recState(env,a.account_id))) throw bad('recommendations disabled',403);
+    await recRecord(env,a.account_id,body.action,[body.sku]);
+    return recPrivate({ok:true});
+  }
+  throw bad('not found',404);
+}
+
 async function route(request, env, url) {
   const p = url.pathname.replace(/\/+$/, '') || '/';
   const m = request.method;
 
   if (p === '/' && m === 'GET') return json({ ok: true, worker: 'wasalha-api' });
+  if (p === '/api/recommendations' || p.startsWith('/api/recommendations/')) {
+    try { return await recRoute(request,env,p); }
+    catch (err) { return json({error:err.status ? err.message : 'recommendations unavailable'},err.status||503,{'cache-control':'private, no-store'}); }
+  }
 
   if (p === '/api/homepage-offers' && m === 'GET') return listHomepageOffers(env);
   if (p === '/api/homepage-offers/order' && m === 'POST') return createOrder(request, env, true);
@@ -697,6 +796,7 @@ async function createOrder(request, env, fromHomepageOffer = false) {
     phone, city: body.city || ''
   }, true).catch(() => {});
 
+  await recCaptureOrder(request,env,clean).catch(() => {});
   return json({ code: id, total, shipping, status: 'new' }, 201);
 }
 async function orderStatus(request, env, code) {
