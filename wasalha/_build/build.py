@@ -9,6 +9,7 @@ Pricing rule (from main):
     require net(0.25) >= 15  and  net(0.15) >= 30, and P <= cheapest competitor.
 """
 import hashlib
+import verified_specs
 import json, os, re, math, shutil, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -105,6 +106,9 @@ def specs_block(p):
 
 
 def desc_of(p):
+    item = verified_specs.record(p.get('sku'))
+    if item:
+        return item['summary']
     try:
         return (p.get('desc_ar') or DESC.get(p.get('key') or '') or '').strip()
     except Exception:
@@ -1424,7 +1428,7 @@ def build_product(p):
 <span class="cat">{e(p['cat2'])}</span>
 <h1>{e(p['name'])}</h1>
 <p class="sub">{e(p['sub'])}</p>
-{(f'<div class="p-desc-wrap"><div class="p-desc open" data-desc>{e(desc_of(p))}</div></div>' if desc_of(p) else '')}
+{verified_specs.intro(verified_specs.record(p.get("sku"))) if verified_specs.record(p.get("sku")) else (f'<div class="p-desc-wrap"><div class="p-desc open" data-desc>{e(desc_of(p))}</div></div>' if desc_of(p) else '')}
 {price_html}
 {stock}
 <div class="perks">
@@ -1442,10 +1446,7 @@ def build_product(p):
 </div>
 </div>
 
-{specs_block(p)}
-
-<section class="block tight"><div class="sec-head"><h2>تفاصيل المنتج</h2></div>
-<table class="specs">{specs_html}</table></section>
+{verified_specs.details(verified_specs.record(p.get('sku'))) if verified_specs.record(p.get('sku')) else specs_block(p) + '<section class="block tight"><div class="sec-head"><h2>تفاصيل المنتج</h2></div><table class="specs">' + specs_html + '</table></section>'}
 
 <section class="block tight"><div class="sec-head"><h2>ليه تشتري من وصلها</h2></div>
 <div class="why-buy">
@@ -1485,6 +1486,8 @@ def build_product(p):
     out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
                extra_head='<link rel="stylesheet" href="../assets/product-cart-bar.css?v=04e4655e">\n<script defer src="../assets/product-cart-bar.js?v=380ad141"></script>\n' if live_p else '', schema={"@graph": [schema, crumb_schema, faq_schema()]})
     out = customer_styles(out, 1)
+    if verified_specs.record(p.get('sku')):
+        out = out.replace('</head>', verified_specs.STYLE + '</head>', 1)
     out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1, customer_checkout=True)
     open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)
     if p['key'] != p['slug2']:
