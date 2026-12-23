@@ -781,14 +781,14 @@ async function createOrder(request, env, fromHomepageOffer = false) {
   const id = orderCode();
   await env.DB.prepare(
     `INSERT INTO orders (id, account_id, name, phone, city, address, subtotal, discount, shipping, total,
-                         coupon, source, status, note, event_id, ip, user_agent${single?', address_status, national_code':''})
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?${single?", 'pending', ?":''})`
+                         coupon, source, status, note, event_id, ip, user_agent,address_status,national_code)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, 'pending', ?)`
   ).bind(id, account.id, name, phone, String(body.city || '').slice(0, 60), address,
     subtotal, discount, shipping, total,
     offer ? '' : String(body.coupon || '').slice(0, 40), offer ? 'homepage-offer' : String(body.source || 'store').slice(0, 40),
     String(body.note || '').slice(0, 400), String(body.event_id || '').slice(0, 80),
     request.headers.get('cf-connecting-ip') || '',
-    (request.headers.get('user-agent') || '').slice(0, 200),...(single?[short||null]:[])).run();
+    (request.headers.get('user-agent') || '').slice(0, 200),short||null).run();
 
   for (const i of clean) {
     await env.DB.prepare(
@@ -805,7 +805,7 @@ async function createOrder(request, env, fromHomepageOffer = false) {
   }, true).catch(() => {});
 
   await recCaptureOrder(request,env,clean).catch(() => {});
-  return json({ code: id, total, shipping, status: 'new', ...(single?{address_status:'pending'}:{}) }, 201);
+  return json({ code: id, total, shipping, status: 'new', address_status:'pending' }, 201);
 }
 async function orderStatus(request, env, code) {
   const url = new URL(request.url);

@@ -35,6 +35,6 @@ assert.equal((await ask(admin,'PATCH',staff,{confirm_address:true,confirmed_addr
 assert.equal((await ask(admin,'PATCH',staff,{status:'confirmed'})).status,200);
 assert.equal(db.prepare('SELECT address_status FROM orders WHERE id=?').get(id).address_status,'manual_verified');
 assert.equal(db.prepare('SELECT address FROM orders WHERE id=?').get(id).address,valid.address);
-const legacy={...valid};delete legacy.address_mode;const old=await ask('/api/order','POST','',legacy);assert.equal(old.status,201);assert.ok(!old.body.address_status);
+const legacy={...valid};delete legacy.address_mode;const old=await ask('/api/order','POST','',legacy);assert.equal(old.status,201);assert.equal(old.body.address_status,'pending'); assert.equal((await ask('/api/admin/orders/'+old.body.code,'PATCH',staff,{status:'shipped'})).status,409);
 const optional=await ask('/api/order','POST','',valid);assert.equal(optional.status,201);assert.equal(optional.body.address_status,'pending');
 console.log('PASS: address spam/format, optional code, Arabic digits, server-side manual shipping block, expected staff authorization, original and confirmed address distinct, legacy compatibility, offline only');
