@@ -11,9 +11,10 @@ END = '<!-- recommendations-v1:end -->'
 MARKUP = re.compile(re.escape(START) + r'[\s\S]*?' + re.escape(END) + r'\n?')
 NEW_HEADER = 'مختارات ليك | وصلها'
 PRIVACY = '''<section id="recommendations"><h2>التوصيات الاختيارية</h2>
-<p>تقدر تستخدم وصلها وتشتري بدون تخصيص. صفحة <a href="recommendations.html">مختارات ليك</a> فيها اختيار منفصل لهذا الجهاز ولاستخدام حساب وصلها عبر أجهزتك، والاثنين مطفّيين من البداية.</p>
+<p>تقدر تستخدم وصلها وتشتري بدون تخصيص. إعدادات التوصيات أدناه فيها خيار منفصل لهذا الجهاز وخيار لحساب وصلها، والاثنين مطفّيين من البداية.</p>
 <p>لو اخترت تفعيل التخصيص، نستخدم رمز المنتج ونوع التفاعل ووقته من وصلها فقط: تصفّح، إضافة للسلة، أو طلب ناجح. خيار الجهاز يبقى في المتصفح، وما نرفعه للحساب. خيار الحساب يحفظ سجلًا منفصلًا مرتبطًا بمعرّف حساب وصلها، عشان تظهر التوصيات لما تسجّل دخولك. ما نستخدم بريد جوجل أو بياناته أو نشاطك خارج وصلها، ولا نرسل سجل التوصيات لشبكات الإعلانات.</p>
-<p>يوقف استخدام كل تفاعل بعد ٣٠ يوم. تقدر تطفي التخصيص وتمسح سجل التوصيات من نفس الصفحة بأي وقت. إطفاؤه ما يحذف طلباتك ولا يأثر على السلة أو إتمام طلب جديد.</p></section>'''
+<p>يوقف استخدام كل تفاعل بعد ٣٠ يوم. تقدر تطفي التخصيص وتمسح سجل التوصيات من نفس الصفحة بأي وقت. إطفاؤه ما يحذف طلباتك ولا يأثر على السلة أو إتمام طلب جديد.</p>
+<div class="wr" data-recommendations="settings" hidden></div></section>'''
 
 
 def tag(m):
@@ -92,11 +93,11 @@ def build():
     change(index,install(home_mount))
     privacy=ROOT/'privacy.html';s=prior(privacy)
     s=once(s,'</section></div></main>',tag(PRIVACY)+'</section></div></main>')
-    change(privacy,s)
+    change(privacy,install(s))
     prefix,_,footer=home.partition('</main>');pos=prefix.index('<main>')
     shell=prefix[:pos]
     shell=re.sub(r'<title>.*?</title>',f'<title>{NEW_HEADER}</title>',shell,count=1)
-    shell=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]+"',lambda m:m[1]+'توصيات منتجات وصلها وخيارات الخصوصية."',shell)
+    shell=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]+"',lambda m:m[1]+'توصيات منتجات وصلها."',shell)
     shell=re.sub(r'(<meta property="og:title" content=")[^"]+"',lambda m:m[1]+NEW_HEADER+'"',shell)
     shell=re.sub(r'((?:<link rel="canonical" href|<meta property="og:url" content)="https://ahmedezzatelsayad.github.io/wasalha/)">',r'\1recommendations.html">',shell)
     shell=re.sub(r'<script type="application/ld\+json">[^\n]*"FAQPage"[^\n]*</script>\n?', '', shell)

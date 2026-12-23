@@ -52,7 +52,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
   def ready(sel):
    assert js("new Promise(resolve=>{let n=0;const done=()=>{if(document.querySelector("+json.dumps(sel)+"))return resolve(true);if(++n>80)return resolve(false);setTimeout(done,50)};done()})"),sel
   for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
-   dims(w,h,m);visit('recommendations.html');js('localStorage.clear()');visit('recommendations.html?fixture='+label)
+   dims(w,h,m);visit('recommendations.html');js('localStorage.clear()');ready('.wr-card')
+   check('recommendations page shows products, no settings panel',"!document.querySelector('.wr-privacy') && document.querySelector('.wr-heading h1').textContent==='مختارات ليك'")
+   snap('reco-no-panel-'+label,'[data-recommendations]');visit('privacy.html?fixture='+label+'#recommendations')
    ready('.wr-privacy button');check(label+' guest has no history before choosing',"!localStorage.wasalha_recommendations_v1 && !document.documentElement.dataset.wasalhaRecOrder")
    snap('reco-settings-'+label,'.wr-privacy');js("document.querySelector('.wr-privacy button').click()")
    check('device opt-in starts with no historical import',"JSON.parse(localStorage.wasalha_recommendations_v1).history.length===0")
@@ -64,15 +66,15 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
    check('guest behavior is stored only on device',"JSON.parse(localStorage.wasalha_recommendations_v1).history.map(e=>e.action).sort().join(',')==='add,view' && JSON.parse(localStorage.wasalha_cart)[0].qty===1"+(' && !sent.some(e=>e.method!=="GET"||e.auth)' if not live else ''))
    visit('p/ws-e587c1.html');ready('.wr-card');visit('index.html');ready('.wr-card');check('homepage shows recently viewed',"document.querySelector('.wr-reason').textContent==='شوفتها مؤخرًا' && document.querySelector('.wr-card').href.endsWith('/p/ws-e587c1.html')")
    snap('reco-home-'+label,'[data-recommendations]');visit('cart.html');ready('.wr-card');check('cart complements without checkout changes',"document.querySelector('.wr-heading h2').textContent==='أشياء تكمل طلبك' && !!document.querySelector('#checkout[data-cart-form]') && ![...document.querySelectorAll('.wr-card')].some(x=>x.href.endsWith('/p/ws-5143d8.html'))")
-   snap('reco-cart-'+label,'[data-recommendations]');visit('recommendations.html');ready('.wr-privacy button');js("document.querySelector('.wr-privacy button').click()");check('device withdrawal clears history',"localStorage.getItem('wasalha_recommendations_v1')===null")
+   snap('reco-cart-'+label,'[data-recommendations]');visit('privacy.html#recommendations');ready('.wr-privacy button');js("document.querySelector('.wr-privacy button').click()");check('device withdrawal clears history',"localStorage.getItem('wasalha_recommendations_v1')===null")
   if not live:
-   js("localStorage.setItem('wasalha_token','synthetic_fixture_token_no_real_account');localStorage.setItem('wasalha_recommendations_v1',JSON.stringify({notice:'recommendations-v1',opted:true,history:[{sku:'S-0199',action:'view',at:Date.now()}]}))");visit('recommendations.html?fixture=account');ready('.wr-privacy button:nth-of-type(3)')
+   js("localStorage.setItem('wasalha_token','synthetic_fixture_token_no_real_account');localStorage.setItem('wasalha_recommendations_v1',JSON.stringify({notice:'recommendations-v1',opted:true,history:[{sku:'S-0199',action:'view',at:Date.now()}]}))");visit('privacy.html?fixture=account#recommendations');ready('.wr-privacy button:nth-of-type(3)')
    check('signed in does not inherit device browsing',"!Array.from(document.querySelectorAll('.wr-reason')).some(x=>x.textContent==='شوفتها مؤخرًا')")
    js("Array.from(document.querySelectorAll('.wr-privacy button')).find(x=>x.textContent==='أوافق على تخصيص حساب وصلها').click()")
    ready('html[data-wasalha-rec-order=allowed]');check('account opt-in is a separate authenticated call',"sent.some(e=>e.path.endsWith('/consent')&&e.auth&&e.method==='POST'&&e.payload.notice==='recommendations-v1')")
    visit('p/ws-5143d8.html?fixture=account');ready('html[data-wasalha-rec-order=allowed]');time.sleep(.2)
    check('enabled account view carries only exact SKU/action',"sent.some(e=>e.path.endsWith('/events')&&e.auth&&e.payload.sku==='S-0199'&&Object.keys(e.payload).sort().join(',')==='action,sku')")
-   visit('recommendations.html?fixture=withdraw');ready('html[data-wasalha-rec-order=allowed]');js("Array.from(document.querySelectorAll('.wr-privacy button')).find(x=>x.textContent==='طفي تخصيص الحساب وامسح سجل التوصيات').click()");time.sleep(.3)
+   visit('privacy.html?fixture=withdraw#recommendations');ready('html[data-wasalha-rec-order=allowed]');js("Array.from(document.querySelectorAll('.wr-privacy button')).find(x=>x.textContent==='طفي تخصيص الحساب وامسح سجل التوصيات').click()");time.sleep(.3)
    check('authenticated deletion disables current account only',"!document.documentElement.dataset.wasalhaRecOrder && sent.some(e=>e.path.endsWith('/consent')&&e.method==='DELETE'&&e.auth)")
   assert not errors,errors
  finally:

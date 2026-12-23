@@ -104,19 +104,20 @@
   }
   function toggle(caption,on,callback){const b=el('button','btn ghost',caption);b.type='button';b.setAttribute('aria-pressed',String(on));b.addEventListener('click',callback);return b;}
   function render(){
-    if(!catalog.length)return;
+    if(!catalog.length&&!roots.some(r=>r.dataset.recommendations==='settings'))return;
     for(const box of roots){
-      const mode=box.dataset.recommendations,groups=recommendationGroups(mode);
+      const mode=box.dataset.recommendations,groups=mode==='settings'?[]:recommendationGroups(mode);
       const oldStatus=box.querySelector('[role=status]')?.textContent||'';
-      if(!groups.length&&mode!=='full'){box.hidden=true;continue;}
+      if(!groups.length&&mode!=='full'&&mode!=='settings'){box.hidden=true;continue;}
       box.hidden=false;box.replaceChildren();
-      const heading=el('div','wr-heading');heading.append(el(mode==='full'?'h1':'h2','',title[mode]||title.home));
-      if(mode!=='full')heading.append(link('شوف مختاراتك','recommendations.html','wr-more'));
-      box.append(heading);
-      if(mode==='full'){
+      if(mode!=='settings'){
+        const heading=el('div','wr-heading');heading.append(el(mode==='full'?'h1':'h2','',title[mode]||title.home));
+        if(mode!=='full')heading.append(link('شوف مختاراتك','recommendations.html','wr-more'));
+        box.append(heading);
+      }
+      if(mode==='settings'){
         const controls=el('div','wr-privacy');
         controls.append(el('h2','', 'خيارات التوصيات'));
-        controls.append(el('p','', 'التخصيص اختياري. نعتمد على المنتجات اللي تتصفحها وتضيفها للسلة وتطلبها في وصلها، مو على نشاطك أو بياناتك في جوجل. تقدر تطفيه وتمسح سجله بأي وقت.'),link('كيف نستخدم البيانات','privacy.html#recommendations','wr-more'));
         const d=device();
         controls.append(toggle(d.opted?'طفي التخصيص على هذا الجهاز وامسح السجل':'فعّل التخصيص على هذا الجهاز',d.opted,()=>{
           if(device().opted){try{localStorage.removeItem(LOCAL);}catch(_){}}
@@ -124,7 +125,6 @@
           render();notify('تم تحديث اختيار هذا الجهاز.');
         }));
         if(token()) {
-          controls.append(el('p','', 'تخصيص الحساب منفصل عن هذا الجهاز. لو فعّلته، يستمر مع حساب وصلها على الأجهزة اللي تسجّل الدخول منها.'));
           async function setAccount(enable){
             if(accountBusy)return;accountBusy=true;
             if(!enable){account={...account,enabled:false,history:[]};document.documentElement.removeAttribute('data-wasalha-rec-order');++recheck;render();}
@@ -147,6 +147,12 @@
   }
   function notify(msg){const node=document.querySelector('.wr-status');if(node)text(node,msg);}
   (async()=>{
+    if(roots.every(r=>r.dataset.recommendations==='settings')){
+      render();if(token())loadAccount().then(render);
+      window.addEventListener('pageshow',()=>{if(token()!==session)loadAccount().then(render);});
+      window.addEventListener('storage',e=>{if(e.key===TOKEN||e.key==='wasalha_rec_settings_updated'||e.key===null)loadAccount().then(render);if(e.key===LOCAL)render();});
+      return;
+    }
     try{
       const r=await fetch(new URL(cfg.dataset.catalog,root),{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;
       catalog=(await r.json()).items;entries=new Map(catalog.map(p=>[p.sku,p]));
