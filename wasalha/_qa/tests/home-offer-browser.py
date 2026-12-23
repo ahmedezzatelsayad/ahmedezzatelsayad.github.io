@@ -68,6 +68,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
   visit('p/ws-9a75ba.html');check('VR requires a phone and is not standalone',"document.querySelector('[data-desc]').innerText.includes('جوالًا متوافقًا') && document.querySelector('[data-desc]').innerText.includes('ليست نظارة مستقلة')")
   for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
    dims(w,h,m);visit('p/ws-84195d.html');check('washer loads alternate supplier image '+label,"document.querySelector('[data-gal-img]').src.endsWith('ksa-079-supplier.webp') && document.querySelector('[data-gal-img]').naturalWidth===800");snap('washer-'+label,'.p-hero')
+  for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
+   dims(w,h,m);visit('index.html');snap('massager-'+label,'.ho-card:nth-child(7)')
+   if '--massager-only' in sys.argv:continue
+   visit('c/electronics.html')
+   check('badge matches displayed browse price '+label, """[...document.querySelectorAll('.card [data-add][data-price]')].every(b=>!!b.closest('.card').querySelector('.art .ship-free') === (+b.dataset.price > 149)) && [...document.querySelectorAll('.card .art .ship-free')].some(b=>getComputedStyle(b).backgroundColor==='rgb(170, 38, 55)' && b.getBoundingClientRect().width > 45)""")
+   snap('grid-badge-'+label,'.card:has(.ship-free)')
   assert not errors,errors
  finally:
   p.terminate()

@@ -863,6 +863,7 @@ def head(title, desc, path, depth=0, extra_head='', og_type='website', schema=No
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{pre}assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}assets/style.css?v={CSSV}">
+<link rel="stylesheet" href="{pre}assets/card-shipping-badge.css?v=831c73b3">
 {schema_html}{extra_head}</head>
 <body class="{'has-sticky' if depth else ''}">
 <div class="topbar"><span class="tb-m">توصيل <b>مجاني</b> من ١٤٩ ريال</span><span class="tb-d">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</span></div>
@@ -988,8 +989,8 @@ def card(p, depth=0):
     tags = ''
     if d:
         tags += f'<span class="tag off">خصم {d}٪</span>'
-    if p['decision'] != 'SELL':
-        tags += ''
+    if p['decision'] == 'SELL' and (p.get('price') or 0) > FREE_AT:
+        tags = '<span class="tag ship-free">توصيل مجاني</span>' + tags
     img = img_url(p, depth)
     img_html = (f'<img src="{img}" alt="{e(p["name"])}" loading="lazy" decoding="async" width="600" height="600">'
                 if img else '')
