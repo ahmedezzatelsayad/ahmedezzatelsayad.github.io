@@ -248,7 +248,8 @@ CATS = [('عطور', 'perfumes'), ('ساعات', 'watches'), ('إلكتروني�
         ('مطبخ', 'kitchen'), ('صحة وجمال', 'beauty'), ('أطفال', 'kids'), ('أدوات', 'tools')]
 CATSLUG = dict(CATS)
 
-products = CAT['products']
+RETIRED_SKUS = {'KSA-079'}
+products = [p for p in CAT['products'] if str(p.get('sku') or '').upper() not in RETIRED_SKUS]
 COMP_OVERRIDE = {'KSA-256': 277.0, 'KSA-205': 140.0, 'KSA-162': 379.0}
 try:  # تحديث أسعار المنافسين الجماعي بيكتب هنا (apply_prices.py)
     COMP_OVERRIDE.update({str(k): float(v) for k, v in
@@ -264,6 +265,8 @@ except Exception:
     EXTRA = []
 _idx = {p['sku']: i for i, p in enumerate(products)}
 for _e in EXTRA:
+    if str(_e.get('sku') or '').upper() in RETIRED_SKUS:
+        continue
     i = _idx.get(_e['sku'])
     if i is None:
         _idx[_e['sku']] = len(products)
@@ -463,7 +466,7 @@ try:
     COMPV = json.load(open(os.path.join(ROOT, 'comp_verified.json'), encoding='utf-8'))
 except Exception:
     COMPV = {}
-MARKET = {'KSA4210': 189, 'KSA-079': 129}
+MARKET = {'KSA4210': 189}
 REPRICED = []
 for p in products:
     if p['decision'] != 'SELL' or not p.get('price'):
@@ -755,9 +758,6 @@ def e(s):
 
 
 def img_url(p, depth=0):
-    if p.get('sku') == 'KSA-079':
-        # Alternate image of exact KSA Drop SKU KSA-079.
-        return '../' * depth + 'assets/img/ksa-079-supplier.webp'
     gp = gal_primary(p)
     if gp:
         return ('../' if depth else '') + gp
@@ -1220,8 +1220,8 @@ def bestsellers():
 
 # ================================================================ home
 def build_home():
-    from home_offers import OFFERS, section
-    featured = {p['sku'] for p in live if p['sku'] in OFFERS and p['price'] == OFFERS[p['sku']][1]}
+    from home_offers import OFFERS, featured_skus, section
+    featured = set(featured_skus(p['sku'] for p in live if p['sku'] in OFFERS and p['price'] == OFFERS[p['sku']][1]))
     home_offers = section(addr_block('ho'), featured)
     offer_head = ''
     if home_offers:
@@ -1670,6 +1670,24 @@ def build_category(name, slug):
     open(os.path.join(OUT, 'c', slug + '.html'), 'w', encoding='utf-8').write(out)
 
 
+def build_free_shipping():
+    from home_offers import OFFERS, COLLECTION_PATH, COLLECTION_TITLE, COLLECTION_DESC, collection_body, featured_skus
+    featured = featured_skus(p['sku'] for p in live if p['sku'] in OFFERS and p['price'] == OFFERS[p['sku']][1])
+    seen = set(featured)
+    cards = []
+    for p in live:
+        if p['price'] > FREE_AT and p['sku'] not in seen:
+            cards.append(card(p, 1))
+            seen.add(p['sku'])
+    with open(os.path.join(OUT, 'assets', 'home-offers.css'), 'rb') as f:
+        ver = hashlib.sha256(f.read()).hexdigest()[:8]
+    css = f'<link rel="stylesheet" href="../assets/home-offers.css?v={ver}">'
+    out = head(f'{COLLECTION_TITLE} | وصلها', COLLECTION_DESC, COLLECTION_PATH, 1, extra_head=css)
+    body = catbar(1) + collection_body(''.join(cards), featured)
+    out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1)
+    open(os.path.join(OUT, COLLECTION_PATH), 'w', encoding='utf-8').write(out)
+
+
 # ================================================================ extras
 
 # ================================================================ accounts
@@ -1759,7 +1777,8 @@ def build_thanks():
 
 def build_sitemap():
     urls = ['', 'cart.html', 'thanks.html', 'track.html', 'contact.html', 'privacy.html', 'terms.html', 'returns.html', 'shipping.html']
-    urls += ['c/' + slug + '.html' for _n, slug in CATS]
+    from home_offers import COLLECTION_PATH
+    urls += ['c/' + slug + '.html' for _n, slug in CATS] + [COLLECTION_PATH]
     urls += ['p/' + p['slug2'] + '.html' for p in live]
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in urls:
@@ -1802,6 +1821,7 @@ def main():
             build_policy(name)
     for name, slug in CATS:
         build_category(name, slug)
+    build_free_shipping()
     build_sitemap()
     print('live:', [(p['sku'], p['price'], p['old_price'], p['comp']) for p in live])
     print('soon:', [p['sku'] for p in soon])

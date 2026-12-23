@@ -12,14 +12,49 @@ OFFERS = {
 }
 
 
+FEATURED_LIMIT = 7
+COLLECTION_PATH = 'c/free-shipping.html'
+COLLECTION_TITLE = 'عروض التوصيل المجاني'
+COLLECTION_DESC = 'شوف عروض وصلها المختارة والمنتجات اللي فوق ١٤٩ ريال، كلها بتوصيل مجاني.'
+
+
+def featured_skus(available):
+    """Keep individually approved offers in their agreed order, never above the fold cap."""
+    available = set(available)
+    return tuple(sku for sku in OFFERS if sku in available)[:FEATURED_LIMIT]
+
+
+def offer_id(sku):
+    return 'offer-' + sku.lower()
+
+
+def more_link():
+    return f'<div class="ho-more"><a class="btn ghost" href="{COLLECTION_PATH}">شوف كل عروض التوصيل المجاني <span aria-hidden="true">←</span></a></div>'
+
+
+def collection_body(regular_cards, featured):
+    promo = []
+    for sku in featured_skus(featured):
+        price, _, name, detail, img, category = OFFERS[sku]
+        href = '../#' + offer_id(sku)
+        promo.append(f'''<article class="card" data-collection-offer="{sku}">
+<a href="{href}" aria-label="{e(name)}"><div class="art"><img src="../{e(img)}" alt="" loading="lazy" width="600" height="600"><div class="tags"><span class="tag ship-free">توصيل مجاني</span></div></div></a>
+<div class="body"><span class="cat">{e(category)}</span><h3><a href="{href}">{e(name)}</a></h3>
+<div class="meta"><span>{e(detail)}</span></div><div class="foot"><div class="price-row"><span class="price">{price} <small>ريال</small></span></div><div class="actions"><a class="btn" href="{href}">خذ العرض</a></div></div></div></article>''')
+    promos = ('<section class="fo-part" aria-labelledby="fo-special"><div class="sec-head"><div><h2 id="fo-special">اختيارات وصلها</h2><p>الأسعار هذي عند الطلب من قسم العروض في الرئيسية.</p></div></div><div class="grid">' + ''.join(promo) + '</div></section>') if promo else ''
+    regular = ('<section class="fo-part" aria-labelledby="fo-standard"><div class="sec-head"><div><h2 id="fo-standard">منتجات ثانية توصيلها مجاني</h2><p>منتجات أسعارها فوق ١٤٩ ريال. اطلبها من صفحة المنتج أو أضفها لسلتك.</p></div></div><div class="grid" data-collection-regular>' + regular_cards + '</div></section>') if regular_cards else ''
+    return f'''<div class="wrap fo-page">
+<div class="fo-intro"><h1>{COLLECTION_TITLE}</h1><p>{COLLECTION_DESC}</p></div>
+{promos}{regular}</div>'''
+
+
 def section(addr_html, available):
     if not available:
         return ''
     cards = []
-    for sku, (price, _, name, detail, image, category) in OFFERS.items():
-        if sku not in available:
-            continue
-        cards.append(f'''<article class="ho-card">
+    for sku in featured_skus(available):
+        price, _, name, detail, image, category = OFFERS[sku]
+        cards.append(f'''<article class="ho-card" id="{offer_id(sku)}">
 <div class="ho-media"><img src="{e(image)}" width="208" height="208" alt="" loading="lazy"></div>
 <div class="ho-content"><span class="ho-category">{e(category)}</span><h3>{e(name)}</h3><p>{e(detail)}</p>
 <p class="ho-price"><b>{price}</b> ريال</p>
@@ -30,6 +65,7 @@ def section(addr_html, available):
     return f'''<section class="ho" id="home-offers" aria-labelledby="ho-title">
 <div class="ho-header"><div><span class="ho-kicker">حصري على الرئيسية</span><h2 id="ho-title">اختيارات وصلها</h2><p>سعر واضح، وتوصيل مجاني عند الطلب من هنا.</p></div><span class="ho-shipping">التوصيل علينا</span></div>
 <div class="ho-grid">{''.join(cards)}</div>
+{more_link()}
 <p class="ho-note">العرض لقطعة واحدة في طلب مستقل عن سلتك. الدفع عند الاستلام.</p>
 <noscript><p class="ho-note">فعّل جافاسكربت لإتمام الطلب من هذا القسم.</p></noscript>
 <div class="order-box ho-checkout" id="ho-checkout" hidden>

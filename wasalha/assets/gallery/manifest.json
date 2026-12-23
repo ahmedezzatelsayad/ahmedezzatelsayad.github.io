@@ -335,25 +335,6 @@
   ],
   "primary_source": "gallery"
  },
- "KSA079": {
-  "sku": "KSA-079",
-  "files": [
-   "KSA-079-01.jpg",
-   "KSA-079-02.jpg",
-   "KSA-079-03.jpg",
-   "KSA-079-04.jpg"
-  ],
-  "primary": null,
-  "gallery": [
-   "KSA-079-02.jpg",
-   "KSA-079-03.jpg",
-   "KSA-079-04.jpg"
-  ],
-  "primary_source": "supplier",
-  "rejected": [
-   "KSA079-01.jpg"
-  ]
- },
  "KSA094": {
   "sku": "KSA-094",
   "files": [

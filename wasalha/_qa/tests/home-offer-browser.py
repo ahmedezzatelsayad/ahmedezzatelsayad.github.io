@@ -66,14 +66,22 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
   visit('p/ws-5f6ccb.html')
   check('Gaming set lists verified box contents',"document.querySelector('[data-desc]').innerText.includes('سماعة رأس بميكروفون') && document.querySelector('[data-desc]').innerText.includes('لوحة ماوس')")
   visit('p/ws-9a75ba.html');check('VR requires a phone and is not standalone',"document.querySelector('[data-desc]').innerText.includes('جوالًا متوافقًا') && document.querySelector('[data-desc]').innerText.includes('ليست نظارة مستقلة')")
-  for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
-   dims(w,h,m);visit('p/ws-84195d.html');check('washer loads alternate supplier image '+label,"document.querySelector('[data-gal-img]').src.endsWith('ksa-079-supplier.webp') && document.querySelector('[data-gal-img]').naturalWidth===800");snap('washer-'+label,'.p-hero')
+
   for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
    dims(w,h,m);visit('index.html');snap('massager-'+label,'.ho-card:nth-child(7)')
    if '--massager-only' in sys.argv:continue
    visit('c/electronics.html')
    check('badge matches displayed browse price '+label, """[...document.querySelectorAll('.card [data-add][data-price]')].every(b=>!!b.closest('.card').querySelector('.art .ship-free') === (+b.dataset.price > 149)) && [...document.querySelectorAll('.card .art .ship-free')].some(b=>getComputedStyle(b).backgroundColor==='rgb(170, 38, 55)' && b.getBoundingClientRect().width > 45)""")
    snap('grid-badge-'+label,'.card:has(.ship-free)')
+  for path in ('index.html','c/tools.html','c/free-shipping.html'):
+   visit(path);check('retired washer absent from '+path,"!document.querySelector('[data-sku=KSA-079],a[href*=ws-84195d],img[src*=ksa-079]')")
+  if '--collection' in sys.argv:
+   for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
+    dims(w,h,m);visit('index.html');check('homepage cap and more link '+label,"document.querySelectorAll('.ho-card').length===7 && document.querySelector('.ho-more a').getAttribute('href')==='c/free-shipping.html'");snap('collection-link-'+label,'.ho-card:nth-child(7)')
+    visit('c/free-shipping.html');check('collection 7 offers, every >149 normal SKU once '+label,"""document.querySelector('h1').textContent==='عروض التوصيل المجاني' && document.querySelectorAll('[data-collection-offer]').length===7 && [...document.querySelectorAll('[data-collection-regular] .card')].length===23 && [...document.querySelectorAll('[data-collection-regular] .card')].every(c=>+c.querySelector('[data-price]').dataset.price>149 && c.querySelector('.art .ship-free')) && document.documentElement.scrollWidth<=innerWidth && new Set([...document.querySelectorAll('.fo-page .card')].map(c=>c.dataset.collectionOffer||c.dataset.sku)).size===30""")
+    check('special price links preserve the independent homepage offer '+label,"document.querySelector('[data-collection-offer=KSA4210] .actions a').getAttribute('href')==='../#offer-ksa4210' && document.querySelector('[data-collection-offer=KSA4210] .price').textContent.includes('139')")
+    snap('collection-'+label,'.fo-intro');snap('collection-grid-'+label,'[data-collection-regular]')
+    visit('#offer-ksa4210');check('offer anchors to exact approved item '+label,"document.querySelector(':target [data-ho-pick]').dataset.hoPick==='KSA4210'")
   assert not errors,errors
  finally:
   p.terminate()
