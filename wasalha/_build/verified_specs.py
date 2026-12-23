@@ -43,7 +43,7 @@ def update_pages():
     for sku, item in DATA.items():
         file = pages / (item['page'] + '.html')
         src = file.read_text(encoding='utf-8')
-        if not re.search(r'\bdata-add data-sku="' + re.escape(sku) + r'"', src):
+        if not re.search(r'\bdata-add data-sku="' + re.escape(sku) + r'"', src, flags=re.I):
             raise ValueError(f'mismatching product: {sku} in {file.name}')
         if '<section id="specs" class="product-specs"' in src:
             src, n = re.subn(r'<section id="specs" class="product-specs"[^>]*>.*?</section>', lambda _: details(item), src, flags=re.S)
