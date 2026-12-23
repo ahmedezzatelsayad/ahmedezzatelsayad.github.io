@@ -1497,7 +1497,7 @@ def build_product(p):
         {"@type": "ListItem", "position": 2, "name": p['cat2'], "item": SITE + 'c/' + CATSLUG.get(p['cat2'], 'tools') + '.html'},
         {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['slug2'] + '.html'}]}
     out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
-               extra_head='<link rel="stylesheet" href="../assets/product-cart-bar.css?v=04e4655e">\n<script defer src="../assets/product-cart-bar.js?v=38534f9b"></script>\n' if live_p else '', schema={"@graph": [schema, crumb_schema, faq_schema()]})
+               extra_head='<link rel="stylesheet" href="../assets/product-cart-bar.css?v=04e4655e">\n<script defer src="../assets/product-cart-bar.js?v=380ad141"></script>\n' if live_p else '', schema={"@graph": [schema, crumb_schema, faq_schema()]})
     out = customer_styles(out, 1)
     out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1, customer_checkout=True)
     open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)

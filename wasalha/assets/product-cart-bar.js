@@ -14,9 +14,7 @@
     actions.hidden = !inCart;
     if (moveFocus) buy.focus({preventScroll:true});
   }
-  document.addEventListener('click', function (event) {
-    if (event.target.closest('[data-add]')) queueMicrotask(sync);
-  });
+  document.addEventListener('wasalha:cart-change', sync);
   window.addEventListener('pageshow', sync);
   window.addEventListener('storage', function (event) { if (event.key === 'wasalha_cart' || event.key === null) sync(); });
   sync();

@@ -64,7 +64,11 @@
 
   /* ---------- cart ---------- */
   function cart() { return store("wasalha_cart") || []; }
-  function saveCart(c) { store("wasalha_cart", c); paintCartCount(); paintRing(cartSubtotal(c)); }
+  function saveCart(c) {
+    store("wasalha_cart", c);
+    document.dispatchEvent(new Event("wasalha:cart-change"));
+    paintCartCount(); paintRing(cartSubtotal(c));
+  }
   function cartSubtotal(c) { return (c || cart()).reduce(function (a, i) { return a + i.price * i.qty; }, 0); }
   function paintCartCount() {
     var n = cart().reduce(function (a, i) { return a + i.qty; }, 0);
