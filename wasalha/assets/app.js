@@ -329,7 +329,45 @@
     var R = window.SA_REGIONS || {};
     $$('[data-addr]').forEach(function (box) {
       var cities=box.querySelector('[data-all-cities]');
-      if(cities){Object.keys(R).forEach(function(region){var g=document.createElement('optgroup');g.label=region;R[region].forEach(function(city){g.appendChild(new Option(city,city));});cities.appendChild(g);});return;}
+      if(cities){
+        var regFilter=box.querySelector('[data-region-filter]'), dist=box.querySelector('[data-district]'), help=box.querySelector('[data-district-help]');
+        var map=window.WASALHA_DISTRICTS||{}, regions=Object.keys(R);
+        if(regFilter)regions.forEach(function(r){regFilter.add(new Option(r,r));});
+        function rebuildCities(keep){
+          cities.replaceChildren(new Option('اختر المدينة',''));
+          regions.filter(function(r){return !regFilter||!regFilter.value||regFilter.value===r;}).forEach(function(region){
+            var g=document.createElement('optgroup');g.label=region;
+            R[region].forEach(function(city){g.appendChild(new Option(city,city));});cities.appendChild(g);
+          });
+          if(keep&&Array.from(cities.options).some(function(o){return o.value===keep;}))cities.value=keep;
+        }
+        function rebuildDistricts(want){
+          if(!dist)return false;
+          var city=cities.value, list=Array.isArray(map[city])?map[city]:[];
+          dist.replaceChildren(new Option(city?(list.length?'اختر الحي':'لا توجد قائمة أحياء لهذه المدينة'):'اختر المدينة أولًا',''));
+          dist.disabled=!city;
+          list.forEach(function(n){dist.add(new Option(n,n));});
+          if(city)dist.add(new Option(list.length?'حيي مش في القائمة':'هكتب اسم الحي في العنوان','__manual'));
+          var match=want&&list.find(function(n){return locationKey(n)===locationKey(want);});
+          dist.value=match||(want&&city?'__manual':'');
+          showDistrictHelp();return !!match;
+        }
+        function showDistrictHelp(){
+          if(!help||!dist)return;
+          help.textContent=dist.value==='__manual'?'اكتب اسم الحي داخل خانة العنوان.':'اختار الحي، ولو مش موجود اكتبه داخل خانة العنوان.';
+        }
+        if(regFilter)regFilter.addEventListener('change',function(){rebuildCities(cities.value);rebuildDistricts();});
+        cities.addEventListener('change',function(){rebuildDistricts();});
+        if(dist)dist.addEventListener('change',showDistrictHelp);
+        box.wasalhaSetLocation=function(city,district){
+          var r=city&&regions.find(function(k){return R[k].some(function(n){return locationKey(n)===locationKey(city);});});
+          var val=r&&R[r].find(function(n){return locationKey(n)===locationKey(city);});
+          if(regFilter)regFilter.value=r||'';
+          rebuildCities(val);
+          return rebuildDistricts(district);
+        };
+        rebuildCities(cities.value);rebuildDistricts();return;
+      }
       var reg = box.querySelector('select[name="region"]');
       var city = box.querySelector('[data-city]');
       function fillCities() {
@@ -403,6 +441,15 @@
   }
 function nationalCode(v){return String(v||'').trim().toUpperCase().replace(/[\s-]/g,'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776)));}
 function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>=8&&v.length<=350&&new Set(chars.join('').toLowerCase()).size>=3&&!/(https?:|www\.|[<>]|([\p{L}\p{N}])\2{4})/iu.test(v)&&!/^(?:test|testing|asdf|qwerty|spam|تجربة|تجريبي|عنوان وهمي)(?:[\s\d._-]*)$/iu.test(v);}
+  function locationKey(v){return String(v||'').normalize('NFKC').trim().replace(/^حي\s+/,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u0640\u064b-\u065f]/g,'').replace(/\s+/g,' ');}
+  function checkoutAddress(form){
+    var address=form.elements.address.value.trim(), field=form.querySelector('[data-district]');
+    var district=field&&!field.disabled&&field.value!=='__manual'?field.value.trim():'';
+    if(!district||!address)return address;
+    var key=locationKey(district);
+    var already=address.split(/[،,؛;\n]/).some(function(piece){var n=locationKey(piece);return n===key||n.indexOf(key+' ')===0;});
+    return already?address:district+'، '+address;
+  }
   function validate(form) {
     var ok = true;
     function check(name, test) {
@@ -415,7 +462,7 @@ function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>
     check("name", function (v) { return v.length >= 3; });
     check("phone", function (v) { return /^05\d{8}$/.test(normPhone(v)); });
     if(form.querySelector('[data-single-address]')){
-      check('city',function(v){return !!v;});check('address',plausibleAddress);
+      check('city',function(v){return !!v;});check('address',function(v){return plausibleAddress(v)&&plausibleAddress(checkoutAddress(form));});
       check('national_code',function(v){return !v||/^[A-Z]{4}[0-9]{4}$/.test(nationalCode(v));});
     }else check("address", function (v) { return v.length >= 8; });
     return ok;
@@ -509,7 +556,7 @@ function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>
       var addrCheck = $("[data-addr-check]", offerForm);
       if (addrCheck && !offerForm.elements.address.value) addrCheck.click();
       if (!validate(offerForm)) { toast("فضلًا أكمل الاسم والجوال والعنوان"); return; }
-      var selected = offerChoice, items = [selected], addr = offerForm.elements.address.value.trim();
+      var selected = offerChoice, items = [selected], addr = checkoutAddress(offerForm);
       var eventId = newEventId();
       offerSubmitting = true;
       offerButtons.forEach(function (b) { b.disabled = true; });
@@ -583,7 +630,7 @@ function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>
       if (!t.chk.ok) { toast("الكوبون غير صالح — عدّله أو اتركه فارغًا"); return; }
       var q = parseInt(qty.value, 10) || 1;
       var bump = form.elements.bump, bumpOn = bump && bump.checked;
-      var addr = form.elements.address.value.trim();
+      var addr = checkoutAddress(form);
       var eventId = newEventId();
       var items = [{ sku: sku, name: name, qty: q, price: price }];
       if (bumpOn) items.push({ sku: bump.dataset.bumpSku, name: bump.dataset.bumpName, qty: 1, price: +bump.dataset.bumpPrice, kind: "bump" });
@@ -659,7 +706,7 @@ function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>
         var bump = cForm.elements.bump, bumpOn = bump && bump.checked;
         var t = paintTotals(cForm, sub, cCoupon ? cCoupon.value : "", 0, bumpOn ? +bump.dataset.bumpPrice : 0);
         if (!t.chk.ok) { toast("الكوبون غير صالح"); return; }
-        var addr = cForm.elements.address.value.trim();
+        var addr = checkoutAddress(cForm);
         var eventId = newEventId();
         var citems = c.map(function (i) { return { sku: i.sku, name: i.name, qty: i.qty, price: i.price }; });
         if (bumpOn) citems.push({ sku: bump.dataset.bumpSku, name: bump.dataset.bumpName, qty: 1, price: +bump.dataset.bumpPrice, kind: "bump" });

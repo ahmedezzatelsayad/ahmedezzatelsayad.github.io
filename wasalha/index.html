@@ -118,7 +118,9 @@
 <div class="f-row"><div class="field"><label for="ho-name">الاسم الكامل *</label><input id="ho-name" name="name" autocomplete="name" required><span class="err">أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="ho-phone">رقم الجوال السعودي *</label><input id="ho-phone" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" required><span class="err">أدخل رقم جوال سعودي صحيح.</span></div></div>
 <div class="addr" data-addr data-single-address>
+<div class="field"><label for="ho-region-filter">المنطقة (اختياري)</label><select id="ho-region-filter" name="region" data-region-filter aria-controls="ho-city"><option value="">كل المناطق</option></select></div>
 <div class="field"><label for="ho-city">المدينة *</label><select id="ho-city" name="city" required data-city data-all-cities><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
+<div class="field"><label for="ho-district">الحي</label><select id="ho-district" name="district" data-district autocomplete="address-level3" aria-describedby="ho-district-help" disabled><option value="">اختر المدينة أولًا</option></select><small id="ho-district-help" data-district-help>تقدر تختار الحي أو تكتبه في خانة العنوان.</small></div>
 <div class="field"><label for="ho-addr">العنوان *</label><textarea id="ho-addr" name="address" autocomplete="street-address" maxlength="350" required rows="2" placeholder="مثال: حي النرجس، شارع الأمير فيصل، مبنى ١٢٣٤"></textarea><span class="err">اكتب عنوان توصيل واضح، بدون روابط.</span></div>
 <div class="field"><label for="ho-national">كود العنوان الوطني (اختياري)</label><input id="ho-national" name="national_code" dir="ltr" placeholder="ABCD1234" maxlength="16" aria-describedby="ho-national-help"><small id="ho-national-help">٤ حروف إنجليزية و٤ أرقام. نراجع عنوانك قبل الشحن.</small><span class="err">اكتب الكود بالشكل ABCD1234 أو اتركه فارغًا.</span></div>
 </div>
@@ -967,8 +969,9 @@
 </div>
 </div>
 <script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script>
-<script src="assets/app.js?v=75bfc4ec" defer></script>
+<script src="assets/checkout-district-data.js?v=95aa7137" defer></script>
+<script src="assets/app.js?v=2553902d" defer></script>
 <script src="assets/assistant.js?v=d9039d02" defer></script>
-<script src="assets/checkout-profile.js?v=90783532" defer></script>
+<script src="assets/checkout-profile.js?v=7222b30c" defer></script>
 </body>
 </html>

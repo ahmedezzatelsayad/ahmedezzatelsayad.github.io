@@ -19,14 +19,22 @@
     var profile=document.createElement('a');profile.href=form.hasAttribute('data-order-form')?'../profile.html':'profile.html';profile.textContent='إدارة بياناتي وعناويني';p.appendChild(profile);
     form.insertBefore(p,form.firstChild);
     var dirty={}, assigned={}, rows=[], filling=false, addrBox=form.querySelector('[data-addr]');
-    var single=!!form.querySelector('[data-single-address]'), watched=single?['city','address','national_code']:addressFields;
+    var single=!!form.querySelector('[data-single-address]'), watched=single?['region','city','district','address','national_code']:addressFields;
     function invalidate(){var out=form.querySelector('[data-addr-out]'),ok=form.querySelector('[data-addr-ok]');if(out)out.value='';if(ok)ok.hidden=true;}
     function track(e){if(filling)return;var n=e.target.name;if(n){dirty[n]=true;delete assigned[n];if(watched.indexOf(n)!==-1)invalidate();}}
     form.addEventListener('input',track);form.addEventListener('change',track);
     function set(n,v){var f=input(form,n);if(!f)return;f.value=v||'';assigned[n]=f.value;if(n==='region'){filling=true;f.dispatchEvent(new Event('change'));filling=false;}}
     function safeAddress(a){
       invalidate();
-      if(single){set('city',a&&a.city);set('national_code','');set('address',a&&[a.district,a.street,a.building?'مبنى '+a.building:'',a.zip?'الرمز البريدي '+a.zip:''].filter(Boolean).join('، '));status.textContent=a?'راجع عنوانك المحفوظ قبل إتمام الطلب.':'اكتب عنوان التوصيل لهذا الطلب. لن يتغيّر عنوانك المحفوظ.';return;}
+      if(single){
+        var matched=false;
+        if(addrBox&&addrBox.wasalhaSetLocation){
+          matched=addrBox.wasalhaSetLocation(a&&a.city,a&&a.district);
+          ['region','city','district'].forEach(function(n){if(input(form,n))assigned[n]=input(form,n).value;});
+        }else set('city',a&&a.city);
+        set('national_code','');set('address',a&&[matched?'':a.district,a.street,a.building?'مبنى '+a.building:'',a.zip?'الرمز البريدي '+a.zip:''].filter(Boolean).join('، '));
+        status.textContent=a?'راجع عنوانك المحفوظ قبل إتمام الطلب.':'اكتب عنوان التوصيل لهذا الطلب. لن يتغيّر عنوانك المحفوظ.';return;
+      }
       addressFields.forEach(function(n){set(n,a&&a[n]);});
       if(!a){status.textContent='اكتب عنوان التوصيل لهذا الطلب. لن يتغيّر عنوانك المحفوظ.';return;}
       var loaded=asAddress(Object.fromEntries(addressFields.map(function(n){return [n,input(form,n)&&input(form,n).value];})));

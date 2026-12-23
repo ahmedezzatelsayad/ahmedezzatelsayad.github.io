@@ -10,6 +10,7 @@ Pricing rule (from main):
 """
 import hashlib
 import verified_specs
+import checkout_districts
 import json, os, re, math, shutil, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -921,8 +922,10 @@ def customer_styles(out, depth=0):
 
 def footer(depth=0, customer_checkout=False):
     pre = '../' if depth else ''
-    checkout_assets = ''
+    checkout_assets, district_asset = '', ''
     if customer_checkout:
+        dv = _ver(os.path.join(OUT, 'assets', 'checkout-district-data.js'))
+        district_asset = f'<script src="{pre}assets/checkout-district-data.js?v={dv}" defer></script>\n'
         cv = _ver(os.path.join(OUT, 'assets', 'checkout-profile.js'))
         checkout_assets = f'<script src="{pre}assets/checkout-profile.js?v={cv}" defer></script>'
     return f'''<footer class="site"><div class="wrap">
@@ -961,7 +964,7 @@ def footer(depth=0, customer_checkout=False):
 </div>
 </div>
 <script>window.SA_REGIONS={REGIONS_JSON};</script>
-<script src="{pre}assets/app.js?v={JSV}" defer></script>
+{district_asset}<script src="{pre}assets/app.js?v={JSV}" defer></script>
 <script src="{pre}assets/assistant.js?v={AIV}" defer></script>
 {checkout_assets}
 </body>
@@ -1060,9 +1063,10 @@ SA_REGIONS = {"الرياض": ["الرياض", "الخرج", "الدوادمي",
 
 
 def addr_block(pid='a'):
+    region, district = checkout_districts.extra_markup(pid)
     return f'''<div class="addr" data-addr data-single-address>
-<div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city data-all-cities><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
-<div class="field"><label for="{pid}-addr">العنوان *</label><textarea id="{pid}-addr" name="address" autocomplete="street-address" maxlength="350" required rows="2" placeholder="مثال: حي النرجس، شارع الأمير فيصل، مبنى ١٢٣٤"></textarea><span class="err">اكتب عنوان توصيل واضح، بدون روابط.</span></div>
+{region}<div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city data-all-cities><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
+{district}<div class="field"><label for="{pid}-addr">العنوان *</label><textarea id="{pid}-addr" name="address" autocomplete="street-address" maxlength="350" required rows="2" placeholder="مثال: حي النرجس، شارع الأمير فيصل، مبنى ١٢٣٤"></textarea><span class="err">اكتب عنوان توصيل واضح، بدون روابط.</span></div>
 <div class="field"><label for="{pid}-national">كود العنوان الوطني (اختياري)</label><input id="{pid}-national" name="national_code" dir="ltr" placeholder="ABCD1234" maxlength="16" aria-describedby="{pid}-national-help"><small id="{pid}-national-help">٤ حروف إنجليزية و٤ أرقام. نراجع عنوانك قبل الشحن.</small><span class="err">اكتب الكود بالشكل ABCD1234 أو اتركه فارغًا.</span></div>
 </div>'''
 
