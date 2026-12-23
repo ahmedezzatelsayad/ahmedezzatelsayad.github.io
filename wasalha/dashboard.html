@@ -61,14 +61,11 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
 </div></header>
 
 <main class="wrap">
-  <!-- first run / login -->
+  <!-- staff login -->
   <section id="auth">
-    <h1 id="authTitle">تسجيل الدخول</h1>
-    <p class="muted" id="authSub">دخول فريق المتجر فقط.</p>
+    <h1>تسجيل الدخول</h1>
+    <p class="muted">دخول فريق المتجر فقط.</p>
     <div class="card" style="max-width:460px">
-      <div id="setupFields" class="hide">
-        <label for="a-name">الاسم</label><input id="a-name" autocomplete="name">
-      </div>
       <label for="a-email">البريد الإلكتروني</label><input id="a-email" type="email" autocomplete="username" dir="ltr">
       <label for="a-pass">كلمة المرور</label><input id="a-pass" type="password" autocomplete="current-password" dir="ltr">
       <div style="margin-top:16px"><button class="primary" id="authBtn">دخول</button></div>
@@ -207,34 +204,27 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
   }
 
   /* ---------- auth ---------- */
-  function showAuth(setup) {
+  function showAuth() {
     $("#auth").classList.remove("hide");
     $("#app").classList.add("hide");
-    $("#setupFields").classList.toggle("hide", !setup);
-    $("#authTitle").textContent = setup ? "إنشاء حساب المالك" : "تسجيل الدخول";
-    $("#authSub").textContent = setup ? "أول مرة: اعمل حساب المالك (١٠ أحرف على الأقل لكلمة المرور)." : "دخول فريق المتجر فقط.";
-    $("#authBtn").textContent = setup ? "إنشاء ودخول" : "دخول";
-    $("#authBtn").dataset.setup = setup ? "1" : "";
   }
   $("#authBtn").addEventListener("click", function () {
-    var setup = !!this.dataset.setup;
     var body = { email: $("#a-email").value.trim(), password: $("#a-pass").value };
-    if (setup) body.name = $("#a-name").value.trim();
     this.disabled = true;
-    api(setup ? "/api/setup/owner" : "/api/auth/login", { method: "POST", body: JSON.stringify(body) })
+    api("/api/auth/login", { method: "POST", body: JSON.stringify(body) })
       .then(function (j) {
         TOKEN = j.token; USER = j.user;
         localStorage.setItem("wasalha_staff_token", TOKEN);
         localStorage.setItem("wasalha_staff_user", JSON.stringify(USER));
         boot();
       })
-      .catch(function (e) { msg("#authMsg", e.message === "setup already done" ? "الحساب موجود بالفعل — سجّل الدخول." : e.message, false); })
+      .catch(function (e) { msg("#authMsg", e.message === "invalid credentials" ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : e.message, false); })
       .then(function () { $("#authBtn").disabled = false; });
   });
   $("#logout").addEventListener("click", function () {
     api("/api/auth/logout", { method: "POST" }).catch(function () {});
     localStorage.removeItem("wasalha_staff_token"); localStorage.removeItem("wasalha_staff_user");
-    TOKEN = ""; USER = null; showAuth(false);
+    TOKEN = ""; USER = null; showAuth();
   });
 
   /* ---------- tabs ---------- */
@@ -270,7 +260,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
           b.addEventListener("click", function () { openOrder(b.dataset.open, j.orders); });
         });
       })
-      .catch(function (e) { if (/unauthorized/.test(e.message)) { showAuth(false); } });
+      .catch(function (e) { if (/unauthorized/.test(e.message)) { showAuth(); } });
   }
   function loadStats() {
     api("/api/admin/stats").then(function (j) {
@@ -404,10 +394,9 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
   }
   if (TOKEN && USER) {
     api("/api/auth/me").then(function (j) { USER = j.user; boot(); })
-      .catch(function () { showAuth(false); });
+      .catch(function () { showAuth(); });
   } else {
-    api("/api/admin/stats").then(function () { showAuth(false); })
-      .catch(function (e) { showAuth(/unauthorized/.test(e.message)); });
+    showAuth();
   }
 })();
 </script>
