@@ -1489,7 +1489,8 @@ def build_product(p):
     if live_p:
         body += ('<div class="sticky-buy"><div class="price">%d <small>ريال</small></div>'
                  '<button type="button" class="btn sticky-add" data-add data-sku="%s" data-name="%s" data-price="%d" data-img="%s" data-cat="%s">'
-                 '%s أضف إلى السلة <span class="cta-sub">(كمل تسوق)</span></button></div>'
+                 '%s أضف إلى السلة <span class="cta-sub">(كمل تسوق)</span></button>'
+                 '<div class="sticky-cart-actions" data-sticky-cart-actions hidden><a class="btn ghost keep-shopping" href="../#products">كمّل تسوق</a><a class="btn go-checkout" href="../cart.html#checkout">خلّص الطلب</a></div></div>'
                  % (p['price'], e(p['sku']), e(p['name']), p['price'], img, e(p['cat']), ICONS['cart']))
     title = f'{p["name"]} | وصلها' if live_p else f'{p["name"]} — قيد المراجعة | وصلها'
     crumb_schema = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -1497,7 +1498,7 @@ def build_product(p):
         {"@type": "ListItem", "position": 2, "name": p['cat2'], "item": SITE + 'c/' + CATSLUG.get(p['cat2'], 'tools') + '.html'},
         {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['slug2'] + '.html'}]}
     out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
-               schema={"@graph": [schema, crumb_schema, faq_schema()]})
+               extra_head='<link rel="stylesheet" href="../assets/product-cart-bar.css?v=04e4655e">\n<script defer src="../assets/product-cart-bar.js?v=38534f9b"></script>\n' if live_p else '', schema={"@graph": [schema, crumb_schema, faq_schema()]})
     out = customer_styles(out, 1)
     out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1, customer_checkout=True)
     open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)
@@ -1534,7 +1535,7 @@ def build_cart():
 <div class="order-box" data-cart-totals>
 <h2>إتمام الطلب</h2>
 <p class="hint">عبّي بياناتك ونتصل فيك للتأكيد قبل الشحن.</p>
-<form data-cart-form novalidate>
+<form id="checkout" style="scroll-margin-top:103px" data-cart-form novalidate>
 <div class="field"><label for="c-name">الاسم الكامل *</label><input id="c-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="c-phone">رقم الجوال *</label><input id="c-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
 {addr_block('c')}

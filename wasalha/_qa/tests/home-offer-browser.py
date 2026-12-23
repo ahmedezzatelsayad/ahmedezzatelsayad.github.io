@@ -82,6 +82,16 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     check('special price links preserve the independent homepage offer '+label,"document.querySelector('[data-collection-offer=KSA4210] .actions a').getAttribute('href')==='../#offer-ksa4210' && document.querySelector('[data-collection-offer=KSA4210] .price').textContent.includes('139')")
     snap('collection-'+label,'.fo-intro');snap('collection-grid-'+label,'[data-collection-regular]')
     visit('#offer-ksa4210');check('offer anchors to exact approved item '+label,"document.querySelector(':target [data-ho-pick]').dataset.hoPick==='KSA4210'")
+  if '--sticky' in sys.argv:
+   for label,w,h in [('standard',390,844),('narrow',320,680)]:
+    dims(w,h,True);visit('p/ws-5143d8.html');js('localStorage.removeItem("wasalha_cart")');visit('p/ws-5143d8.html?sticky-test='+label)
+    check('fresh product add control intact '+label,"document.querySelector('[data-sticky-cart-actions]').hidden && getComputedStyle(document.querySelector('.sticky-add')).display!=='none'")
+    js("document.querySelector('.cta-add').click()");time.sleep(.4)
+    check('post-add actions and quantity '+label,"""!document.querySelector('[data-sticky-cart-actions]').hidden && getComputedStyle(document.querySelector('.sticky-add')).display==='none' && JSON.parse(localStorage.wasalha_cart)[0].qty===1 && [...document.querySelectorAll('.sticky-cart-actions a')].map(a=>a.textContent).join('|')==='كمّل تسوق|خلّص الطلب' && document.documentElement.scrollWidth<=innerWidth""")
+    check('white and green and distinct actual targets '+label,"""getComputedStyle(document.querySelector('.keep-shopping')).backgroundColor==='rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.go-checkout')).backgroundColor==='rgb(8, 118, 95)' && document.querySelector('.keep-shopping').href===new URL('../#products',location.href).href && document.querySelector('.go-checkout').hash==='#checkout'""")
+    snap('sticky-'+label,'.p-hero');js("document.querySelector('.go-checkout').click()");time.sleep(.6)
+    check('green opens real cart checkout and does not send '+label,"location.pathname.endsWith('/cart.html') && location.hash==='#checkout' && document.querySelector('#checkout[data-cart-form]') && JSON.parse(localStorage.wasalha_cart)[0].qty===1 && sent.length===0")
+    visit('p/ws-5143d8.html');check('returning product keeps checkout available '+label,"!document.querySelector('[data-sticky-cart-actions]').hidden")
   assert not errors,errors
  finally:
   p.terminate()

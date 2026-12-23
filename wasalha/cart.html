@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/style.css?v=d86a8dff">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "وصلها", "alternateName": "Wassalha Store", "url": "https://ahmedezzatelsayad.github.io/wasalha/", "logo": "https://ahmedezzatelsayad.github.io/wasalha/assets/logo.svg", "image": "https://ahmedezzatelsayad.github.io/wasalha/assets/og.png", "description": "متجر سعودي للمنتجات العملية بشحن ١٩ ريال (مجاني من ١٤٩ ريال) ودفع عند الاستلام.", "areaServed": {"@type": "Country", "name": "SA"}, "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "url": "https://ahmedezzatelsayad.github.io/wasalha/contact.html", "availableLanguage": ["ar", "en"]}]}</script>
 <link rel="stylesheet" href="assets/customer-flow.css?v=8823d1a7">
+<link rel="stylesheet" href="assets/product-cart-bar.css?v=04e4655e">
 </head>
 <body class="">
 <div class="topbar"><span class="tb-m">توصيل <b>مجاني</b> من ١٤٩ ريال</span><span class="tb-d">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</span></div>
@@ -71,7 +72,7 @@
 <div class="order-box" data-cart-totals>
 <h2>إتمام الطلب</h2>
 <p class="hint">عبّي بياناتك ونتصل فيك للتأكيد قبل الشحن.</p>
-<form data-cart-form novalidate>
+<form id="checkout" style="scroll-margin-top:103px" data-cart-form novalidate>
 <div class="field"><label for="c-name">الاسم الكامل *</label><input id="c-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="c-phone">رقم الجوال *</label><input id="c-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
 <div class="addr" data-addr>
