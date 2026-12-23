@@ -1,0 +1,70 @@
+import base64, functools, http.server, json, pathlib, socket, subprocess, sys, tempfile, threading, time, urllib.request
+import websocket
+root=pathlib.Path(sys.argv[1]);out=pathlib.Path('/downloads/home-offer-proof');out.mkdir(exist_ok=True)
+live='--live' in sys.argv
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*_):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=root));threading.Thread(target=server.serve_forever,daemon=True).start()
+base='https://ahmedezzatelsayad.github.io/wasalha/' if live else f'http://127.0.0.1:{server.server_port}/wasalha/'
+with socket.socket() as s:
+ s.bind(('127.0.0.1',0));port=s.getsockname()[1]
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+ p=subprocess.Popen(['google-chrome','--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-proxy-server','--remote-allow-origins=*',f'--user-data-dir={d}',f'--remote-debugging-port={port}','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ahmedezzatelsayad.github.io, EXCLUDE 127.0.0.1','about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ try:
+  for _ in range(90):
+   try:
+    with urllib.request.urlopen(f'http://127.0.0.1:{port}/json') as res: target=json.load(res)[0]['webSocketDebuggerUrl'];break
+   except OSError:time.sleep(.1)
+  ws=websocket.create_connection(target,timeout=24);serial=0;errors=[]
+  def call(method,**params):
+   global serial
+   serial+=1;ws.send(json.dumps({'id':serial,'method':method,'params':params}))
+   while True:
+    r=json.loads(ws.recv())
+    if r.get('method')=='Runtime.exceptionThrown':errors.append(r['params']['exceptionDetails'])
+    if r.get('id')==serial:
+     if 'error' in r:raise ValueError(r)
+     return r.get('result',{})
+  def js(code):
+   r=call('Runtime.evaluate',expression=code,awaitPromise=True,returnByValue=True)
+   if 'exceptionDetails' in r:raise ValueError(r)
+   return r['result'].get('value')
+  def check(name,code):
+   assert js(code),name
+   print('PASS',name,flush=True)
+  call('Page.enable');call('Runtime.enable');call('Network.enable')
+  call('Network.setBlockedURLs',urls=['https://wasalha-api.awn-chat-eg.workers.dev/*'])
+  call('Page.addScriptToEvaluateOnNewDocument',source='''window.sent=[];const prev=window.fetch;window.fetch=(u,o={})=>{const v=new URL(u,location.href);if(v.origin!==location.origin){if(v.pathname==='/api/homepage-offers/order')sent.push(JSON.parse(o.body));return Promise.resolve(new Response(JSON.stringify({error:'fixture_only',message:'اختبار محلي بدون طلب حقيقي'}), {status:409,headers:{'content-type':'application/json'}}));}return prev(u,o);};''')
+  def dims(w,h,m):call('Emulation.setDeviceMetricsOverride',width=w,height=h,deviceScaleFactor=1,mobile=m)
+  def visit(path):
+   call('Page.navigate',url=base+path)
+   for _ in range(125):
+    try:
+     if js('location.href')==base+path and js('document.readyState')=='complete':break
+    except ValueError:pass
+    time.sleep(.07)
+   else:raise AssertionError(path)
+   js('document.fonts.ready.then(()=>true)');time.sleep(.15)
+  def snap(label,sel):
+   js(f'document.querySelector({json.dumps(sel)}).scrollIntoView({{block:"start",behavior:"instant"}})');time.sleep(.22)
+   fn=out/(('live-' if live else 'review-')+label+'.png');fn.write_bytes(base64.b64decode(call('Page.captureScreenshot',format='png',fromSurface=True)['data']));print(fn)
+  for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
+   dims(w,h,m);visit('index.html');
+   check(label+' position, four labeled offers, no horizontal overflow','''document.querySelector('[data-slider]').nextElementSibling.id==='home-offers' && [...document.querySelectorAll('[data-ho-pick]')].map(b=>b.dataset.hoPrice).join(',')==='119,146,129,99' && document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ho-checkout').hidden''')
+   snap(label,'#home-offers');
+   if label=='mobile':
+    snap('mobile-lower','.ho-card:nth-child(3)')
+   check(label+' product images loaded', '''Promise.all([...document.querySelectorAll('.ho-media img')].map(i=>{i.loading='eager';return i.decode()})).then(()=>[...document.querySelectorAll('.ho-media img')].every(i=>i.naturalWidth>0))''')
+   js('localStorage.wasalha_cart=JSON.stringify([{sku:"unrelated",price:56,qty:1}]);document.querySelector("[data-ho-pick=KSA-301]").click();window.f=document.querySelector("[data-home-offer-form]");')
+   check('LC313 selects 146 and one independent item', '''f.closest('#ho-checkout').hidden===false&&document.querySelector('[data-ho-total]').innerText.includes('146')&&document.querySelector('[data-ho-selection]').innerText.includes('LC313')&&!f.elements.coupon&&!f.elements.bump''')
+   snap('checkout-'+label,'#ho-checkout')
+   js('f.requestSubmit()');check('missing delivery details never post','sent.length===0')
+   js('''Object.assign(f.elements.name,{value:'محمد تجريبي'});f.elements.phone.value='0500001111';f.elements.region.value='الرياض';f.elements.region.dispatchEvent(new Event('change'));f.elements.city.value='الرياض';f.elements.street.value='شارع تجريبي';f.elements.building.value='1234';f.elements.zip.value='12345';f.requestSubmit();''');time.sleep(.12)
+   check('mocked POST contains one exact SKU and does not touch the cart','''sent.length===1&&sent[0].offer_sku==='KSA-301'&&sent[0].items.length===1&&sent[0].items[0].qty===1&&sent[0].items[0].price===146&&JSON.parse(localStorage.wasalha_cart)[0].sku==='unrelated' ''')
+  for slug,price in [('ws-e587c1',119),('ws-862b40',89),('ws-96c9cc',129),('ws-3c072a',99),('ws-f2b397',139)]:
+   visit('p/'+slug+'.html');check(slug+' regular price '+str(price),f"document.querySelector('.p-info .price').innerText.includes('{price}') && !document.querySelector('[data-home-offer-form]')")
+  assert not errors,errors
+ finally:
+  p.terminate()
+  try:p.wait(timeout=5)
+  except subprocess.TimeoutExpired:p.kill();p.wait()

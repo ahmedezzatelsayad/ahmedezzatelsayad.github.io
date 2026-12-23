@@ -412,10 +412,10 @@
   function saveOrder(o) { var all = store("wasalha_orders") || []; all.unshift(o); store("wasalha_orders", all); }
   function cityOf(addr) { return (addr || "").split(/[،,]/)[0].trim().slice(0, 40); }
 
-  function submitOrder(form, payload, orderRecord, onDone) {
+  function submitOrder(form, payload, orderRecord, onDone, endpoint) {
     var btn = $("[type=submit]", form), msg = $(".form-msg", form);
     btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب…";
-    fetch(ORDER_URL, {
+    fetch(endpoint || ORDER_URL, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
     })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
@@ -464,6 +464,48 @@
         btn.textContent = btn.dataset.label || "تأكيد الطلب — الدفع عند الاستلام";
         if (onDone) onDone(false);
       });
+  }
+
+  /* ---------- offers ordered directly from the homepage ---------- */
+  var offerForm = $("[data-home-offer-form]");
+  if (offerForm) {
+    var offerBox = $("#ho-checkout"), offerHeading = $("[data-ho-selection]", offerBox);
+    var offerButtons = $$("[data-ho-pick]"), offerChoice = null, offerSubmitting = false;
+    offerButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        offerChoice = { sku: button.dataset.hoPick, name: button.dataset.hoName, qty: 1, price: Number(button.dataset.hoPrice) };
+        offerButtons.forEach(function (b) { b.setAttribute("aria-expanded", b === button ? "true" : "false"); });
+        offerHeading.textContent = offerChoice.name + " × 1";
+        $("[data-ho-total]", offerForm).textContent = fmt(offerChoice.price) + " ريال";
+        $(".form-msg", offerForm).textContent = "";
+        offerBox.hidden = false;
+        offerHeading.focus({ preventScroll: true });
+        offerBox.scrollIntoView({ block: "start" });
+      });
+    });
+    offerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!offerChoice || offerSubmitting) return;
+      var addrCheck = $("[data-addr-check]", offerForm);
+      if (addrCheck && !offerForm.elements.address.value) addrCheck.click();
+      if (!validate(offerForm)) { toast("فضلًا أكمل الاسم والجوال والعنوان"); return; }
+      var selected = offerChoice, items = [selected], addr = offerForm.elements.address.value.trim();
+      var eventId = newEventId();
+      offerSubmitting = true;
+      offerButtons.forEach(function (b) { b.disabled = true; });
+      submitOrder(offerForm, {
+        offer_sku: selected.sku, items: items, name: offerForm.elements.name.value.trim(),
+        phone: normPhone(offerForm.elements.phone.value), city: offerForm.elements.city.value,
+        address: addr, event_id: eventId
+      }, { sku: selected.sku, name: selected.name, qty: 1, items: items,
+        total: selected.price, shipping: 0, address: addr }, function (ok) {
+        if (ok) track("Purchase", { event_id: eventId, value: selected.price, content_ids: [selected.sku], num_items: 1 });
+        else {
+          offerSubmitting = false;
+          offerButtons.forEach(function (b) { b.disabled = false; });
+        }
+      }, ORDER_URL.replace(/\/api\/order$/, "/api/homepage-offers/order"));
+    });
   }
 
   /* ---------- quick order (product page) ---------- */

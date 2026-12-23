@@ -164,6 +164,8 @@ def bundle_off(p, n):
 
 def commerce(p):
     out = {'bundles': [], 'maxoff': int(headroom(p))}
+    if p['sku'] in {'KSA4156', 'KSA4175', 'KSA4149', 'KSA4151'}:
+        return out  # Do not advertise a quantity discount the order API does not apply.
     for n in (2, 3):
         d = bundle_off(p, n)
         if d >= 4:
@@ -490,6 +492,12 @@ for p in products:
         p['price'] = target
         p['tier'] = 'ads' if target >= ad_floor(p['C'], target) else 'display'
         p['reason'] = 'market'
+
+# Owner-approved regular prices, applied only to live products.
+REGULAR_PRICE_OVERRIDES = {'KSA4156': 119, 'KSA4175': 89, 'KSA4149': 129, 'KSA4151': 99}
+for p in products:
+    if p['decision'] == 'SELL' and p['sku'] in REGULAR_PRICE_OVERRIDES:
+        p['price'] = REGULAR_PRICE_OVERRIDES[p['sku']]
 
 # أسماء المنتجات مصحّحة من عنوان الفيندور نفسه (مفيش مواصفة مخترعة)
 NAME_FIX = {
@@ -1208,6 +1216,15 @@ def bestsellers():
 
 # ================================================================ home
 def build_home():
+    from home_offers import OFFERS, section
+    featured = {p['sku'] for p in live if p['sku'] in OFFERS and p['price'] == OFFERS[p['sku']][1]}
+    home_offers = section(addr_block('ho'), featured)
+    offer_head = ''
+    if home_offers:
+        _style = os.path.join(OUT, 'assets', 'home-offers.css')
+        with open(_style, 'rb') as fp:
+            _ver = hashlib.sha256(fp.read()).hexdigest()[:8]
+        offer_head = f'<link rel="stylesheet" href="assets/home-offers.css?v={_ver}">'
     hero = live[0] if live else products[0]
     cats = []
     for p in live + soon:
@@ -1215,8 +1232,9 @@ def build_home():
             cats.append(p['cat2'])
     chips = '<button class="chip active" data-cat="الكل">الكل</button>' + ''.join(
         f'<button class="chip" data-cat="{e(c)}">{e(c)}</button>' for c in cats)
-    deals = ([p for p in live if discount(p)] or live)[:12]
-    _used = {p['sku'] for p in deals}
+    available = [p for p in live if p['sku'] not in featured]
+    deals = ([p for p in available if discount(p)] or available)[:12]
+    _used = featured | {p['sku'] for p in deals}
     trend = trend_products(4)
     best, best_title, best_sub = bestsellers()
     best = [p for p in best if p['sku'] not in _used][:12]
@@ -1235,6 +1253,7 @@ def build_home():
 
 <section class="block tight" id="products" style="padding-top:18px"><div class="wrap">
 {hero_slider()}
+{home_offers}
 
 <div class="sec-head" style="padding-top:26px"><div><h2>عروض اليوم</h2><p>منتجات نختارها لك — شحن ١٩ ريال ومجاني من ١٤٩.</p></div><a class="more" href="index.html#products">شوف الكل ←</a></div>
 {hrow(deals[:12])}
@@ -1274,8 +1293,10 @@ def build_home():
     }
     out = head('وصلها — منتجات مختارة بتوصيل لكل مدن المملكة ودفع عند الاستلام',
                'وصلها: منتجات مختارة للبيت والسيارة والإلكترونيات والعطور. شحن ١٩ ريال ومجاني من ١٤٩، والدفع عند الاستلام.',
-               '', 0, schema={"@graph": [schema, faq_schema()]})
-    out += header(0, 'home') + '<main>' + body + '</main>' + footer(0)
+               '', 0, extra_head=offer_head, schema={"@graph": [schema, faq_schema()]})
+    if home_offers:
+        out = customer_styles(out)
+    out += header(0, 'home') + '<main>' + body + '</main>' + footer(0, customer_checkout=bool(home_offers))
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(out)
 
 

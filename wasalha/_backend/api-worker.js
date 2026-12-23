@@ -464,12 +464,18 @@ async function chatHandler(request, env) {
   });
 }
 
+// Keep QA, assistant product prices, and order validation on the owner-approved regular prices.
+const APPROVED_REGULAR_PRICES = new Map([['KSA4156', 119], ['KSA4175', 89], ['KSA4149', 129], ['KSA4151', 99]]);
+for (const p of AI_CATALOG) if (APPROVED_REGULAR_PRICES.has(p[6])) p[3] = APPROVED_REGULAR_PRICES.get(p[6]);
+
 async function route(request, env, url) {
   const p = url.pathname.replace(/\/+$/, '') || '/';
   const m = request.method;
 
   if (p === '/' && m === 'GET') return json({ ok: true, worker: 'wasalha-api' });
 
+  if (p === '/api/homepage-offers' && m === 'GET') return listHomepageOffers(env);
+  if (p === '/api/homepage-offers/order' && m === 'POST') return createOrder(request, env, true);
   if (p === '/api/order' && m === 'POST') return createOrder(request, env);
   if (p.startsWith('/api/order/') && m === 'GET') return orderStatus(request, env, p.split('/')[3]);
 
@@ -555,8 +561,33 @@ async function catalogPrices(env, skus) {
   return map;
 }
 
-async function createOrder(request, env) {
+const HOMEPAGE_OFFERS = new Map([
+  ['KSA4156', { price: 119, regular: 119, name: 'عطر تايرانت لافيرن' }],
+  ['KSA-301', { price: 146, regular: 139, name: 'ساعة ذكية LC313' }],
+  ['KSA4149', { price: 129, regular: 129, name: 'عطر دينجروس أروغيت عساف' }],
+  ['KSA4151', { price: 99, regular: 99, name: 'عطر وايلد كولت توباكو' }],
+]);
+
+async function listHomepageOffers(env) {
+  const cat = await catalogPrices(env, [...HOMEPAGE_OFFERS.keys()]);
+  const offers = [...HOMEPAGE_OFFERS].filter(([sku, offer]) => cat[sku]?.active && cat[sku].price === offer.regular)
+    .map(([sku, offer]) => ({ sku, total: offer.price, shipping: 0 }));
+  return json({ offers }, 200, { 'cache-control': 'no-store' });
+}
+
+async function createOrder(request, env, fromHomepageOffer = false) {
   const body = await readJson(request);
+  const offerSku = fromHomepageOffer ? String(body.offer_sku || '') : '';
+  const offer = HOMEPAGE_OFFERS.get(offerSku);
+  if (fromHomepageOffer) {
+    if (!offer || !Array.isArray(body.items) || body.items.length !== 1 ||
+        body.items[0]?.sku !== offerSku || body.items[0]?.qty !== 1 || body.coupon) {
+      throw bad('one featured item per homepage offer order');
+    }
+    if (body.items[0].price !== offer.price) {
+      return json({ error: 'offer_changed', message: 'تغيّر سعر العرض. حدّث الصفحة قبل الطلب.' }, 409);
+    }
+  }
   const name = String(body.name || '').trim();
   const phone = String(body.phone || '').replace(/[^\d]/g, '');
   const address = String(body.address || '').trim();
@@ -585,6 +616,16 @@ async function createOrder(request, env) {
   for (const it of clean) {
     const c = cat[it.sku];
     if (!c || !c.active) { unavailable.push(it.name || it.sku); continue; }
+    if (offer) {
+      if (c.price !== offer.regular) {
+        return json({ error: 'offer_changed', message: 'العرض غير متاح الآن. حدّث الصفحة أو جرّب لاحقًا.' }, 409);
+      }
+      it.name = offer.name;
+      it.price = offer.price;
+      it.vendor = 'ksadrop';
+      it.kind = 'item';
+      continue;
+    }
     if (Math.abs(c.price - it.price) > 0.5) {
       changed.push({ sku: it.sku, name: it.name, price: c.price, sent: it.price });
     }
@@ -610,7 +651,7 @@ async function createOrder(request, env) {
   const coupon = String(body.coupon || '').toUpperCase().slice(0, 40);
   const freeShipCoupons = String(env.FREE_SHIP_COUPONS || 'SHIP19').split(',').map((c) => c.trim().toUpperCase());
   const discount = 0;
-  const shipping = (freeShipCoupons.includes(coupon) || subtotal - discount >= FREE_SHIP_FROM) ? 0 : SHIP_FEE;
+  const shipping = (offer || freeShipCoupons.includes(coupon) || subtotal - discount >= FREE_SHIP_FROM) ? 0 : SHIP_FEE;
   const total = Math.max(0, subtotal - discount) + shipping;
 
   // حساب العميل: يتعمل تلقائيًا من بيانات الطلب — الطلب ما بيتوقفش على تسجيل دخول أبدًا
@@ -630,7 +671,7 @@ async function createOrder(request, env) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?)`
   ).bind(id, account.id, name, phone, String(body.city || '').slice(0, 60), address,
     subtotal, discount, shipping, total,
-    String(body.coupon || '').slice(0, 40), String(body.source || 'store').slice(0, 40),
+    offer ? '' : String(body.coupon || '').slice(0, 40), offer ? 'homepage-offer' : String(body.source || 'store').slice(0, 40),
     String(body.note || '').slice(0, 400), String(body.event_id || '').slice(0, 80),
     request.headers.get('cf-connecting-ip') || '',
     (request.headers.get('user-agent') || '').slice(0, 200)).run();
@@ -651,7 +692,6 @@ async function createOrder(request, env) {
 
   return json({ code: id, total, shipping, status: 'new' }, 201);
 }
-
 async function orderStatus(request, env, code) {
   const url = new URL(request.url);
   const tail = (url.searchParams.get('phone') || '').replace(/[^\d]/g, '').slice(-4);
