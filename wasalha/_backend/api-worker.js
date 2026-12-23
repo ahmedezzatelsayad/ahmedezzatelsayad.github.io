@@ -465,8 +465,12 @@ async function chatHandler(request, env) {
 }
 
 // Keep QA, assistant product prices, and order validation on the owner-approved regular prices.
-const APPROVED_REGULAR_PRICES = new Map([['KSA4156', 119], ['KSA4175', 89], ['KSA4149', 129], ['KSA4151', 99]]);
-for (const p of AI_CATALOG) if (APPROVED_REGULAR_PRICES.has(p[6])) p[3] = APPROVED_REGULAR_PRICES.get(p[6]);
+const APPROVED_REGULAR_PRICES = new Map([['KSA4156', 119], ['KSA4175', 89], ['KSA4149', 129], ['KSA4151', 99], ['KSA-205', 109], ['S-0199', 85], ['KSA4135', 74]]);
+const APPROVED_DESCRIPTIONS = new Map([["KSA4096", "نظارة واقع افتراضي ثلاثية الأبعاد للجوال بسماعات مدمجة. تحتاج جوالًا متوافقًا لتشغيل الفيديو والألعاب؛ ليست نظارة مستقلة."], ["KSA4489", "يحتوي الطقم على أربع قطع: لوحة مفاتيح للألعاب، وماوس، وسماعة رأس بميكروفون، ولوحة ماوس."]]);
+for (const p of AI_CATALOG) {
+  if (APPROVED_REGULAR_PRICES.has(p[6])) p[3] = APPROVED_REGULAR_PRICES.get(p[6]);
+  if (APPROVED_DESCRIPTIONS.has(p[6])) p[5] = APPROVED_DESCRIPTIONS.get(p[6]);
+}
 
 async function route(request, env, url) {
   const p = url.pathname.replace(/\/+$/, '') || '/';
@@ -563,9 +567,11 @@ async function catalogPrices(env, skus) {
 
 const HOMEPAGE_OFFERS = new Map([
   ['KSA4156', { price: 119, regular: 119, name: 'عطر تايرانت لافيرن' }],
-  ['KSA-301', { price: 146, regular: 139, name: 'ساعة ذكية LC313' }],
+  ['KSA-301', { price: 149, regular: 139, name: 'ساعة ذكية LC313' }],
   ['KSA4149', { price: 129, regular: 129, name: 'عطر دينجروس أروغيت عساف' }],
   ['KSA4151', { price: 99, regular: 99, name: 'عطر وايلد كولت توباكو' }],
+  ['KSA-205', { price: 109, regular: 109, name: 'فرشاة هواء ساخن ٥ في ١' }],
+  ['KSA4135', { price: 74, regular: 74, name: 'عطر فرانكل سيلفر عساف ٢٠٠ مل' }],
 ]);
 
 async function listHomepageOffers(env) {

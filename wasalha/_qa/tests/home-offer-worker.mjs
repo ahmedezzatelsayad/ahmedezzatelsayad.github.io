@@ -31,12 +31,14 @@ assert.equal((await ask(order,data([item('KSA4175',55)])))[0],409);
 await pay(order,data([item('KSA4156',119)],{shipping:0,offer_sku:'KSA4156'}),138,19);
 await pay(order,data([item('KSA-301',139)]),158,19);
 await pay(order,data([item('KSA4175',89)]),108,19);
+await pay(order,data([item('KSA-205',109)]),128,19);
+await pay(order,data([item('S-0199',85)]),104,19);
 await pay(order,data([item('KSA4156',119),item('KSA4175',89)]),208,0);
 await pay(order,data([item('KSA4156',119)],{coupon:'SHIP19'}),119,0);
 console.log('PASS existing prices, threshold, site-wide voucher and stale-quote protection');
 const truth=(await ask('/api/homepage-offers'))[1].offers;
-assert.deepEqual(truth,[{sku:'KSA4156',total:119,shipping:0},{sku:'KSA-301',total:146,shipping:0},{sku:'KSA4149',total:129,shipping:0},{sku:'KSA4151',total:99,shipping:0}]);
-for(const [sku,price] of [['KSA4156',119],['KSA-301',146],['KSA4149',129],['KSA4151',99]]) {
+assert.deepEqual(truth,[{sku:'KSA4156',total:119,shipping:0},{sku:'KSA-301',total:149,shipping:0},{sku:'KSA4149',total:129,shipping:0},{sku:'KSA4151',total:99,shipping:0},{sku:'KSA-205',total:109,shipping:0},{sku:'KSA4135',total:74,shipping:0}]);
+for(const [sku,price] of [['KSA4156',119],['KSA-301',149],['KSA4149',129],['KSA4151',99],['KSA-205',109],['KSA4135',74]]) {
  const x={offer_sku:sku};
  const code=await pay(offer,data([item(sku,price)],{...x,shipping:19,source:'other'}),price,0);
  assert.equal(sqlite.prepare('SELECT source FROM orders WHERE id=?').get(code).source,'homepage-offer');
@@ -46,7 +48,7 @@ for(const [sku,price] of [['KSA4156',119],['KSA-301',146],['KSA4149',129],['KSA4
 }
 sqlite.prepare("UPDATE catalog SET active=0 WHERE sku='KSA4156'").run();
 assert.equal((await ask(offer,data([item('KSA4156',119)],{offer_sku:'KSA4156'})))[0],409);
-assert.equal((await ask('/api/homepage-offers'))[1].offers.length,3);
-assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM orders').get().n,9);
+assert.equal((await ask('/api/homepage-offers'))[1].offers.length,5);
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM orders').get().n,13);
 assert.equal(outbound,0);
 console.log('PASS exact promo SKU, prices, quantities, attribution, availability, no coupon stacking, no live service calls');

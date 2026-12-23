@@ -164,7 +164,7 @@ def bundle_off(p, n):
 
 def commerce(p):
     out = {'bundles': [], 'maxoff': int(headroom(p))}
-    if p['sku'] in {'KSA4156', 'KSA4175', 'KSA4149', 'KSA4151'}:
+    if p['sku'] in {'KSA4156', 'KSA4175', 'KSA4149', 'KSA4151', 'KSA-205', 'S-0199', 'KSA4135'}:
         return out  # Do not advertise a quantity discount the order API does not apply.
     for n in (2, 3):
         d = bundle_off(p, n)
@@ -175,9 +175,9 @@ def commerce(p):
 
 def pick_bump(p, pool, depth=0):
     """A margin-safe add-on from the same category, offered at a real discount."""
-    cands = [x for x in pool if x['key'] != p['key'] and x['cat2'] == p['cat2'] and headroom(x) >= 20]
+    cands = [x for x in pool if x['key'] != p['key'] and x['sku'] != 'KSA-205' and x['cat2'] == p['cat2'] and headroom(x) >= 20]
     if not cands:
-        cands = [x for x in pool if x['key'] != p['key'] and headroom(x) >= 20]
+        cands = [x for x in pool if x['key'] != p['key'] and x['sku'] != 'KSA-205' and headroom(x) >= 20]
     if not cands:
         return None
     for x in sorted(cands, key=lambda q: q['price']):
@@ -494,7 +494,7 @@ for p in products:
         p['reason'] = 'market'
 
 # Owner-approved regular prices, applied only to live products.
-REGULAR_PRICE_OVERRIDES = {'KSA4156': 119, 'KSA4175': 89, 'KSA4149': 129, 'KSA4151': 99}
+REGULAR_PRICE_OVERRIDES = {'KSA4156': 119, 'KSA4175': 89, 'KSA4149': 129, 'KSA4151': 99, 'KSA-205': 109, 'S-0199': 85, 'KSA4135': 74}
 for p in products:
     if p['decision'] == 'SELL' and p['sku'] in REGULAR_PRICE_OVERRIDES:
         p['price'] = REGULAR_PRICE_OVERRIDES[p['sku']]
@@ -755,6 +755,9 @@ def e(s):
 
 
 def img_url(p, depth=0):
+    if p.get('sku') == 'KSA-079':
+        # Alternate image of exact KSA Drop SKU KSA-079.
+        return '../' * depth + 'assets/img/ksa-079-supplier.webp'
     gp = gal_primary(p)
     if gp:
         return ('../' if depth else '') + gp
