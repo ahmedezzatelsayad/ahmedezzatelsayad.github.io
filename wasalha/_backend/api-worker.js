@@ -572,6 +572,7 @@ const HOMEPAGE_OFFERS = new Map([
   ['KSA4151', { price: 99, regular: 99, name: 'عطر وايلد كولت توباكو' }],
   ['KSA-205', { price: 109, regular: 109, name: 'فرشاة هواء ساخن ٥ في ١' }],
   ['KSA4135', { price: 74, regular: 74, name: 'عطر فرانكل سيلفر عساف ٢٠٠ مل' }],
+  ['KSA4210', { price: 139, regular: 189, name: 'جهاز مساج القدمين الكهربائي بالحرارة' }],
 ]);
 
 async function listHomepageOffers(env) {

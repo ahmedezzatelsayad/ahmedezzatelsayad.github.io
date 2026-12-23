@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
    fn=out/(('live-' if live else 'review-')+label+'.png');fn.write_bytes(base64.b64decode(call('Page.captureScreenshot',format='png',fromSurface=True)['data']));print(fn)
   for label,w,h,m in [('desktop',1280,900,False),('mobile',390,844,True)]:
    dims(w,h,m);visit('index.html');
-   check(label+' position, six labeled offers, no horizontal overflow','''document.querySelector('[data-slider]').nextElementSibling.id==='home-offers' && [...document.querySelectorAll('[data-ho-pick]')].map(b=>b.dataset.hoPrice).join(',')==='119,149,129,99,109,74' && document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ho-checkout').hidden''')
+   check(label+' position, seven labeled offers, no horizontal overflow','''document.querySelector('[data-slider]').nextElementSibling.id==='home-offers' && [...document.querySelectorAll('[data-ho-pick]')].map(b=>b.dataset.hoPrice).join(',')==='119,149,129,99,109,74,139' && document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ho-checkout').hidden''')
    snap(label,'#home-offers');
    if label=='mobile':
     snap('mobile-lower','.ho-card:nth-child(3)')
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
    js('f.requestSubmit()');check('missing delivery details never post','sent.length===0')
    js('''Object.assign(f.elements.name,{value:'محمد تجريبي'});f.elements.phone.value='0500001111';f.elements.region.value='الرياض';f.elements.region.dispatchEvent(new Event('change'));f.elements.city.value='الرياض';f.elements.street.value='شارع تجريبي';f.elements.building.value='1234';f.elements.zip.value='12345';f.requestSubmit();''');time.sleep(.12)
    check('mocked POST contains one exact SKU and does not touch the cart','''sent.length===1&&sent[0].offer_sku==='KSA-301'&&sent[0].items.length===1&&sent[0].items[0].qty===1&&sent[0].items[0].price===149&&JSON.parse(localStorage.wasalha_cart)[0].sku==='unrelated' ''')
-  for slug,price in [('ws-e587c1',119),('ws-862b40',89),('ws-96c9cc',129),('ws-3c072a',99),('ws-f2b397',139),('ws-e22460',109),('ws-5143d8',85),('ws-9a75ba',109),('ws-5f6ccb',115),('ws-2f28d7',74),('ws-c2339f',125),('ws-45545a',119)]:
+  for slug,price in [('ws-e587c1',119),('ws-862b40',89),('ws-96c9cc',129),('ws-3c072a',99),('ws-f2b397',139),('ws-e22460',109),('ws-5143d8',85),('ws-9a75ba',109),('ws-5f6ccb',115),('ws-2f28d7',74),('ws-c2339f',125),('ws-45545a',119),('ws-d5529a',189)]:
    visit('p/'+slug+'.html');check(slug+' regular price '+str(price),f"document.querySelector('.p-info .price').innerText.includes('{price}') && !document.querySelector('[data-home-offer-form]')")
   visit('p/ws-5f6ccb.html')
   check('Gaming set lists verified box contents',"document.querySelector('[data-desc]').innerText.includes('سماعة رأس بميكروفون') && document.querySelector('[data-desc]').innerText.includes('لوحة ماوس')")
