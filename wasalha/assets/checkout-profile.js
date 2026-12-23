@@ -19,12 +19,14 @@
     var profile=document.createElement('a');profile.href=form.hasAttribute('data-order-form')?'../profile.html':'profile.html';profile.textContent='إدارة بياناتي وعناويني';p.appendChild(profile);
     form.insertBefore(p,form.firstChild);
     var dirty={}, assigned={}, rows=[], filling=false, addrBox=form.querySelector('[data-addr]');
+    var single=!!form.querySelector('[data-single-address]'), watched=single?['city','address','national_code']:addressFields;
     function invalidate(){var out=form.querySelector('[data-addr-out]'),ok=form.querySelector('[data-addr-ok]');if(out)out.value='';if(ok)ok.hidden=true;}
-    function track(e){if(filling)return;var n=e.target.name;if(n){dirty[n]=true;delete assigned[n];if(addressFields.indexOf(n)!==-1)invalidate();}}
+    function track(e){if(filling)return;var n=e.target.name;if(n){dirty[n]=true;delete assigned[n];if(watched.indexOf(n)!==-1)invalidate();}}
     form.addEventListener('input',track);form.addEventListener('change',track);
     function set(n,v){var f=input(form,n);if(!f)return;f.value=v||'';assigned[n]=f.value;if(n==='region'){filling=true;f.dispatchEvent(new Event('change'));filling=false;}}
     function safeAddress(a){
       invalidate();
+      if(single){set('city',a&&a.city);set('national_code','');set('address',a&&[a.district,a.street,a.building?'مبنى '+a.building:'',a.zip?'الرمز البريدي '+a.zip:''].filter(Boolean).join('، '));status.textContent=a?'راجع عنوانك المحفوظ قبل إتمام الطلب.':'اكتب عنوان التوصيل لهذا الطلب. لن يتغيّر عنوانك المحفوظ.';return;}
       addressFields.forEach(function(n){set(n,a&&a[n]);});
       if(!a){status.textContent='اكتب عنوان التوصيل لهذا الطلب. لن يتغيّر عنوانك المحفوظ.';return;}
       var loaded=asAddress(Object.fromEntries(addressFields.map(function(n){return [n,input(form,n)&&input(form,n).value];})));
@@ -54,7 +56,7 @@
       rows=addrs.map(function(a,i){list.add(new Option((text(a.label)||('عنوان '+(i+1)))+(text(a.city)?' · '+text(a.city):'')+(+a.is_default===1?' (الافتراضي)':''),String(i)));return asAddress(a);});
       var def=addrs.findIndex(function(a){return +a.is_default===1;});
       if(def<0&&addrs.length===1)def=0;
-      if(def>=0&&!addressFields.some(function(k){return dirty[k]||(input(form,k)&&input(form,k).value);})){
+      if(def>=0&&!watched.some(function(k){return dirty[k]||(input(form,k)&&input(form,k).value);})){
         list.value=String(def);safeAddress(rows[def]);
       }else status.textContent='اختر عنوانًا محفوظًا، أو أكمل كتابة العنوان الحالي. لم نغيّر الحقول التي أدخلتها.';
     }).catch(function(){if(token()!==t)return;p.hidden=false;status.classList.add('cust-error');status.textContent='تعذّر تحميل بيانات الحساب. تقدر تكمل الطلب يدويًا.';});

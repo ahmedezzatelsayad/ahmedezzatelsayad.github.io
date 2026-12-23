@@ -231,22 +231,10 @@
 <div class="field"><label for="f-name">الاسم الكامل *</label><input id="f-name" name="name" autocomplete="name" placeholder="مثال: محمد عبدالله"><span class="err">فضلًا أدخل اسمك الكامل.</span></div>
 <div class="field"><label for="f-phone">رقم الجوال *</label><input id="f-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"><span class="err">أدخل رقم جوال سعودي صحيح يبدأ بـ 05 ويتكون من 10 أرقام.</span></div>
 </div>
-<div class="addr" data-addr>
-<div class="f-row">
-<div class="field"><label for="f-region">المنطقة *</label><select id="f-region" name="region" required><option value="">اختر المنطقة</option><option value="الرياض">الرياض</option><option value="مكة المكرمة">مكة المكرمة</option><option value="المدينة المنورة">المدينة المنورة</option><option value="القصيم">القصيم</option><option value="الشرقية">الشرقية</option><option value="عسير">عسير</option><option value="تبوك">تبوك</option><option value="حائل">حائل</option><option value="الحدود الشمالية">الحدود الشمالية</option><option value="جازان">جازان</option><option value="نجران">نجران</option><option value="الباحة">الباحة</option><option value="الجوف">الجوف</option></select><span class="err">اختر المنطقة.</span></div>
-<div class="field"><label for="f-city">المدينة *</label><select id="f-city" name="city" required data-city><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
-</div>
-<div class="f-row">
-<div class="field"><label for="f-district">الحي <span style="color:var(--muted);font-weight:400">(اختياري)</span></label><input id="f-district" name="district" placeholder="مثال: حي النرجس"></div>
-<div class="field" style="max-width:150px"><label for="f-bldg">رقم المبنى *</label><input id="f-bldg" name="building" inputmode="numeric" required placeholder="1234" dir="ltr" style="text-align:right"><span class="err">رقم المبنى مطلوب.</span></div>
-</div>
-<div class="field"><label for="f-street">الشارع *</label><input id="f-street" name="street" required placeholder="اسم الشارع"><span class="err">اكتب اسم الشارع.</span></div>
-<div class="f-row">
-<div class="field" style="max-width:170px"><label for="f-zip">الرمز البريدي *</label><input id="f-zip" name="zip" inputmode="numeric" required maxlength="5" placeholder="12345" dir="ltr" style="text-align:right"><span class="err">الرمز البريدي ٥ أرقام.</span></div>
-<div class="field" style="max-width:170px"><label for="f-extra">الرقم الإضافي</label><input id="f-extra" name="extra" inputmode="numeric" maxlength="4" placeholder="0000" dir="ltr" style="text-align:right"></div>
-</div>
-<input type="hidden" name="address" data-addr-out>
-<div class="addr-check"><button type="button" class="btn ghost" data-addr-check>تأكيد العنوان</button><span class="addr-ok" data-addr-ok hidden>تم تأكيد العنوان ✓</span></div>
+<div class="addr" data-addr data-single-address>
+<div class="field"><label for="f-city">المدينة *</label><select id="f-city" name="city" required data-city data-all-cities><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
+<div class="field"><label for="f-addr">العنوان *</label><textarea id="f-addr" name="address" autocomplete="street-address" maxlength="350" required rows="2" placeholder="مثال: حي النرجس، شارع الأمير فيصل، مبنى ١٢٣٤"></textarea><span class="err">اكتب عنوان توصيل واضح، بدون روابط.</span></div>
+<div class="field"><label for="f-national">كود العنوان الوطني (اختياري)</label><input id="f-national" name="national_code" dir="ltr" placeholder="ABCD1234" maxlength="16" aria-describedby="f-national-help"><small id="f-national-help">٤ حروف إنجليزية و٤ أرقام. نراجع عنوانك قبل الشحن.</small><span class="err">اكتب الكود بالشكل ABCD1234 أو اتركه فارغًا.</span></div>
 </div>
 <div class="f-row"><div class="field" style="max-width:120px"><label>الكمية</label><div class="qty"><button type="button" data-step="down" aria-label="إنقاص">−</button><input name="qty" value="1" inputmode="numeric" aria-label="الكمية"><button type="button" data-step="up" aria-label="زيادة">+</button></div></div></div>
 <div class="field"><label for="f-coupon">كوبون الخصم (اختياري)</label><input id="f-coupon" name="coupon" placeholder="أدخل كود الخصم إن وجد" dir="ltr" style="text-align:right"><span class="coupon-msg"></span></div>
@@ -309,8 +297,8 @@
 </div>
 </div>
 <script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script>
-<script src="../assets/app.js?v=232efc27" defer></script>
+<script src="../assets/app.js?v=75bfc4ec" defer></script>
 <script src="../assets/assistant.js?v=d9039d02" defer></script>
-<script src="../assets/checkout-profile.js?v=420f93a0" defer></script>
+<script src="../assets/checkout-profile.js?v=90783532" defer></script>
 </body>
 </html>

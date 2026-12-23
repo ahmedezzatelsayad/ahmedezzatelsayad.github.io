@@ -328,6 +328,8 @@
   function initAddr() {
     var R = window.SA_REGIONS || {};
     $$('[data-addr]').forEach(function (box) {
+      var cities=box.querySelector('[data-all-cities]');
+      if(cities){Object.keys(R).forEach(function(region){var g=document.createElement('optgroup');g.label=region;R[region].forEach(function(city){g.appendChild(new Option(city,city));});cities.appendChild(g);});return;}
       var reg = box.querySelector('select[name="region"]');
       var city = box.querySelector('[data-city]');
       function fillCities() {
@@ -399,6 +401,8 @@
     else if (p.indexOf("966") === 0 && p.length === 12) p = "0" + p.slice(3);
     return p;
   }
+function nationalCode(v){return String(v||'').trim().toUpperCase().replace(/[\s-]/g,'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776)));}
+function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>=8&&v.length<=350&&new Set(chars.join('').toLowerCase()).size>=3&&!/(https?:|www\.|[<>]|([\p{L}\p{N}])\2{4})/iu.test(v)&&!/^(?:test|testing|asdf|qwerty|spam|تجربة|تجريبي|عنوان وهمي)(?:[\s\d._-]*)$/iu.test(v);}
   function validate(form) {
     var ok = true;
     function check(name, test) {
@@ -410,7 +414,10 @@
     }
     check("name", function (v) { return v.length >= 3; });
     check("phone", function (v) { return /^05\d{8}$/.test(normPhone(v)); });
-    check("address", function (v) { return v.length >= 8; });
+    if(form.querySelector('[data-single-address]')){
+      check('city',function(v){return !!v;});check('address',plausibleAddress);
+      check('national_code',function(v){return !v||/^[A-Z]{4}[0-9]{4}$/.test(nationalCode(v));});
+    }else check("address", function (v) { return v.length >= 8; });
     return ok;
   }
   function saveOrder(o) { var all = store("wasalha_orders") || []; all.unshift(o); store("wasalha_orders", all); }
@@ -422,6 +429,7 @@
     var headers = {"Content-Type":"application/json"};
     // Only opt-in customers share the existing session with the first-party order API.
     var target = endpoint || ORDER_URL;
+    if(form.querySelector('[data-single-address]')){payload.address_mode='single-v1';payload.national_code=nationalCode(form.elements.national_code.value);}
     if (document.documentElement.dataset.wasalhaRecOrder === "allowed" && /^https:\/\/wasalha-api\.awn-chat-eg\.workers\.dev\/api\/(order|homepage-offers\/order)$/.test(target)) {
       try { var recToken=localStorage.getItem("wasalha_token"); if(recToken) headers.Authorization="Bearer "+recToken; } catch(_) {}
     }
@@ -457,7 +465,8 @@
         }
         if (res.status >= 200 && res.status < 300 && res.body && res.body.code) {
           orderRecord.code = res.body.code;
-          orderRecord.status = "تم استلام الطلب";
+          orderRecord.addressPending = res.body.address_status === "pending";
+          orderRecord.status = orderRecord.addressPending ? "تم استلام الطلب، العنوان قيد المراجعة" : "تم استلام الطلب";
           orderRecord.date = new Date().toISOString();
           saveOrder(orderRecord);
           if (document.querySelector('[data-recommendations]')) {
@@ -709,8 +718,8 @@
       sum.innerHTML =
         '<div class="ts-head">ملخص الطلب</div>' + rows +
         '<div class="ts-row ts-total"><span>الإجمالي عند الاستلام</span><span>' + fmt(last.total) + ' ريال</span></div>' +
-        (last.address ? '<div class="ts-addr"><b>عنوان التوصيل</b><span>' + last.address + '</span></div>' : '') +
-        '<div class="ts-eta">متوقع يوصلك خلال ٢–٥ أيام عمل، وتقريبًا قبل ' + etaTxt + '.</div>';
+        (last.address ? '<div class="ts-addr"><b>عنوان التوصيل</b><span>' + String(last.address).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span></div>' : '') +
+        (last.addressPending ? '<div class="ts-eta">استلمنا طلبك. هنراجع عنوان التوصيل قبل الشحن.</div>' : '<div class="ts-eta">متوقع يوصلك خلال ٢–٥ أيام عمل، وتقريبًا قبل ' + etaTxt + '.</div>');
       sum.hidden = false;
     }
   }

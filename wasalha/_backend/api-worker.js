@@ -624,6 +624,9 @@ async function route(request, env, url) {
 /* ---------------- orders (public) ---------------- */
 const SHIP_FEE = 19;
 const FREE_SHIP_FROM = 149;
+function nationalCode(v){return String(v||'').trim().toUpperCase().replace(/[\s-]/g,'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776)));}
+function plausibleAddress(v){const chars=v.match(/\p{L}/gu)||[];return v.length>=8&&v.length<=350&&new Set(chars.join('').toLowerCase()).size>=3&&!/(https?:|www\.|[<>]|([\p{L}\p{N}])\2{4})/iu.test(v)&&!/^(?:test|testing|asdf|qwerty|spam|تجربة|تجريبي|عنوان وهمي)(?:[\s\d._-]*)$/iu.test(v);}
+
 
 /* أسعار الكتالوج من D1 — لو الجدول مش موجود أو فاضي بنرفض الطلب بدل ما نثق في المتصفح */
 /* مزامنة جدول الأسعار من كتالوج البناء — بتشتغل تلقائيًا أول ما الكتالوج يتغيّر */
@@ -700,6 +703,11 @@ async function createOrder(request, env, fromHomepageOffer = false) {
   if (name.length < 3) throw bad('name required');
   if (!/^(966|0)?5\d{8}$/.test(phone)) throw bad('valid Saudi mobile required');
   if (address.length < 8) throw bad('address required');
+  const single=body.address_mode==='single-v1';
+  const short=single?nationalCode(body.national_code):'';
+  if(single&&(!plausibleAddress(address)||!String(body.city||'').trim()))throw bad('اكتب مدينة وعنوان توصيل واضحين بدون روابط.');
+  if(single&&short&&!/^[A-Z]{4}[0-9]{4}$/.test(short))throw bad('كود العنوان الوطني لازم يكون أربعة حروف وأربعة أرقام.');
+
 
   const items = Array.isArray(body.items) && body.items.length ? body.items : [{
     sku: body.sku, name: body.name_product || body.product || 'منتج', qty: Number(body.qty) || 1, price: Number(body.price) || 0
@@ -773,14 +781,14 @@ async function createOrder(request, env, fromHomepageOffer = false) {
   const id = orderCode();
   await env.DB.prepare(
     `INSERT INTO orders (id, account_id, name, phone, city, address, subtotal, discount, shipping, total,
-                         coupon, source, status, note, event_id, ip, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?)`
+                         coupon, source, status, note, event_id, ip, user_agent${single?', address_status, national_code':''})
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?${single?", 'pending', ?":''})`
   ).bind(id, account.id, name, phone, String(body.city || '').slice(0, 60), address,
     subtotal, discount, shipping, total,
     offer ? '' : String(body.coupon || '').slice(0, 40), offer ? 'homepage-offer' : String(body.source || 'store').slice(0, 40),
     String(body.note || '').slice(0, 400), String(body.event_id || '').slice(0, 80),
     request.headers.get('cf-connecting-ip') || '',
-    (request.headers.get('user-agent') || '').slice(0, 200)).run();
+    (request.headers.get('user-agent') || '').slice(0, 200),...(single?[short||null]:[])).run();
 
   for (const i of clean) {
     await env.DB.prepare(
@@ -797,7 +805,7 @@ async function createOrder(request, env, fromHomepageOffer = false) {
   }, true).catch(() => {});
 
   await recCaptureOrder(request,env,clean).catch(() => {});
-  return json({ code: id, total, shipping, status: 'new' }, 201);
+  return json({ code: id, total, shipping, status: 'new', ...(single?{address_status:'pending'}:{}) }, 201);
 }
 async function orderStatus(request, env, code) {
   const url = new URL(request.url);
@@ -1333,9 +1341,22 @@ async function patchOrder(request, env, id) {
   const status = body.status || before.status;
   const allowed = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
   if (!allowed.includes(status)) throw bad('invalid status');
+  const confirming=before.address_status==='pending' && body.confirm_address===true;
+  let confirmedCode='', confirmedAddress='';
+  if(confirming){
+    confirmedCode=nationalCode(body.confirmed_national_code);
+    confirmedAddress=String(body.confirmed_address||'').trim();
+    if(!/^[A-Z]{4}[0-9]{4}$/.test(confirmedCode)||!plausibleAddress(confirmedAddress))throw bad('اكتب كود وعنوان وطني صحيحين بعد مراجعة العنوان.');
+  }
+  if(before.address_status==='pending'&&!confirming && (['confirmed','shipped','delivered'].includes(status) || !!body.ksa_order_id || !!body.ksa_order_number))throw bad('راجع العنوان الوطني وأكّده قبل تجهيز الطلب أو شحنه.',409);
   const ksaId = body.ksa_order_id != null ? String(body.ksa_order_id).replace(/[^\w-]/g, '').slice(0, 40) : (before.ksa_order_id || '');
   const ksaNo = body.ksa_order_number != null ? String(body.ksa_order_number).replace(/[^\w-]/g, '').slice(0, 40) : (before.ksa_order_number || '');
-  await env.DB.prepare("UPDATE orders SET status = ?, note = ?, ksa_order_id = ?, ksa_order_number = ?, updated_at = datetime('now') WHERE id = ?")
+  if(confirming){
+    const r=await env.DB.prepare("UPDATE orders SET status=?, note=?, ksa_order_id=?, ksa_order_number=?, updated_at=datetime('now'), address_status='manual_verified', national_code=?, confirmed_address=? WHERE id=? AND address_status='pending'")
+      .bind(status,body.note!=null?String(body.note).slice(0,400):before.note,ksaId||null,ksaNo||null,confirmedCode,confirmedAddress,id).run();
+    if(r.meta && r.meta.changes===0)throw bad('اتغيّر الطلب أثناء التعديل. حدّث الصفحة وحاول مرة ثانية.',409);
+    await audit(env,actor,'order.address_confirmed',id,{address_status:'pending'},{address_status:'manual_verified'},request);
+  } else await env.DB.prepare("UPDATE orders SET status = ?, note = ?, ksa_order_id = ?, ksa_order_number = ?, updated_at = datetime('now') WHERE id = ?")
     .bind(status, body.note != null ? String(body.note).slice(0, 400) : before.note, ksaId || null, ksaNo || null, id).run();
   await audit(env, actor, 'order.status', id, { status: before.status, ksa: before.ksa_order_id || null }, { status, ksa: ksaId || null }, request);
   return json({ ok: true, id, status });

@@ -173,6 +173,12 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
     <option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option><option value="returned">مرتجع</option>
   </select>
   <label>رقم طلب KSA Drop (للتتبع)</label><input id="d-ksa" dir="ltr" placeholder="12962" inputmode="numeric">
+  <section id="d-address-review" class="hide">
+    <p class="muted">الطلب معلق لحين مراجعة العنوان الوطني قبل الشحن. افحصه خارج المتجر وانقل العنوان الوطني الصحيح هنا.</p>
+    <label for="d-checked-code">كود العنوان الوطني بعد المراجعة</label><input id="d-checked-code" dir="ltr" maxlength="16" placeholder="ABCD1234">
+    <label for="d-checked-address">العنوان الوطني الكامل للشحن</label><textarea id="d-checked-address" rows="2" maxlength="350"></textarea>
+    <label><input id="d-verified" type="checkbox" style="width:auto"> راجعت العنوان الوطني لهذا الطلب</label>
+  </section>
   <label>ملاحظة</label><textarea id="d-note" rows="2"></textarea>
   <div class="row" style="margin-top:14px">
     <button class="primary" id="d-save">حفظ</button>
@@ -242,6 +248,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
     });
   });
 
+  function safeText(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   /* ---------- orders ---------- */
   var STATUS_AR = { new: "جديد", confirmed: "مؤكد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي", returned: "مرتجع" };
   function loadOrders() {
@@ -250,9 +257,9 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
       .then(function (j) {
         $("#orders").innerHTML = j.orders.map(function (o) {
           return "<tr><td><b dir='ltr'>" + o.id + "</b><div class='muted'>" + (o.created_at || "").slice(0, 16) + "</div></td>" +
-            "<td>" + o.name + "</td><td dir='ltr'>" + o.phone + "</td><td>" + (o.city || "-") + "</td>" +
+            "<td>" + safeText(o.name) + "</td><td dir='ltr'>" + o.phone + "</td><td>" + safeText(o.city || "-") + "</td>" +
             "<td>" + Math.round(o.total) + " ريال</td>" +
-            "<td><span class='pill " + o.status + "'>" + (STATUS_AR[o.status] || o.status) + "</span></td>" +
+            "<td><span class='pill " + o.status + "'>" + (STATUS_AR[o.status] || o.status) + "</span>" + (o.address_status==="pending"?"<div class='muted'>العنوان قيد المراجعة</div>":"") + "</td>" +
             "<td>" + (can("orders") ? "<button class='ghost' data-open='" + o.id + "'>تعديل</button>" : "") + "</td></tr>";
         }).join("");
         $("#ordersEmpty").style.display = j.orders.length ? "none" : "block";
@@ -283,8 +290,13 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
       if (box) box.innerHTML = rows;
     }).catch(function () {});
     $("#d-title").textContent = "الطلب " + id;
-    $("#d-body").innerHTML = "<div id='d-items'></div><div><b>" + (o.name || "") + "</b> · <span dir='ltr'>" + (o.phone || "") + "</span></div>" +
-      "<div>" + (o.address || "") + "</div><div>الإجمالي: " + Math.round(o.total || 0) + " ريال · الشحن: " + (o.shipping || 0) + " · خصم: " + (o.discount || 0) + "</div>";
+    $("#d-body").innerHTML = "<div id='d-items'></div><div><b>" + safeText(o.name) + "</b> · <span dir='ltr'>" + (o.phone || "") + "</span></div>" +
+      "<div>" + safeText(o.address) + "</div><div>الإجمالي: " + Math.round(o.total || 0) + " ريال · الشحن: " + (o.shipping || 0) + " · خصم: " + (o.discount || 0) + "</div>";
+    var pending=o.address_status==='pending';
+    $("#d-address-review").classList.toggle('hide',!pending);
+    $("#d-checked-code").value=o.national_code||'';
+    $("#d-checked-address").value='';$("#d-verified").checked=false;
+    if(o.confirmed_address){var verified=document.createElement('div');verified.textContent='العنوان الوطني للشحن: '+o.confirmed_address+' · '+(o.national_code||'');$("#d-body").appendChild(verified);}
     $("#d-status").value = o.status || "new";
     $("#d-note").value = o.note || "";
     if ($("#d-ksa")) $("#d-ksa").value = o.ksa_order_id || o.ksa_order_number || "";
@@ -294,7 +306,7 @@ dialog::backdrop{background:rgba(9,38,31,.5)}
   $("#d-close").addEventListener("click", function () { $("#orderDlg").close(); });
   $("#d-save").addEventListener("click", function () {
     var id = this.dataset.id;
-    api("/api/admin/orders/" + id, { method: "PATCH", body: JSON.stringify({ status: $("#d-status").value, note: $("#d-note").value, ksa_order_number: ($("#d-ksa") ? $("#d-ksa").value.trim() : ""), ksa_order_id: ($("#d-ksa") ? $("#d-ksa").value.trim() : "") }) })
+    api("/api/admin/orders/" + id, { method: "PATCH", body: JSON.stringify({ confirm_address: $("#d-verified").checked, confirmed_national_code: $("#d-checked-code").value, confirmed_address: $("#d-checked-address").value, status: $("#d-status").value, note: $("#d-note").value, ksa_order_number: ($("#d-ksa") ? $("#d-ksa").value.trim() : ""), ksa_order_id: ($("#d-ksa") ? $("#d-ksa").value.trim() : "") }) })
       .then(function () { $("#orderDlg").close(); loadOrders(); loadStats(); })
       .catch(function (e) { msg("#d-msg", e.message, false); });
   });

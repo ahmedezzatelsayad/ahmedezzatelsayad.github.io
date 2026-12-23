@@ -197,3 +197,8 @@ CREATE TABLE IF NOT EXISTS recommendation_events (
 );
 CREATE INDEX IF NOT EXISTS idx_rec_account_time ON recommendation_events(account_id,seen_at DESC);
 CREATE INDEX IF NOT EXISTS idx_rec_expiry ON recommendation_events(seen_at);
+
+-- Checkout: local collection and verified fulfillment data.
+ALTER TABLE orders ADD COLUMN address_status TEXT NOT NULL DEFAULT 'legacy' CHECK(address_status IN ('legacy','pending','manual_verified','spl_verified'));
+ALTER TABLE orders ADD COLUMN national_code TEXT;
+ALTER TABLE orders ADD COLUMN confirmed_address TEXT;

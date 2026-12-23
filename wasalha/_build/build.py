@@ -1056,24 +1056,10 @@ SA_REGIONS = {"الرياض": ["الرياض", "الخرج", "الدوادمي",
 
 
 def addr_block(pid='a'):
-    """العنوان الوطني السعودي: منطقة → مدينة → حي/مبنى/شارع/رمز بريدي/رقم إضافي."""
-    regs = ''.join('<option value="%s">%s</option>' % (e(k), e(k)) for k in SA_REGIONS)
-    return f'''<div class="addr" data-addr>
-<div class="f-row">
-<div class="field"><label for="{pid}-region">المنطقة *</label><select id="{pid}-region" name="region" required><option value="">اختر المنطقة</option>{regs}</select><span class="err">اختر المنطقة.</span></div>
-<div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
-</div>
-<div class="f-row">
-<div class="field"><label for="{pid}-district">الحي <span style="color:var(--muted);font-weight:400">(اختياري)</span></label><input id="{pid}-district" name="district" placeholder="مثال: حي النرجس"></div>
-<div class="field" style="max-width:150px"><label for="{pid}-bldg">رقم المبنى *</label><input id="{pid}-bldg" name="building" inputmode="numeric" required placeholder="1234" dir="ltr" style="text-align:right"><span class="err">رقم المبنى مطلوب.</span></div>
-</div>
-<div class="field"><label for="{pid}-street">الشارع *</label><input id="{pid}-street" name="street" required placeholder="اسم الشارع"><span class="err">اكتب اسم الشارع.</span></div>
-<div class="f-row">
-<div class="field" style="max-width:170px"><label for="{pid}-zip">الرمز البريدي *</label><input id="{pid}-zip" name="zip" inputmode="numeric" required maxlength="5" placeholder="12345" dir="ltr" style="text-align:right"><span class="err">الرمز البريدي ٥ أرقام.</span></div>
-<div class="field" style="max-width:170px"><label for="{pid}-extra">الرقم الإضافي</label><input id="{pid}-extra" name="extra" inputmode="numeric" maxlength="4" placeholder="0000" dir="ltr" style="text-align:right"></div>
-</div>
-<input type="hidden" name="address" data-addr-out>
-<div class="addr-check"><button type="button" class="btn ghost" data-addr-check>تأكيد العنوان</button><span class="addr-ok" data-addr-ok hidden>تم تأكيد العنوان ✓</span></div>
+    return f'''<div class="addr" data-addr data-single-address>
+<div class="field"><label for="{pid}-city">المدينة *</label><select id="{pid}-city" name="city" required data-city data-all-cities><option value="">اختر المدينة</option></select><span class="err">اختر المدينة.</span></div>
+<div class="field"><label for="{pid}-addr">العنوان *</label><textarea id="{pid}-addr" name="address" autocomplete="street-address" maxlength="350" required rows="2" placeholder="مثال: حي النرجس، شارع الأمير فيصل، مبنى ١٢٣٤"></textarea><span class="err">اكتب عنوان توصيل واضح، بدون روابط.</span></div>
+<div class="field"><label for="{pid}-national">كود العنوان الوطني (اختياري)</label><input id="{pid}-national" name="national_code" dir="ltr" placeholder="ABCD1234" maxlength="16" aria-describedby="{pid}-national-help"><small id="{pid}-national-help">٤ حروف إنجليزية و٤ أرقام. نراجع عنوانك قبل الشحن.</small><span class="err">اكتب الكود بالشكل ABCD1234 أو اتركه فارغًا.</span></div>
 </div>'''
 
 
