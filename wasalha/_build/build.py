@@ -1668,8 +1668,9 @@ def build_free_shipping():
     featured = featured_skus(p['sku'] for p in live if p['sku'] in OFFERS and p['price'] == OFFERS[p['sku']][1])
     seen = set(featured)
     cards = []
+    broken_legacy_cards = {'ws-8b1390', 'ws-24f305'}
     for p in live:
-        if p['price'] > FREE_AT and p['sku'] not in seen:
+        if p['price'] > FREE_AT and p['sku'] not in seen and p['slug2'] not in broken_legacy_cards:
             cards.append(card(p, 1))
             seen.add(p['sku'])
     with open(os.path.join(OUT, 'assets', 'home-offers.css'), 'rb') as f:
