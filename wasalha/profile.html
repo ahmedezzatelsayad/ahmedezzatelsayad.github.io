@@ -19,6 +19,7 @@
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=d86a8dff">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "وصلها", "alternateName": "Wassalha Store", "url": "https://ahmedezzatelsayad.github.io/wasalha/", "logo": "https://ahmedezzatelsayad.github.io/wasalha/assets/logo.svg", "image": "https://ahmedezzatelsayad.github.io/wasalha/assets/og.png", "description": "متجر سعودي للمنتجات العملية بشحن ١٩ ريال (مجاني من ١٤٩ ريال) ودفع عند الاستلام.", "areaServed": {"@type": "Country", "name": "SA"}, "contactPoint": [{"@type": "ContactPoint", "contactType": "customer support", "url": "https://ahmedezzatelsayad.github.io/wasalha/contact.html", "availableLanguage": ["ar", "en"]}]}</script>
+<link rel="stylesheet" href="assets/customer-flow.css?v=8823d1a7">
 </head>
 <body class="">
 <div class="topbar"><span class="tb-m">توصيل <b>مجاني</b> من ١٤٩ ريال</span><span class="tb-d">توصيل <b>مجاني</b> على الطلبات من ١٤٩ ريال<span class="dot">·</span>الدفع عند الاستلام<span class="dot">·</span>استرجاع ١٤ يوم</span></div>
@@ -65,7 +66,7 @@
 <img data-ava-img alt="صورتك الشخصية" hidden>
 <span class="prof-ava-ini" data-ava-initial>؟</span>
 <label class="prof-ava-edit" for="ava-file">تغيير الصورة</label>
-<input id="ava-file" type="file" accept="image/*" data-ava-file hidden>
+<input id="ava-file" type="file" accept="image/*" data-ava-file hidden disabled>
 </div>
 <div class="prof-id">
 <h1 data-prof-name>—</h1>
@@ -74,19 +75,24 @@
 <div class="form-msg" data-ava-msg role="status"></div>
 </div>
 </div>
+<section class="cust-setup" data-setup hidden aria-labelledby="setup-title">
+<h2 id="setup-title">كمّل بيانات التوصيل</h2>
+<p data-setup-status role="status">راجع اسمك واحفظ رقم الجوال والعنوان.</p>
+<a href="cart.html">رجوع للسلة</a> · <a href="account.html">متابعة لحسابي</a>
+</section>
 <div class="prof-grid">
 <section class="prof-card">
 <h2>بياناتي</h2>
 <form data-profile-form novalidate>
 <div class="field"><label for="p-name">الاسم</label><input id="p-name" name="name" autocomplete="name"></div>
 <div class="field"><label for="p-email">الإيميل (اختياري)</label><input id="p-email" name="email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"></div>
-<div class="field"><label for="p-phone">رقم الجوال</label><input id="p-phone" name="phone" dir="ltr" disabled><span class="hint">رقم الجوال ما يتغيّر من هنا — للتغيير كلّم الدعم ونتأكد من الرقم الجديد.</span></div>
-<button type="submit" class="btn block">حفظ التعديلات</button>
+<div class="field"><label for="p-phone">رقم جوال التوصيل</label><input id="p-phone" name="delivery_phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"><span class="hint">نستخدمه لتأكيد الطلب والتوصيل فقط. ما يغيّر رقم الدخول وما يعني إن الرقم موثّق.</span></div>
+<button type="submit" class="btn block" disabled>حفظ التعديلات</button>
 <div class="form-msg" data-profile-msg role="status"></div>
 </form>
 </section>
 <section class="prof-card">
-<div class="prof-card-head"><h2>عناويني</h2><button type="button" class="btn ghost sm" data-addr-new>+ عنوان جديد</button></div>
+<div class="prof-card-head"><h2>عناويني</h2><button type="button" class="btn ghost sm" data-addr-new disabled>+ عنوان جديد</button></div>
 <div data-addr-list><p class="muted">جارٍ التحميل…</p></div>
 </section>
 </div>
@@ -103,16 +109,17 @@
 <div class="field"><label for="a-city">المدينة</label><select id="a-city" name="city"></select></div>
 </div>
 <div class="addr-2">
-<div class="field"><label for="a-district">الحي</label><input id="a-district" name="district" autocomplete="address-level3"></div>
+<div class="field"><label for="a-district">الحي (اختياري)</label><input id="a-district" name="district" autocomplete="address-level3"></div>
 <div class="field"><label for="a-street">الشارع</label><input id="a-street" name="street" autocomplete="address-line1"></div>
 </div>
 <div class="addr-2">
-<div class="field"><label for="a-building">رقم المبنى</label><input id="a-building" name="building" inputmode="numeric" autocomplete="street-address"></div>
-<div class="field"><label for="a-extra">علامة مميزة</label><input id="a-extra" name="extra" placeholder="أقرب معلم، الدور…"></div>
+<div class="field"><label for="a-building">رقم المبنى *</label><input id="a-building" name="building" inputmode="numeric" autocomplete="street-address"></div>
+<div class="field"><label for="a-zip">الرمز البريدي *</label><input id="a-zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" dir="ltr" placeholder="12345"></div>
 </div>
+<div class="field"><label for="a-extra">علامة مميزة</label><input id="a-extra" name="extra" placeholder="أقرب معلم، الدور…"></div>
 <label class="addr-def"><input type="checkbox" name="is_default"> اجعله العنوان الافتراضي</label>
-<button type="submit" class="btn block">حفظ العنوان</button>
 <div class="form-msg" data-addr-msg role="status"></div>
+<button type="submit" class="btn block">حفظ العنوان</button>
 </form>
 </div>
 </div>
@@ -159,7 +166,7 @@
 </div>
 </div>
 <script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script>
-<script src="assets/app.js?v=d004bc37" defer></script>
+<script src="assets/app.js?v=b6162a5d" defer></script>
 <script src="assets/assistant.js?v=d9039d02" defer></script>
-<script src="assets/auth.js?v=58f391a0" defer></script><script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script><script src="assets/profile.js?v=01b7cdad" defer></script></body>
+<script src="assets/auth.js?v=65832a8d" defer></script><script>window.SA_REGIONS={"الرياض": ["الرياض", "الخرج", "الدوادمي", "المجمعة", "القويعية", "وادي الدواسر", "الأفلاج", "الزلفي", "شقراء", "حوطة بني تميم", "الحريق", "الغاط", "السليل", "ضرما", "المزاحمية", "ثادق", "حريملاء", "رماح", "مرات", "الدلم", "العيينة", "صلبوخ"], "مكة المكرمة": ["مكة المكرمة", "جدة", "الطائف", "رابغ", "الليث", "خليص", "الجموم", "الكامل", "الخرمة", "تربة", "رنية", "بحرة", "ميسان", "أضم", "العرضيات", "الشفا", "الهدا"], "المدينة المنورة": ["المدينة المنورة", "ينبع", "العلا", "المهد", "الحناكية", "بدر", "خيبر", "العيص", "وادي الفرع"], "القصيم": ["بريدة", "عنيزة", "الرس", "البكيرية", "المذنب", "البدائع", "الأسياح", "النبهانية", "رياض الخبراء", "عيون الجواء", "الشماسية", "ضرية", "دخنة"], "الشرقية": ["الدمام", "الخبر", "الظهران", "الأحساء", "الجبيل", "القطيف", "حفر الباطن", "الخفجي", "رأس تنورة", "بقيق", "النعيرية", "قرية العليا", "العيون", "سيهات", "صفوى", "الملاحة"], "عسير": ["أبها", "خميس مشيط", "بيشة", "محايل عسير", "ظهران الجنوب", "تثليث", "رجال ألمع", "النماص", "بلقرن", "تنومة", "المجاردة", "بارق", "البشائر", "سراة عبيدة", "أحد رفيدة"], "تبوك": ["تبوك", "ضباء", "الوجه", "حقل", "تيماء", "أملج", "البدع", "شرما"], "حائل": ["حائل", "بقعاء", "الشنان", "الغزالة", "السليمي", "موقق", "الشملي", "سميراء", "الحائط"], "الحدود الشمالية": ["عرعر", "طريف", "رفحاء", "العويقيلة", "جدعاء"], "جازان": ["جازان", "صبيا", "أبو عريش", "صامطة", "الحرث", "ضمد", "فرسان", "بيش", "الدرب", "أحد المسارحة", "العيدابي", "العارضة", "فيفا", "هروب"], "نجران": ["نجران", "شرورة", "حبونا", "بدر الجنوب", "يدمة", "ثار", "خباش", "الخرخير"], "الباحة": ["الباحة", "بلجرشي", "المندق", "المخواة", "قلوة", "العقيق", "الحجرة", "بني حسن"], "الجوف": ["سكاكا", "القريات", "دومة الجندل", "طبرجل", "اللجاة", "زلوم"]};</script><script src="assets/profile.js?v=523082b5" defer></script></body>
 </html>

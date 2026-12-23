@@ -840,9 +840,26 @@ async function customerLogin(request, env) {
   return json({ token, user: { id: acc.id, name: acc.name, phone: acc.phone } });
 }
 
+async function getDeliveryPhone(env, id) {
+  try {
+    const row = await env.DB.prepare('SELECT delivery_phone FROM accounts WHERE id = ?').bind(id).first();
+    return row ? row.delivery_phone : null;
+  } catch (e) {
+    if (!/no such column: (?:accounts\.)?delivery_phone/i.test(String(e.message))) throw e;
+    return null;
+  }
+}
+
 async function customerMe(request, env) {
   const sess = await customerSession(request, env);
   if (!sess) throw bad('unauthorized', 401);
+  const delivery_phone = await getDeliveryPhone(env, sess.account_id);
+  if (new URL(request.url).searchParams.get('view') === 'delivery') {
+    const addresses = await env.DB.prepare(
+      'SELECT id, label, region, city, district, street, building, zip, is_default FROM addresses WHERE account_id = ? ORDER BY is_default DESC, created_at DESC'
+    ).bind(sess.account_id).all();
+    return json({ user: { name: sess.name, phone: sess.phone, delivery_phone }, addresses: addresses.results || [] }, 200, {'cache-control': 'no-store'});
+  }
   const orders = await env.DB.prepare(
     'SELECT id, status, total, created_at, city, address FROM orders WHERE account_id = ? ORDER BY created_at DESC LIMIT 50'
   ).bind(sess.account_id).all();
@@ -876,11 +893,17 @@ async function customerMe(request, env) {
     if (acc) extra = { has_avatar: acc.avatar_mime ? 1 : 0, phone_status: acc.phone_status || 'none', avatar_v: Number(acc.avatar_v) || 0 };
   } catch (e) { /* الأعمدة الجديدة لسه مش موجودة */ }
   return json({ user: {
-      id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email,
+      id: sess.account_id, name: sess.name, phone: sess.phone, email: sess.email, delivery_phone,
       has_avatar: extra.has_avatar, phone_status: extra.phone_status,
       avatar_url: extra.has_avatar ? '/api/account/avatar/' + sess.account_id + '?v=' + extra.avatar_v : null
     },
-    orders: list, addresses: addresses.results || [] });
+    orders: list, addresses: addresses.results || [] }, 200, {'cache-control': 'no-store'});
+}
+
+function postalCode(v) {
+  const value = String(v ?? '').trim();
+  if (value && !/^\d{5}$/.test(value)) throw bad('الرمز البريدي لازم يكون ٥ أرقام', 400);
+  return value;
 }
 
 async function customerAddressAdd(request, env) {
@@ -889,12 +912,14 @@ async function customerAddressAdd(request, env) {
   const b = await readJson(request);
   const id = 'adr_' + crypto.randomUUID();
   const isDef = b.is_default ? 1 : 0;
-  if (isDef) await env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id).run();
-  await env.DB.prepare(
+  const zip = postalCode(b.zip);
+  const insert = env.DB.prepare(
     `INSERT INTO addresses (id, account_id, label, region, city, district, street, building, zip, extra, is_default)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(id, sess.account_id, String(b.label || ''), String(b.region || ''), String(b.city || ''), String(b.district || ''),
-    String(b.street || ''), String(b.building || ''), String(b.zip || ''), String(b.extra || ''), isDef).run();
+    String(b.street || ''), String(b.building || ''), zip, String(b.extra || ''), isDef);
+  if (isDef) await env.DB.batch([env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id), insert]);
+  else await insert.run();
   return json({ ok: true, id });
 }
 
@@ -916,16 +941,28 @@ async function customerProfileUpdate(request, env) {
   const name = String(b.name || '').trim().replace(/\s+/g, ' ');
   if (name.length < 3) throw bad('اكتب اسمك كامل (٣ حروف على الأقل)', 400);
   if (name.length > 60) throw bad('الاسم طويل — ٦٠ حرف أقصى', 400);
-  const email = String(b.email || '').trim().toLowerCase();
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) throw bad('الإيميل غير صحيح', 400);
-  if (email) {
+  const changeEmail = Object.prototype.hasOwnProperty.call(b, 'email');
+  const email = changeEmail ? String(b.email || '').trim().toLowerCase() : sess.email;
+  if (changeEmail && email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) throw bad('الإيميل غير صحيح', 400);
+  if (changeEmail && email) {
     const dup = await env.DB.prepare('SELECT id FROM accounts WHERE email = ? AND id <> ?').bind(email, sess.account_id).first();
     if (dup) throw bad('الإيميل مستخدم في حساب ثاني', 409);
   }
-  await env.DB.prepare('UPDATE accounts SET name = ?, email = ? WHERE id = ?')
-    .bind(name, email || null, sess.account_id).run();
+  const changeDelivery = Object.prototype.hasOwnProperty.call(b, 'delivery_phone');
+  let deliveryPhone;
+  if (changeDelivery) {
+    const raw = String(b.delivery_phone ?? '').trim();
+    deliveryPhone = normPhone(raw);
+    if (raw && (!/^[+\d()\s-]+$/.test(raw) || !deliveryPhone)) throw bad('رقم جوال التوصيل غير صحيح', 400);
+  }
+  const assignments = ['name = ?'];
+  const values = [name];
+  if (changeEmail) { assignments.push('email = ?'); values.push(email || null); }
+  if (changeDelivery) { assignments.push('delivery_phone = ?'); values.push(deliveryPhone || null); }
+  await env.DB.prepare('UPDATE accounts SET ' + assignments.join(', ') + ' WHERE id = ?')
+    .bind(...values, sess.account_id).run();
   await audit(env, { id: sess.account_id, name: name }, 'account.profile', sess.account_id, null, { name: name, email: email }, request);
-  return json({ ok: true, user: { id: sess.account_id, name: name, email: email, phone: sess.phone } });
+  return json({ ok: true, user: { id: sess.account_id, name: name, email: email, phone: sess.phone, ...(changeDelivery ? {delivery_phone: deliveryPhone || null} : {}) } });
 }
 
 async function customerAvatarSet(request, env) {
@@ -958,17 +995,19 @@ async function avatarGet(env, id) {
 async function customerAddressUpdate(request, env, id) {
   const sess = await customerSession(request, env);
   if (!sess) throw bad('unauthorized', 401);
-  const own = await env.DB.prepare('SELECT id FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).first();
+  const own = await env.DB.prepare('SELECT id, zip FROM addresses WHERE id = ? AND account_id = ?').bind(id, sess.account_id).first();
   if (!own) throw bad('العنوان غير موجود', 404);
   const b = await readJson(request);
   const isDef = b.is_default ? 1 : 0;
-  if (isDef) await env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id).run();
-  await env.DB.prepare(
+  const zip = b.zip === undefined ? own.zip : postalCode(b.zip);
+  const update = env.DB.prepare(
     `UPDATE addresses SET label = ?, region = ?, city = ?, district = ?, street = ?, building = ?, zip = ?, extra = ?, is_default = ?
      WHERE id = ? AND account_id = ?`
   ).bind(String(b.label || ''), String(b.region || ''), String(b.city || ''), String(b.district || ''),
-    String(b.street || ''), String(b.building || ''), String(b.zip || ''), String(b.extra || ''), isDef,
-    id, sess.account_id).run();
+    String(b.street || ''), String(b.building || ''), String(zip || ''), String(b.extra || ''), isDef,
+    id, sess.account_id);
+  if (isDef) await env.DB.batch([env.DB.prepare('UPDATE addresses SET is_default = 0 WHERE account_id = ?').bind(sess.account_id), update]);
+  else await update.run();
   return json({ ok: true, id: id });
 }
 

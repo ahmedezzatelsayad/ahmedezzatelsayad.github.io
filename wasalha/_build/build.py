@@ -897,8 +897,18 @@ def header(depth=0, active=''):
 '''
 
 
-def footer(depth=0):
+def customer_styles(out, depth=0):
     pre = '../' if depth else ''
+    sv = _ver(os.path.join(OUT, 'assets', 'customer-flow.css'))
+    return out.replace('</head>', f'<link rel="stylesheet" href="{pre}assets/customer-flow.css?v={sv}">\n</head>')
+
+
+def footer(depth=0, customer_checkout=False):
+    pre = '../' if depth else ''
+    checkout_assets = ''
+    if customer_checkout:
+        cv = _ver(os.path.join(OUT, 'assets', 'checkout-profile.js'))
+        checkout_assets = f'<script src="{pre}assets/checkout-profile.js?v={cv}" defer></script>'
     return f'''<footer class="site"><div class="wrap">
 <div class="footer-in">
 <div>
@@ -938,6 +948,7 @@ def footer(depth=0):
 <script>window.SA_REGIONS={REGIONS_JSON};</script>
 <script src="{pre}assets/app.js?v={JSV}" defer></script>
 <script src="{pre}assets/assistant.js?v={AIV}" defer></script>
+{checkout_assets}
 </body>
 </html>
 '''
@@ -1462,7 +1473,8 @@ def build_product(p):
         {"@type": "ListItem", "position": 3, "name": p['name'], "item": SITE + 'p/' + p['slug2'] + '.html'}]}
     out = head(title, (p['sub'] or '')[:150], 'p/' + p['slug2'] + '.html', 1, og_type='product',
                schema={"@graph": [schema, crumb_schema, faq_schema()]})
-    out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1)
+    out = customer_styles(out, 1)
+    out += header(1, 'products') + '<main class="p-main">' + body + '</main>' + footer(1, customer_checkout=True)
     open(os.path.join(OUT, 'p', p['slug2'] + '.html'), 'w', encoding='utf-8').write(out)
     if p['key'] != p['slug2']:
         _tgt = p['slug2'] + '.html'
@@ -1517,7 +1529,8 @@ def build_cart():
 </div></div>
 '''
     out = head('سلة التسوق | وصلها', 'راجع سلتك وأكمل طلبك بالدفع عند الاستلام. الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال.', 'cart.html', 0)
-    out += header(0, '') + '<main>' + body + '</main>' + footer(0)
+    out = customer_styles(out)
+    out += header(0, '') + '<main>' + body + '</main>' + footer(0, customer_checkout=True)
     open(os.path.join(OUT, 'cart.html'), 'w', encoding='utf-8').write(out)
 
 
@@ -1690,6 +1703,7 @@ def build_auth():
         _authv = _ver(os.path.join(OUT, 'assets', 'auth.js'))
         extra = ''
         if fn == 'profile.html':
+            out = customer_styles(out)
             extra = '<script>window.SA_REGIONS=' + REGIONS_JSON + ';</script>'
             extra += '<script src="assets/profile.js?v=' + _ver(os.path.join(OUT, 'assets', 'profile.js')) + '" defer></script>'
         out = out.replace('</body>', '<script src="assets/auth.js?v=' + _authv + '" defer></script>' + extra + '</body>')

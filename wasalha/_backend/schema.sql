@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS accounts (
   name          TEXT NOT NULL DEFAULT '',
   phone         TEXT UNIQUE,                        -- E.164 بدون + (مثال 201033514479)
   email         TEXT UNIQUE,
+  delivery_phone TEXT,                              -- contact only, never used for sign-in or account matching
   password_hash TEXT,                               -- staff فقط: pbkdf2$sha256$iter$salt$hash
   role          TEXT NOT NULL DEFAULT 'viewer',     -- owner | manager | orders | viewer
   status        TEXT NOT NULL DEFAULT 'active',     -- active | disabled

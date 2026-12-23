@@ -20,8 +20,9 @@
 
   /* رجوع من جوجل: التوكن في الـhash */
   var _gm = /[#&]t=([^&]+)/.exec(location.hash || "");
+  var fromGoogle = false;
   if (_gm) {
-    setTok(decodeURIComponent(_gm[1]));
+    try { setTok(decodeURIComponent(_gm[1])); fromGoogle = true; } catch (_) {}
     if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
   }
   var _ge = /[?&]g=err(?:&r=([a-z]+))?/.exec(location.search || "");
@@ -100,9 +101,18 @@
     }
     var ST = { new: "بانتظار التأكيد", confirmed: "تم التأكيد", packed: "قيد التجهيز", shipped: "تم الشحن", out_for_delivery: "مع المندوب", delivered: "تم التوصيل", cancelled: "ملغي", returned: "مرتجع" };
 
+    var current = tok();
     api("/api/account/me").then(function (r) {
-      if (!r.ok) { setTok(""); location.href = "login.html"; return; }
+      if (tok() !== current) return;
+      if (r.status === 401) { setTok(""); location.href = "login.html"; return; }
+      if (!r.ok) throw new Error('account unavailable');
       var b = r.body || {}, user = b.user || b, orders = b.orders || [], addrs = b.addresses || [];
+
+      if (fromGoogle && (String(user.name || '').trim().length < 3 ||
+          !/^(?:966|0)5\d{8}$/.test(user.delivery_phone || user.phone || '') ||
+          !addrs.some(function (a) { return a.region && a.city && a.street && a.building && /^\d{5}$/.test(a.zip); }))) {
+        location.replace('profile.html?setup=1'); return;
+      }
 
       /* طلباتي */
       if (panes.orders) {
@@ -125,7 +135,7 @@
       if (panes.profile) {
         panes.profile.innerHTML =
           '<div class="acc-row"><b>الاسم</b><span>' + esc(user.name || "—") + '</span></div>' +
-          '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + esc(user.phone || "—") + '</span></div>' +
+          '<div class="acc-row"><b>الجوال</b><span dir="ltr">' + esc(user.delivery_phone || user.phone || "—") + '</span></div>' +
           (user.email ? '<div class="acc-row"><b>الإيميل</b><span dir="ltr">' + esc(user.email) + '</span></div>' : '') +
           '<p class="acc-note">تقدر تعدّل بياناتك وقت الطلب، أو تتواصل معنا من صفحة «تواصل معنا».</p>';
       }
@@ -135,7 +145,7 @@
         panes.addr.innerHTML = addrs.length ? addrs.map(function (a) {
           var line = [a.city, a.district, a.street, a.building].filter(Boolean).join(" — ") || a.address || "";
           return '<div class="acc-row"><b>' + esc(a.label || "العنوان") + (a.is_default ? ' <span class="ord-st st-delivered">افتراضي</span>' : '') + '</b><span>' + esc(line) + '</span></div>';
-        }).join("") : '<div class="acc-empty"><p class="muted">ما فيه عنوان محفوظ — العنوان بيتحفظ تلقائيًا مع أول طلب.</p></div>';
+        }).join("") : '<div class="acc-empty"><p class="muted">ما فيه عنوان محفوظ. تقدر تضيف عنوان من ملفك الشخصي.</p></div>';
       }
     }).catch(function () {
       if (panes.orders) panes.orders.innerHTML = '<p class="muted">تعذر تحميل بيانات الحساب.</p>';

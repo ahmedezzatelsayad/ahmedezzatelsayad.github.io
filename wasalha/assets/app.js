@@ -335,17 +335,26 @@
       if (reg && city) { reg.addEventListener('change', fillCities); fillCities(); }
       var btn = box.querySelector('[data-addr-check]');
       if (btn) btn.addEventListener('click', function () {
-        var ok = true;
-        ['region', 'city', 'district', 'street', 'building', 'zip'].forEach(function (n) {
+        var ok = true, first = null;
+        var zip = box.querySelector('[name=zip]');
+        if (zip) zip.value = zip.value.trim().replace(/[٠-٩۰-۹]/g, function (c) { return String(c.charCodeAt(0) - (c.charCodeAt(0) < 1776 ? 1632 : 1776)); });
+        ['region', 'city', 'street', 'building', 'zip'].forEach(function (n) {
           var el = box.querySelector('[name="' + n + '"]');
-          if (el && !el.value.trim()) { ok = false; el.classList.add('bad'); } else if (el) el.classList.remove('bad');
+          if (el && (!el.value.trim() || (n === 'zip' && !/^\d{5}$/.test(el.value.trim())))) { ok = false; first = first || el; el.closest('.field').classList.add('invalid'); el.setAttribute('aria-invalid', 'true'); }
+          else if (el) { el.closest('.field').classList.remove('invalid'); el.removeAttribute('aria-invalid'); }
         });
         var msg = box.querySelector('[data-addr-ok]');
         if (ok) { composeAddr(box); if (msg) msg.hidden = false; }
-        else if (msg) msg.hidden = true;
+        else { clearAddress(); if (first) first.focus(); }
         return ok;
       });
-      box.addEventListener('change', function () { var m = box.querySelector('[data-addr-ok]'); if (m) m.hidden = true; });
+      function clearAddress() {
+        var m = box.querySelector('[data-addr-ok]'), out = box.querySelector('[data-addr-out]');
+        if (m) m.hidden = true;
+        if (out) out.value = '';
+      }
+      box.addEventListener('input', clearAddress);
+      box.addEventListener('change', clearAddress);
     });
   }
 
@@ -519,7 +528,7 @@
       var payload = {
         name: form.elements.name.value.trim(),
         phone: normPhone(form.elements.phone.value),
-        city: cityOf(addr),
+        city: (form.elements.city.value.trim() || cityOf(addr)).slice(0, 40),
         address: addr,
         items: items,
         discount: t.bdisc + t.cdisc,
@@ -595,7 +604,7 @@
         var payload = {
           name: cForm.elements.name.value.trim(),
           phone: normPhone(cForm.elements.phone.value),
-          city: cityOf(addr),
+          city: (cForm.elements.city.value.trim() || cityOf(addr)).slice(0, 40),
           address: addr,
           items: citems,
           discount: t.bdisc + t.cdisc,

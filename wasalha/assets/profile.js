@@ -12,20 +12,43 @@
   function msg(el, t, bad) { if (!el) return; el.textContent = t; el.className = 'form-msg ' + (bad ? 'bad' : 'ok'); }
 
   var PHONE_ST = { none: 'الرقم غير موثّق', manual: 'موثّق يدويًا', otp: 'موثّق برمز SMS' };
+  var setup = new URLSearchParams(location.search).get('setup') === '1';
   var state = { user: null, addresses: [] };
 
   /* ---------- تحميل البيانات ---------- */
   function load() {
     return A.api('/api/account/me').then(function (r) {
-      if (!r.ok) { A.setTok(''); location.href = 'login.html'; return; }
+      if (r.status === 401) { A.setTok(''); location.href = 'login.html'; return; }
+      if (!r.ok) throw new Error('profile unavailable');
       var b = r.body || {};
       state.user = b.user || {};
       state.addresses = b.addresses || [];
       paintUser();
       paintAddresses();
+      paintSetup();
+      pf.querySelector('[type=submit]').disabled = false;
+      file.disabled = false;
+      $('.prof-card-head [data-addr-new]').disabled = false;
+    }).catch(function () {
+      msg($('[data-profile-msg]'), 'تعذّر تحميل بياناتك. أعد تحميل الصفحة، أو أكمل من السلة.', true);
     });
   }
 
+  function digits(v) { return String(v || '').trim().replace(/[٠-٩۰-۹]/g, function (c) { return String(c.charCodeAt(0) - (c.charCodeAt(0) < 1776 ? 1632 : 1776)); }); }
+  function deliveryPhone(v) {
+    var p = digits(v).replace(/[\s()+-]/g, '');
+    if (/^9665\d{8}$/.test(p)) return '0' + p.slice(3);
+    return /^05\d{8}$/.test(p) ? p : '';
+  }
+  function paintSetup() {
+    if (!setup) return;
+    var a = state.addresses.some(function (x) { return x.region && x.city && x.street && x.building && /^\d{5}$/.test(x.zip); });
+    var c = String(state.user.name || '').trim().length >= 3 && deliveryPhone(state.user.delivery_phone || state.user.phone);
+    $('[data-setup]').hidden = false;
+    $('[data-setup-status]').textContent = c && a ? 'بيانات التوصيل جاهزة. تقدر ترجع للسلة وتراجعها قبل الطلب.' :
+      !c && !a ? 'راجع اسمك واحفظ رقم جوال للتوصيل، ثم أضف عنوانك مع الرمز البريدي.' :
+      a ? 'عنوانك محفوظ. راجع اسمك واحفظ رقم جوال للتوصيل.' : 'بياناتك محفوظة. أضف عنوانك مع الرمز البريدي أو كمّل عنوانًا موجودًا.';
+  }
   function paintUser() {
     var u = state.user;
     var img = $('[data-ava-img]'), ini = $('[data-ava-initial]');
@@ -34,7 +57,7 @@
       img.hidden = false; ini.hidden = true;
     } else {
       img.hidden = true; ini.hidden = false;
-      ini.textContent = (u.name || u.phone || '؟').trim().charAt(0) || '؟';
+      ini.textContent = Array.from((u.name || '؟').trim())[0] || '؟';
     }
     $('[data-prof-name]').textContent = u.name || 'بدون اسم';
     $('[data-prof-phone]').textContent = u.phone ? ('0' + String(u.phone).replace(/^966/, '')) : '—';
@@ -45,7 +68,8 @@
     var f = $('[data-profile-form]');
     f.elements.name.value = u.name || '';
     f.elements.email.value = u.email || '';
-    f.elements.phone.value = u.phone ? ('0' + String(u.phone).replace(/^966/, '')) : '';
+    f.elements.delivery_phone.value = deliveryPhone(u.delivery_phone || u.phone);
+    f.elements.email.closest('.field').hidden = setup;
   }
 
   /* ---------- حفظ البيانات ---------- */
@@ -54,11 +78,15 @@
     e.preventDefault();
     var m = $('[data-profile-msg]'), btn = pf.querySelector('[type=submit]');
     var name = pf.elements.name.value.trim(), email = pf.elements.email.value.trim();
+    var rawPhone = pf.elements.delivery_phone.value.trim(), phone = deliveryPhone(rawPhone);
+    if ((setup || rawPhone) && !phone) return msg(m, 'اكتب رقم جوال سعودي يبدأ بـ 05 ويتكون من 10 أرقام.', true);
+    var body = { name: name, delivery_phone: phone };
+    if (!setup) body.email = email;
     if (name.length < 3) return msg(m, 'اكتب اسمك كامل (٣ حروف على الأقل).', true);
     btn.disabled = true; msg(m, 'جارٍ الحفظ…');
-    A.api('/api/account/profile', { name: name, email: email }, 'PATCH').then(function (r) {
+    A.api('/api/account/profile', body, 'PATCH').then(function (r) {
       btn.disabled = false;
-      if (r.ok) { state.user.name = name; state.user.email = email; paintUser(); msg(m, 'تم حفظ بياناتك.'); }
+      if (r.ok) { Object.assign(state.user, r.body.user || {name: name, delivery_phone: phone}); paintUser(); paintSetup(); msg(m, 'تم حفظ بياناتك.'); }
       else msg(m, (r.body && r.body.error) || 'ما قدرنا نحفظ — جرّب مرة ثانية.', true);
     }).catch(function () { btn.disabled = false; msg(m, 'مشكلة اتصال.', true); });
   });
@@ -88,7 +116,7 @@
             var img = $('[data-ava-img]');
             img.src = API + r.body.url;
             img.hidden = false; $('[data-ava-initial]').hidden = true;
-            state.user.has_avatar = 1;
+            state.user.has_avatar = 1; state.user.avatar_url = r.body.url;
             msg(m, 'تم تحديث صورتك.');
           } else msg(m, (r.body && r.body.error) || 'ما قدرنا نرفع الصورة.', true);
         }).catch(function () { msg(m, 'مشكلة اتصال أثناء الرفع.', true); });
@@ -101,7 +129,7 @@
 
   /* ---------- العناوين ---------- */
   function addrLine(a) {
-    return [a.district, a.street, a.building ? ('مبنى ' + a.building) : '', a.city, a.region].filter(Boolean).join(' — ');
+    return [a.district, a.street, a.building ? ('مبنى ' + a.building) : '', a.city, a.region, a.zip].filter(Boolean).join(' — ');
   }
 
   function paintAddresses() {
@@ -155,9 +183,11 @@
       af.elements.district.value = a.district || '';
       af.elements.street.value = a.street || '';
       af.elements.building.value = a.building || '';
+      af.elements.zip.value = a.zip || '';
       af.elements.extra.value = a.extra || '';
       af.elements.is_default.checked = !!a.is_default;
     }
+    if (!a && !state.addresses.length) af.elements.is_default.checked = true;
     msg(document.querySelector('[data-addr-msg]'), '');
     modal.hidden = false;
     document.body.classList.add('no-scroll');
@@ -195,12 +225,14 @@
       city: citySel.value,
       district: af.elements.district.value.trim(),
       street: af.elements.street.value.trim(),
-      building: af.elements.building.value.trim(),
+      building: digits(af.elements.building.value),
+      zip: digits(af.elements.zip.value),
       extra: af.elements.extra.value.trim(),
       is_default: af.elements.is_default.checked ? 1 : 0
     };
     if (!body.region || !body.city) return msg(m, 'اختر المنطقة والمدينة.', true);
-    if (!body.district || !body.street) return msg(m, 'اكتب الحي والشارع.', true);
+    if (!body.street || !body.building) return msg(m, 'اكتب الشارع ورقم المبنى.', true);
+    if (!/^\d{5}$/.test(body.zip)) return msg(m, 'اكتب الرمز البريدي من ٥ أرقام.', true);
     var id = af.dataset.id;
     var p = id ? A.api('/api/account/address/' + encodeURIComponent(id), body, 'PATCH')
                : A.api('/api/account/address', body);
