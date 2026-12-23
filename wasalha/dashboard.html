@@ -119,6 +119,19 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
         <div class="msg" id="s-msg"></div>
         <p class="muted" id="s-secrets" style="margin-top:12px"></p>
       </div>
+      <section class="card hide" id="footer-social-editor" style="max-width:640px">
+        <h2>روابط التواصل في الفوتر</h2>
+        <p class="muted">ضع رابط صفحة الحساب الكامل. الأيقونات تظهر بعد الحفظ، والحقول الفارغة لا تظهر.</p>
+        <form id="social-form">
+          <label for="social-youtube">YouTube</label><input type="url" inputmode="url" id="social-youtube" dir="ltr" maxlength="350" placeholder="https://" autocomplete="off">
+          <label for="social-instagram">Instagram</label><input type="url" inputmode="url" id="social-instagram" dir="ltr" maxlength="350" placeholder="https://" autocomplete="off">
+          <label for="social-tiktok">TikTok</label><input type="url" inputmode="url" id="social-tiktok" dir="ltr" maxlength="350" placeholder="https://" autocomplete="off">
+          <label for="social-x">X</label><input type="url" inputmode="url" id="social-x" dir="ltr" maxlength="350" placeholder="https://" autocomplete="off">
+          <label for="social-snapchat">Snapchat</label><input type="url" inputmode="url" id="social-snapchat" dir="ltr" maxlength="350" placeholder="https://" autocomplete="off">
+          <button class="primary" type="submit" id="social-save" style="margin-top:14px" disabled>حفظ روابط التواصل</button>
+        </form>
+        <p class="msg" id="social-msg" role="status" aria-live="polite"></p>
+      </section>
     </div>
 
     <div id="tab-products" class="hide">
@@ -244,7 +257,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
         $("#tab-" + t).classList.toggle("hide", t !== b.dataset.tab);
       });
       if (b.dataset.tab === "products") loadProducts();
-      if (b.dataset.tab === "settings") loadSettings();
+      if (b.dataset.tab === "settings") { loadSettings(); if (can("owner")) loadSocialLinks(); }
       if (b.dataset.tab === "users") loadUsers();
       if (b.dataset.tab === "audit") loadAudit();
     });
@@ -358,6 +371,31 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
       .catch(function (e) { msg("#s-msg", e.message, false); });
   });
 
+  var SOCIAL_KEYS = ["youtube", "instagram", "tiktok", "x", "snapchat"];
+  function showSocialLinks(links) {
+    SOCIAL_KEYS.forEach(function (k) { $("#social-" + k).value = (links || {})[k] || ""; });
+  }
+  function loadSocialLinks() {
+    $("#social-save").disabled = true;
+    msg("#social-msg", "جاري تحميل الروابط…", true);
+    api("/api/admin/social-links").then(function (r) {
+      showSocialLinks(r.links);
+      $("#social-save").disabled = false;
+      msg("#social-msg", "", true);
+    }).catch(function (e) { msg("#social-msg", e.message, false); });
+  }
+  $("#social-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!can("owner") || $("#social-save").disabled) return;
+    var links = {};
+    SOCIAL_KEYS.forEach(function (k) { links[k] = $("#social-" + k).value.trim(); });
+    $("#social-save").disabled = true;
+    api("/api/admin/social-links", { method: "PUT", body: JSON.stringify({ links: links }) }).then(function (r) {
+      showSocialLinks(r.links);
+      msg("#social-msg", "اتحفظت الروابط وبتظهر في الفوتر.", true);
+    }).catch(function (e) { msg("#social-msg", e.message, false); }).finally(function () { $("#social-save").disabled = false; });
+  });
+
   /* ---------- users ---------- */
   function loadUsers() {
     api("/api/admin/users").then(function (j) {
@@ -400,6 +438,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
   function boot() {
     $("#auth").classList.add("hide");
     $("#app").classList.remove("hide");
+    $("#footer-social-editor").classList.toggle("hide", !can("owner"));
     $("#who").textContent = USER ? (USER.name || USER.email) + " · " + USER.role : "";
     $("#logout").classList.remove("hide");
     if (!can("manager")) { document.querySelector('[data-tab="settings"]').classList.add("hide"); document.querySelector('[data-tab="audit"]').classList.add("hide"); }

@@ -756,6 +756,7 @@ def _ver(path):
 CSSV = _ver(os.path.join(OUT, 'assets', 'style.css'))
 JSV = _ver(os.path.join(OUT, 'assets', 'app.js'))
 AIV = _ver(os.path.join(OUT, 'assets', 'assistant.js'))
+FSV = _ver(os.path.join(OUT, 'assets', 'footer-social.js'))
 
 
 def e(s):
@@ -957,6 +958,7 @@ def footer(depth=0, customer_checkout=False):
 </ul>
 <div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال داخل المملكة العربية السعودية</div>
 </div></footer>
+<script src="{pre}assets/footer-social.js?v={FSV}" defer></script>
 <div class="exit-modal" data-exit-modal hidden>
 <div class="exit-card">
 <button class="exit-x" data-exit-close aria-label="إغلاق">×</button>

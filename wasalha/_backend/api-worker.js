@@ -31,6 +31,8 @@ const AI_CATALOG = [["WS-01679E","شامبو ساكورا","صحة وجمال",5
 
 const CORS_ORIGINS = [
   'https://ahmedezzatelsayad.github.io',
+  'https://wasalha.shop',
+  'https://wasalha-storefront.pages.dev',
   'http://localhost:8080'
 ];
 const SESSION_DAYS_STAFF = 7;
@@ -615,6 +617,9 @@ async function route(request, env, url) {
   if (p === '/api/admin/users' && m === 'POST') return createUser(request, env);
   if (p.startsWith('/api/admin/users/') && m === 'PATCH') return patchUser(request, env, p.split('/')[4]);
   if (p === '/api/admin/audit' && m === 'GET') return listAudit(request, env, url);
+  if (p === '/api/store/social-links' && m === 'GET') return getSocialLinks(env);
+  if (p === '/api/admin/social-links' && m === 'GET') { await requireRole(request, env, 'owner'); return getSocialLinks(env); }
+  if (p === '/api/admin/social-links' && m === 'PUT') return putSocialLinks(request, env);
   if (p === '/api/admin/settings' && m === 'GET') return getSettings(request, env);
   if (p === '/api/admin/settings' && m === 'PUT') return putSettings(request, env);
 
@@ -1429,6 +1434,56 @@ async function listAudit(request, env, url) {
   const { results } = await env.DB.prepare(
     'SELECT * FROM audit_log ORDER BY id DESC LIMIT ?').bind(limit).all();
   return json({ entries: results });
+}
+
+const SOCIAL_HOSTS = Object.freeze({
+  youtube: ['youtube.com', 'www.youtube.com', 'm.youtube.com'],
+  instagram: ['instagram.com', 'www.instagram.com'],
+  tiktok: ['tiktok.com', 'www.tiktok.com'],
+  x: ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'],
+  snapchat: ['snapchat.com', 'www.snapchat.com'],
+});
+const SOCIAL_TITLES = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', x: 'X', snapchat: 'Snapchat' };
+function normalizeSocialLinks(input, strict) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    if (strict) throw bad('روابط التواصل غير صالحة.');
+    return {};
+  }
+  if (strict && Object.keys(input).some((k) => !Object.hasOwn(SOCIAL_HOSTS, k))) throw bad('منصة تواصل غير مدعومة.');
+  const links = {};
+  for (const [name, hosts] of Object.entries(SOCIAL_HOSTS)) {
+    if (!Object.hasOwn(input, name) || input[name] === '') continue;
+    try {
+      if (typeof input[name] !== 'string') throw new Error();
+      const value = input[name].trim();
+      if (!value) continue;
+      if (value.length > 350 || /[\u0000-\u0020\u007f\\]/.test(value)) throw new Error();
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password || url.port || !hosts.includes(url.hostname) || !/^\/.+/.test(url.pathname)) throw new Error();
+      links[name] = url.href;
+    } catch (_) {
+      if (strict) throw bad('أدخل رابط HTTPS صحيحًا لصفحة ' + SOCIAL_TITLES[name] + '.');
+    }
+  }
+  return links;
+}
+async function loadSocialLinks(env) {
+  const row = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind('footer_social_links_v1').first();
+  try { return normalizeSocialLinks(JSON.parse(row?.value || '{}'), false); } catch (_) { return {}; }
+}
+async function getSocialLinks(env) {
+  return json({ links: await loadSocialLinks(env) }, 200, { 'cache-control': 'no-store' });
+}
+async function putSocialLinks(request, env) {
+  const actor = await requireRole(request, env, 'owner');
+  const body = await readJson(request);
+  const links = normalizeSocialLinks(body?.links, true);
+  const before = await loadSocialLinks(env);
+  await env.DB.prepare(`INSERT INTO settings (key, value, updated_at, updated_by) VALUES (?, ?, datetime('now'), ?)
+    ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at, updated_by=excluded.updated_by`)
+    .bind('footer_social_links_v1', JSON.stringify(links), actor.email || actor.id).run();
+  await audit(env, actor, 'footer.social_links.update', 'footer_social_links_v1', before, links, request);
+  return json({ links, ok: true }, 200, { 'cache-control': 'no-store' });
 }
 
 async function getSettings(request, env) {
