@@ -944,7 +944,6 @@ def footer(depth=0, customer_checkout=False):
 </div>
 <div style="border-top:1px solid rgba(255,255,255,.12);padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">
 <span class="cod-badge" style="background:rgba(255,255,255,.08);color:#DFF0EA">{ICONS['cash']} الدفع عند الاستلام متاح على كل الطلبات</span>
-<span style="font-size:.85rem;color:#A9C6BC">للتواصل: <a href="mailto:ahmedezzatelsayad@gmail.com" style="color:#fff" dir="ltr">ahmedezzatelsayad@gmail.com</a></span>
 </div>
 <div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال داخل المملكة العربية السعودية</div>
 </div></footer>
