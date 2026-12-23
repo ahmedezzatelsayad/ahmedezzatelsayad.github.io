@@ -949,16 +949,12 @@ def footer(depth=0, customer_checkout=False):
 <li><a href="{pre}terms.html">الشروط والأحكام</a></li>
 </ul></div>
 </div>
-<section class="official-mail" style="border-top:1px solid rgba(255,255,255,.12);padding:18px 0" aria-label="البريد الإلكتروني الرسمي">
-<h4>البريد الإلكتروني الرسمي</h4>
-<ul style="display:flex;flex-wrap:wrap;column-gap:28px;row-gap:6px;margin:0">
-<li><span>الاستفسارات العامة: </span><a href="mailto:info@wasalha.shop"><bdi dir="ltr">info@wasalha.shop</bdi></a></li>
-<li><span>المبيعات: </span><a href="mailto:sales@wasalha.shop"><bdi dir="ltr">sales@wasalha.shop</bdi></a></li>
-<li><span>إدارة المتجر: </span><a href="mailto:ahmed@wasalha.shop"><bdi dir="ltr">ahmed@wasalha.shop</bdi></a></li>
-</ul></section>
-<div style="border-top:1px solid rgba(255,255,255,.12);padding:18px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-<span class="cod-badge" style="background:rgba(255,255,255,.08);color:#DFF0EA">{ICONS['cash']} الدفع عند الاستلام متاح على كل الطلبات</span>
-</div>
+<nav class="footer-social" aria-label="وسائل التواصل الاجتماعي" hidden></nav>
+<ul class="footer-addresses" aria-label="البريد الإلكتروني الرسمي">
+<li><a href="mailto:info@wasalha.shop" dir="ltr" aria-label="info@wasalha.shop">info@wasalha.shop</a></li>
+<li><a href="mailto:sales@wasalha.shop" dir="ltr" aria-label="sales@wasalha.shop">sales@wasalha.shop</a></li>
+<li><a href="mailto:ahmed@wasalha.shop" dir="ltr" aria-label="ahmed@wasalha.shop">ahmed@wasalha.shop</a></li>
+</ul>
 <div class="copyright">© 2026 وصلها — جميع الحقوق محفوظة · الدفع عند الاستلام · الشحن ١٩ ريال ومجاني على الطلبات من ١٤٩ ريال داخل المملكة العربية السعودية</div>
 </div></footer>
 <div class="exit-modal" data-exit-modal hidden>
