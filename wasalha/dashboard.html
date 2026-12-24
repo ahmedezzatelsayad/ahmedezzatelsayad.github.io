@@ -98,6 +98,21 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
           <div style="flex:0 0 auto"><button class="primary" id="f-go">تحديث</button></div>
         </div>
       </div>
+      <section class="card hide" id="ksd-csv" aria-labelledby="ksd-title" style="margin:0 0 12px">
+        <h2 id="ksd-title" style="font-size:1.1rem; margin:0 0 4px">تصدير طلبات KSA Drop</h2>
+        <p class="muted" style="margin:0 0 11px">الملف يشمل الطلبات المؤكدة غير المربوطة بالمورد، بقطعة واحدة وعنوان مراجع. الطلبات بكميات أو منتجات متعددة تحتاج تجهيز يدوي.</p>
+        <div class="row">
+          <div><label for="ksd-id">رقم طلب محدد (اختياري)</label><input id="ksd-id" dir="ltr" placeholder="WSH-123456" maxlength="10"></div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+            <button class="primary" type="button" id="ksd-download">تنزيل CSV</button>
+            <button class="ghost" type="button" id="ksd-review">مراجعة الاستثناءات</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:9px 0 0">ارفع الملف الأصلي مرة واحدة فقط. بعد قبول الطلب عند المورد، سجل رقمه في لوحة وصلها قبل التصدير مرة أخرى.</p>
+        <div class="msg" id="ksd-status" role="status" aria-live="polite"></div>
+        <ul id="ksd-exceptions" class="muted" hidden></ul>
+      </section>
+
       <div class="card"><table><thead><tr>
         <th>الطلب</th><th>العميل</th><th>الجوال</th><th>المدينة</th><th>الإجمالي</th><th>الحالة</th><th></th>
       </tr></thead><tbody id="orders"></tbody></table>
@@ -266,6 +281,46 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
   function safeText(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   /* ---------- orders ---------- */
   var STATUS_AR = { new: "جديد", confirmed: "مؤكد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي", returned: "مرتجع" };
+  var KSDROP_REASONS={address:'العنوان محتاج مراجعة',quantity:'أكثر من قطعة أو منتج، يحتاج تجهيز يدوي',sku:'كود المورد أو المخزون غير متحقق',contact:'بيانات التواصل غير مكتملة',amount:'مبلغ التحصيل أو رقم الطلب غير صالح',not_eligible:'الطلب غير مؤهل للتصدير'};
+  function renderKsdExceptions(entries) {
+    var el=$("#ksd-exceptions"); el.replaceChildren(); el.hidden=!entries.length;
+    entries.forEach(function (e) {
+      var li=document.createElement("li"), b=document.createElement("bdi");
+      b.textContent=e.id; li.append(b,document.createTextNode(" · "+(KSDROP_REASONS[e.reason]||"يحتاج مراجعة")));el.append(li);
+    });
+  }
+  function ksd(message, ok) {
+    var el=$("#ksd-status");el.textContent=message;el.className="msg "+(ok?"ok":"bad");
+  }
+  async function ksdExport(preview) {
+    if(!TOKEN||!can("orders"))return;
+    var download=$("#ksd-download"), review=$("#ksd-review"), val=$("#ksd-id").value.trim().toUpperCase(), params=new URLSearchParams();
+    if(val&&!/^WSH-\d{6}$/.test(val)){ksd("اكتب رقم طلب بالشكل WSH-123456.",false);return;}
+    if(val)params.set("id",val);
+    if(preview)params.set("preview","1");
+    download.disabled=true;review.disabled=true;
+    try {
+      ksd(preview?"جارٍ مراجعة الطلبات...":"جارٍ تجهيز الملف...",true);
+      renderKsdExceptions([]);
+      var result=await fetch(API+"/api/admin/orders/ksadrop-csv?"+params,{headers:{authorization:"Bearer "+TOKEN},cache:"no-store",referrerPolicy:"no-referrer"});
+      if(result.status===401||result.status===403){ksd("الجلسة منتهية أو الحساب بدون صلاحية تجهيز الطلبات.",false);return;}
+      if(preview||!result.ok){
+        var json=await result.json();
+        if(Array.isArray(json.review))renderKsdExceptions(json.review);
+        ksd(json.error||(preview?"جاهزة للتنزيل: "+(json.count||0)+". للمراجعة: "+(json.review||[]).length+".":"ما فيه طلبات جاهزة للتنزيل."),preview&&result.ok);return;
+      }
+      if(!(result.headers.get("content-type")||"").startsWith("text/csv"))throw Error("unexpected response");
+      var o=URL.createObjectURL(await result.blob()), a=document.createElement("a");
+      var safeName=(result.headers.get("content-disposition")||"").match(/filename="(wasalha-ksadrop-[a-f0-9]{12}\.csv)"/);
+      a.href=o; a.download=safeName?safeName[1]:"wasalha-ksadrop.csv";document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o);},8000);
+      var skipped=Number(result.headers.get("x-wasalha-review-count")||0);
+      ksd("تم تنزيل "+(result.headers.get("x-wasalha-export-count")||"")+" طلب. "+(skipped?"فيه "+skipped+" طلب للمراجعة.":"راجع الملف قبل رفعه للمورد."),true);
+    } catch(e) {ksd("تعذّر تجهيز الملف. حاول مرة ثانية من غير ما ترفع نفس الدفعة مرتين.",false);}
+    finally {download.disabled=false;review.disabled=false;}
+  }
+  $("#ksd-download").addEventListener("click",function(){ksdExport(false);});
+  $("#ksd-review").addEventListener("click",function(){ksdExport(true);});
+
   function loadOrders() {
     var q = $("#f-q").value.trim(), st = $("#f-status").value;
     api("/api/admin/orders?q=" + encodeURIComponent(q) + "&status=" + encodeURIComponent(st))
@@ -439,6 +494,7 @@ dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:92%}
     $("#auth").classList.add("hide");
     $("#app").classList.remove("hide");
     $("#footer-social-editor").classList.toggle("hide", !can("owner"));
+    $("#ksd-csv").classList.toggle("hide", !can("orders"));
     $("#who").textContent = USER ? (USER.name || USER.email) + " · " + USER.role : "";
     $("#logout").classList.remove("hide");
     if (!can("manager")) { document.querySelector('[data-tab="settings"]').classList.add("hide"); document.querySelector('[data-tab="audit"]').classList.add("hide"); }
