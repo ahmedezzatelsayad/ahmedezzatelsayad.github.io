@@ -1,9 +1,0 @@
-/* Scoped styles for account setup and saved delivery details. */
-.cust-setup,.cust-choices{border:1px solid #cedfd7;border-radius:12px;background:#eef7f2;padding:12px 15px;margin:0 0 15px;color:#203e34}
-.cust-setup h2{margin:0 0 5px;font-size:1.14rem}.cust-setup p,.cust-choices p{margin:0 0 8px;font-size:.9rem;line-height:1.55}
-.cust-setup a,.cust-choices a,.cust-choices button{color:#094c3e;text-decoration:underline}
-.cust-setup[hidden],.cust-choices[hidden]{display:none}
-.cust-choices select{display:block;width:100%;background:#fff;border:1px solid #cadbd3;border-radius:9px;padding-inline:10px;margin:4px 0 7px;min-height:44px}
-.cust-choices button{border:0;background:transparent;cursor:pointer;min-height:44px;padding:4px 0}
-.cust-choices .cust-error{color:#772b25}
-.prof [data-profile-form] .field[hidden],.prof [data-ava-img][hidden],.prof [data-ava-initial][hidden]{display:none}

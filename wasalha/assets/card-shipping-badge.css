@@ -1,4 +1,0 @@
-/* Eligibility display for browse cards only; it does not change checkout rates. */
-.card .tags{max-width:calc(100% - 20px)}
-.card .tag.ship-free{display:inline-flex;align-items:center;background:#aa2637;color:#fff;border:1px solid #fff6;box-shadow:0 2px 8px #40152042;white-space:nowrap;line-height:1.4;padding:4px 9px;backdrop-filter:none}
-@media(max-width:480px){.card .tags{top:7px;inset-inline-start:7px;gap:3px;max-width:calc(100% - 14px)}.card .tag.ship-free{font-size:.69rem;padding:3px 7px}}

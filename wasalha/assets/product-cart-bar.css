@@ -1,6 +1,0 @@
-.sticky-cart-actions[hidden],.sticky-buy.in-cart>.sticky-add,.sticky-buy.in-cart>.price{display:none}
-.sticky-cart-actions{display:flex;flex:1;min-width:0;gap:10px}
-.sticky-buy .sticky-cart-actions .btn{min-height:45px;min-width:0;padding-inline:8px;text-align:center;white-space:nowrap;font-weight:700}
-.sticky-buy .sticky-cart-actions .keep-shopping{background:#fff;color:#145e4e;border:1px solid #bed9ce;box-shadow:none}
-.sticky-buy .sticky-cart-actions .go-checkout{background:#08765f;border-color:#08765f;color:#fff}
-#checkout{scroll-margin-top:103px}
